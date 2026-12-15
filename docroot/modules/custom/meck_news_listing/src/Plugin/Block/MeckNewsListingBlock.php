@@ -454,6 +454,8 @@ class MeckNewsListingBlock extends BlockBase implements ContainerFactoryPluginIn
       'taxonomy_term_list',
       'search_api_list:content',
       'config:views.view.news_listing',
+      // 1.5.2: invalidated when news changes on any site (Meck Cache Policy).
+      'meck_remote_news',
     ];
     if ($c['display_images']) {
       $tags[] = 'media_list';

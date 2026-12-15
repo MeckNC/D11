@@ -1,0 +1,23 @@
+meck_cache.notify:
+  path: '/meck-cache/notify'
+  defaults:
+    _controller: '\Drupal\meck_cache\Controller\NotifyController::receive'
+  methods: [POST]
+  requirements:
+    # Signed with the environment's shared hash salt (NotifyController).
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+meck_cache.refresh_node:
+  path: '/node/{node}/refresh-page'
+  defaults:
+    _form: '\Drupal\meck_cache\Form\RefreshPageForm'
+    _title: 'Refresh this page'
+  requirements:
+    _entity_access: 'node.update'
+    node: \d+
+  options:
+    _admin_route: TRUE
+    parameters:
+      node:
+        type: entity:node

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.2 – Dec. 14, 2026
+
+- The listing carries the `meck_remote_news` cache tag, so a news story published or changed on
+  any site refreshes it right away (Meck Cache Policy 1.1.0).
+
 ## 1.5.1 – Dec. 14, 2026
 
 - The listing asks for a 15-minute lifetime (render cache `max-age` 900), like Meck Events

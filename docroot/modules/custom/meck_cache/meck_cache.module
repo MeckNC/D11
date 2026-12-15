@@ -1,0 +1,63 @@
+<?php
+
+/**
+ * @file
+ * Meck Cache Policy: cross-site refresh when news or events change.
+ */
+
+use Drupal\meck_cache\Notifier;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_meck_keys_info().
+ */
+function meck_cache_meck_keys_info(): array {
+  return [
+    'meck_cache.cloudflare_zone' => [
+      'title' => t('Cloudflare zone ID'),
+      'description' => t('The mecknc.gov zone. An Acquia environment variable MECK_CLOUDFLARE_ZONE wins over this.'),
+      'secret' => FALSE,
+      'group' => t('Cloudflare'),
+      'weight' => 0,
+    ],
+    'meck_cache.cloudflare_token' => [
+      'title' => t('Cloudflare API token (Cache Purge only)'),
+      'description' => t('Clears pages from Cloudflare when news or events change and on "Refresh page". An Acquia environment variable MECK_CLOUDFLARE_TOKEN wins over this.'),
+      'secret' => TRUE,
+      'group' => t('Cloudflare'),
+      'weight' => 1,
+    ],
+  ];
+}
+
+/**
+ * Implements hook_node_insert().
+ */
+function meck_cache_node_insert(NodeInterface $node): void {
+  _meck_cache_node_changed($node, FALSE);
+}
+
+/**
+ * Implements hook_node_update().
+ */
+function meck_cache_node_update(NodeInterface $node): void {
+  _meck_cache_node_changed($node, isset($node->original) && $node->original instanceof NodeInterface && $node->original->isPublished());
+}
+
+/**
+ * Implements hook_node_delete().
+ */
+function meck_cache_node_delete(NodeInterface $node): void {
+  _meck_cache_node_changed($node, $node->isPublished());
+}
+
+/**
+ * Queues a notice to every site when a published news or event changes.
+ */
+function _meck_cache_node_changed(NodeInterface $node, bool $was_published): void {
+  $type = Notifier::typeForBundle($node->bundle());
+  if ($type === NULL || (!$node->isPublished() && !$was_published)) {
+    return;
+  }
+  \Drupal::service('meck_cache.notifier')->queue($type);
+}

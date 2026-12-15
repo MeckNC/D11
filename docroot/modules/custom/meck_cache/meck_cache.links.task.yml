@@ -1,0 +1,5 @@
+meck_cache.refresh_node:
+  route_name: meck_cache.refresh_node
+  base_route: entity.node.canonical
+  title: 'Refresh page'
+  weight: 40

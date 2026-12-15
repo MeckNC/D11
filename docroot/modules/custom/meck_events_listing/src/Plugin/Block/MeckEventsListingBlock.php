@@ -458,6 +458,8 @@ class MeckEventsListingBlock extends BlockBase implements ContainerFactoryPlugin
       'taxonomy_term_list',
       'search_api_list:content',
       'config:views.view.event_listing',
+      // 1.7.1: invalidated when events change on any site (Meck Cache Policy).
+      'meck_remote_events',
     ];
     if ($images) {
       $tags[] = 'media_list';

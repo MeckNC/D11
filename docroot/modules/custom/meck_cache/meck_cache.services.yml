@@ -1,6 +1,17 @@
 services:
   meck_cache.response_subscriber:
     class: Drupal\meck_cache\EventSubscriber\ShortLifetimeSubscriber
-    arguments: ['@path.matcher', '@datetime.time', '@config.factory']
+    arguments: ['@path.matcher', '@datetime.time', '@config.factory', '@meck_cache.listing_pages']
     tags:
       - { name: event_subscriber }
+  meck_cache.listing_pages:
+    class: Drupal\meck_cache\ListingPages
+    arguments: ['@keyvalue', '@datetime.time']
+  meck_cache.cloudflare:
+    class: Drupal\meck_cache\Cloudflare
+    arguments: ['@http_client', '@logger.factory', '@request_stack']
+  meck_cache.notifier:
+    class: Drupal\meck_cache\Notifier
+    arguments: ['@http_client', '@logger.factory', '@request_stack', '@datetime.time']
+    tags:
+      - { name: needs_destruction }

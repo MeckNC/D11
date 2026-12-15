@@ -7,6 +7,8 @@ use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\CacheableResponseInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Path\PathMatcherInterface;
+use Drupal\meck_cache\ListingPages;
+use Drupal\meck_cache\Notifier;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -40,6 +42,7 @@ class ShortLifetimeSubscriber implements EventSubscriberInterface {
     protected PathMatcherInterface $pathMatcher,
     protected TimeInterface $time,
     protected ConfigFactoryInterface $configFactory,
+    protected ?ListingPages $listingPages = NULL,
   ) {}
 
   /**
@@ -72,6 +75,16 @@ class ShortLifetimeSubscriber implements EventSubscriberInterface {
     }
     // Compared with the site's lifetime, not the header: Cache Control
     // Override may already have lowered max-age, but it sets no Expires.
+    // 1.1.0: remember pages with a news or events listing, so a change
+    // clears exactly those addresses from Cloudflare.
+    if ($this->listingPages && $response->isSuccessful()) {
+      $tags = $response->getCacheableMetadata()->getCacheTags();
+      foreach (['news', 'events'] as $type) {
+        if (in_array(Notifier::tag($type), $tags, TRUE)) {
+          $this->listingPages->record($type, $request->getPathInfo());
+        }
+      }
+    }
     $site = (int) $this->configFactory->get('system.performance')->get('cache.page.max_age');
     $limit = min($current, static::limit($site, $response->getCacheableMetadata()->getCacheMaxAge(), $this->pathMatcher->isFrontPage()));
     if ($limit <= 0 || $limit >= $site) {
