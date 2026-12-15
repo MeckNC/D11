@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\meck_accordion\Kernel;
 
 use Drupal\block\Entity\Block;
+use Drupal\Core\Form\FormState;
 use Drupal\filter\Entity\FilterFormat;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\layout_builder\Section;
@@ -12,6 +13,7 @@ use Drupal\layout_builder\SectionComponent;
 use Drupal\meck_accordion\AccordionData;
 use Drupal\meck_accordion\AccordionRenderer;
 use Drupal\meck_accordion\PageAnchors;
+use Drupal\meck_accordion\Plugin\Block\AccordionBlock;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -234,6 +236,30 @@ class AccordionKernelTest extends KernelTestBase {
     $this->assertContains('meck_accordion/accordion', $build['#attached']['library']);
     $empty = \Drupal::service('plugin.manager.block')->createInstance('meck_accordion', ['data' => AccordionData::defaults()]);
     $this->assertSame([], $empty->build(), 'No panels: nothing is shown.');
+  }
+
+  /**
+   * The "Add panel" button goes from 3 panels to 25, then is not offered.
+   */
+  public function testAddPanel(): void {
+    $block = \Drupal::service('plugin.manager.block')->createInstance('meck_accordion', []);
+    $rows = static fn(array $form): int => count(array_filter(array_keys($form['panels']), 'is_int'));
+    $state = new FormState();
+    $form = $block->blockForm([], $state);
+    $this->assertSame(3, $rows($form));
+    $this->assertTrue($form['panels']['add']['#access']);
+    $state->setUserInput(['settings' => ['panels' => [1 => ['title' => 'Typed']]]]);
+    for ($n = 4; $n <= 25; $n++) {
+      AccordionBlock::addPanelSubmit($form, $state);
+      $form = $block->blockForm([], $state);
+      $this->assertSame($n, $rows($form));
+      $this->assertTrue($form['panels'][$n - 1]['#open'], 'The new panel is open.');
+      $this->assertTrue($form['panels'][1]['#open'], 'A panel with unsaved text stays open.');
+      $this->assertCount($n, $form['panels'][0]['weight']['#options']);
+    }
+    $this->assertFalse($form['panels']['add']['#access']);
+    AccordionBlock::addPanelSubmit($form, $state);
+    $this->assertSame(25, $rows($block->blockForm([], $state)));
   }
 
   /**

@@ -1,6 +1,6 @@
 # Meck Accordion
 
-Version 1.0.1 · Drupal ^10.3 || ^11 · WCAG 2.2 AA
+Version 1.2.0 · Drupal ^10.3 || ^11 · WCAG 2.2 AA
 
 One Layout Builder block (**Add block → Mecklenburg Components → Meck Accordion**): a list of panels with a
 title and rich text, in one of three styles. Replaces the look of the Datum accordion for new pages. The Datum
@@ -16,7 +16,7 @@ all settings live in the block configuration (schema `block.settings.meck_accord
 - **Panel title heading level**: H2 to H6 (default H3). Every panel title is a real heading with the button
   inside it.
 - **Show an "Expand all / Collapse all" button**: off by default.
-- **Panels** (up to 20; the form shows the saved panels plus 2 empty ones, save and edit again for more):
+- **Panels** (up to 25; the form shows the saved panels plus 2 empty ones, at least 3 in all; "Add panel" adds more):
   - **Title** (plain text) and **Text** (CKEditor 5, opens on Full HTML when the editor may use it, else their
     first format; the same rule as the FAQ list and Step guide answers). Headings, lists, links, images, tables,
     buttons and embeds are all fine.

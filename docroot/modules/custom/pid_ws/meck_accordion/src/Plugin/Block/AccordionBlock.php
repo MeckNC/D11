@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\meck_accordion\Plugin\Block;
 
+use Drupal\Component\Utility\Html;
+use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Form\SubformStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_accordion\AccordionData;
 use Drupal\meck_accordion\AccordionRenderer;
@@ -115,21 +118,39 @@ final class AccordionBlock extends BlockBase {
     $form['panels_help'] = [
       '#type' => 'html_tag',
       '#tag' => 'p',
-      '#value' => $this->t('Up to @max panels. Each panel needs a title and text. Clear both to remove a panel. All panels start closed unless you check "Start open"; several panels can be open at once. Need more empty panels? Save, then edit the block again.', ['@max' => AccordionData::MAX_PANELS]),
+      '#value' => $this->t('Up to @max panels. Each panel needs a title and text. Clear both to remove a panel. All panels start closed unless you check "Start open"; several panels can be open at once. Need more panels? Use "Add panel" below the list.', ['@max' => AccordionData::MAX_PANELS]),
     ];
-    $form['panels'] = ['#type' => 'container', '#tree' => TRUE];
+    // The saved panels plus a few empty ones, and one more for each "Add
+    // panel". Rows keep their index, so typed values stay with their panel.
+    $state = $form_state instanceof SubformStateInterface ? $form_state->getCompleteFormState() : $form_state;
     $rows = $d['panels'];
-    $count = min(AccordionData::MAX_PANELS, max(3, count($rows) + static::EMPTY_ROWS));
+    $initial = min(AccordionData::MAX_PANELS, max(3, count($rows) + static::EMPTY_ROWS));
+    $count = min(AccordionData::MAX_PANELS, max($initial, (int) $state->get('macc_count')));
+    $state->set('macc_count', $count);
+    $parents = $form['#parents'] ?? ['settings'];
+    $user_input = $state->getUserInput() ?? [];
+    $input = (array) NestedArray::getValue($user_input, [...$parents, 'panels']);
+    $wrapper = Html::cleanCssIdentifier('macc-panels-' . implode('-', $parents));
+    $form['panels'] = [
+      '#type' => 'container',
+      '#tree' => TRUE,
+      '#prefix' => '<div id="' . $wrapper . '">',
+      '#suffix' => '</div>',
+    ];
     while (count($rows) < $count) {
       $rows[] = AccordionData::emptyPanel();
     }
     foreach ($rows as $i => $panel) {
       $n = $i + 1;
       $filled = !AccordionData::isEmpty($panel);
+      // After "Add panel": keep panels with unsaved text open, and open the
+      // new one.
+      $typed = is_array($input[$i] ?? NULL) && !AccordionData::isEmpty($input[$i]);
+      $added = $state->get('macc_added') === $i;
       $form['panels'][$i] = [
         '#type' => 'details',
         '#title' => $filled ? $this->t('Panel @n: @t', ['@n' => $n, '@t' => $panel['title']]) : $this->t('Panel @n (empty)', ['@n' => $n]),
-        '#open' => $filled || ($i === 0 && $d['panels'] === []),
+        '#open' => $filled || $typed || $added || ($i === 0 && $d['panels'] === []),
         '#attributes' => ['class' => ['macc-panel-form'], 'data-macc-panel' => (string) $n],
       ];
       $p = &$form['panels'][$i];
@@ -181,7 +202,41 @@ final class AccordionBlock extends BlockBase {
       ];
       unset($p);
     }
+    $form['panels']['add'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Add panel'),
+      '#name' => 'macc_add_' . $wrapper,
+      '#submit' => [[static::class, 'addPanelSubmit']],
+      '#ajax' => [
+        'callback' => [static::class, 'panelsAjax'],
+        'wrapper' => $wrapper,
+        'effect' => 'none',
+      ],
+      '#limit_validation_errors' => [],
+      '#access' => $count < AccordionData::MAX_PANELS,
+    ];
     return $form;
+  }
+
+  /**
+   * Adds one empty panel ("Add panel"), up to the most allowed.
+   */
+  public static function addPanelSubmit(array &$form, FormStateInterface $form_state): void {
+    $state = $form_state instanceof SubformStateInterface ? $form_state->getCompleteFormState() : $form_state;
+    $count = (int) $state->get('macc_count');
+    if ($count < AccordionData::MAX_PANELS) {
+      $state->set('macc_added', $count);
+      $state->set('macc_count', $count + 1);
+    }
+    $state->setRebuild();
+  }
+
+  /**
+   * Ajax: the rebuilt panel list.
+   */
+  public static function panelsAjax(array &$form, FormStateInterface $form_state): array {
+    $parents = $form_state->getTriggeringElement()['#array_parents'];
+    return NestedArray::getValue($form, array_slice($parents, 0, -1)) ?? [];
   }
 
   /**
