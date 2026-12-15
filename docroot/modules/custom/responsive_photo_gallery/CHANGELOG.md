@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.3 – Dec. 15, 2026
+
+- Collection covers and cropped gallery photos keep the image's focal point in view.
+
 ## 1.7.2 – Dec. 14, 2026
 
 - Speed: photos from Acquia DAM (Widen) were downloaded as full-size originals (often 4,000+ px)

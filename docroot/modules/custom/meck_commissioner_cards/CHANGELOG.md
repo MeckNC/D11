@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1 – Dec. 15, 2026
+
+- Cropped images keep the image's focal point in view, when an editor set one.
+
 ## 1.8.0 – Dec. 9, 2026
 
 - Name style: under "Name heading level", a "Name style" choice sets how big the commissioner

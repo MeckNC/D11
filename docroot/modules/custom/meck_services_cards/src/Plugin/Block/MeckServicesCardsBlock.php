@@ -855,7 +855,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     if (!$data || empty($data['src'])) {
       return NULL;
     }
-    return ['src' => (string) $data['src'], 'alt' => (string) ($data['alt'] ?? ''), 'width' => $data['width'] ?? NULL, 'height' => $data['height'] ?? NULL];
+    return ['src' => (string) $data['src'], 'alt' => (string) ($data['alt'] ?? ''), 'width' => $data['width'] ?? NULL, 'height' => $data['height'] ?? NULL, 'position' => (string) ($data['position'] ?? '')];
   }
 
   /**
@@ -933,6 +933,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
           'alt' => '',
           'width' => $image['width'] ?? NULL,
           'height' => $image['height'] ?? NULL,
+          'position' => (string) ($image['position'] ?? ''),
         ];
       }
     }

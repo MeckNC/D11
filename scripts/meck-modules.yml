@@ -17,6 +17,10 @@ groups:
   - label: Every site
     sites: all
     modules:
+      # Dec. 15, 2026: focal points and responsive images, on every site.
+      - crop
+      - focal_point
+      - responsive_image
       - meck_listing_filter
       - meck_service_categories
       - meck_global_content

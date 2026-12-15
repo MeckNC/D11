@@ -1,7 +1,9 @@
 # Changelog
 
+## 1.6.12 – Dec. 15, 2026
 
-
+- `ImageFocus`: the focal point an editor set on an uploaded or Acquia DAM image, as a CSS
+  `object-position`, for components that crop in the browser.
 
 ## 1.6.11 – Dec. 12, 2026
 

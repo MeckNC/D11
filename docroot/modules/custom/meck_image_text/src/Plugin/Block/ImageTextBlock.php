@@ -469,7 +469,7 @@ final class ImageTextBlock extends BlockBase implements ContainerFactoryPluginIn
       $items[] = [
         'side' => $item['side'],
         'tag' => $item['tag'],
-        'image' => $image ? array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height', 'alt'])) : NULL,
+        'image' => $image ? array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height', 'alt', 'position'])) : NULL,
         'title' => $item['title'],
         'accent' => ImageTextData::cssVar($item['accent']) ?? '',
         'paragraphs' => ImageTextData::paragraphs($item['text']),

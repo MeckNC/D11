@@ -516,7 +516,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     $fallback = NULL;
     if ($d['default_image'] !== '' && ($image = StaffDirectoryMedia::image($d['default_image'], $cache, self::IMAGE_STYLE))) {
       // Decorative on cards that have no image of their own.
-      $fallback = ['alt' => ''] + array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height']));
+      $fallback = ['alt' => ''] + array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height', 'position']));
     }
     $cards = [];
     foreach ($d['cards'] as $card) {
@@ -579,7 +579,7 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
     $image = $card['media_uuid'] !== '' ? StaffDirectoryMedia::image($card['media_uuid'], $cache, self::IMAGE_STYLE) : NULL;
     $out = [
       'tag' => $card['tag'],
-      'image' => $image ? array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height', 'alt'])) : NULL,
+      'image' => $image ? array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height', 'alt', 'position'])) : NULL,
       'title' => $card['title'],
       'text' => $card['text'],
       'link' => NULL,

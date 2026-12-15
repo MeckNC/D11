@@ -5,3 +5,4 @@ package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
 dependencies:
   - acquia_dam:acquia_dam
+  - meck_component_base:meck_component_base

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 – Dec. 15, 2026
+
+- Cropped images keep the image's focal point in view, when an editor set one.
+
 ## 1.0.0 – Dec. 11, 2026
 
 - New (Mike, Dec. 11): a card for department directors in the style of the Commissioner cards.

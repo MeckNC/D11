@@ -70,7 +70,8 @@ final class StaffDirectoryRenderer {
           // 1.2.0: the round crop centers on the photo focus point when the
           // editor set one (face detection or by hand), else the stylesheet
           // default (center 20%) applies.
-          $photo['position'] = StaffDirectoryData::focusPosition($d);
+          // 1.7.2: with no focus of their own, people use the image's focal point.
+          $photo['position'] = StaffDirectoryData::focusPosition($d) ?: ($photo['position'] ?? '');
         }
       }
       $title = trim((string) $d['title']);

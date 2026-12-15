@@ -44,3 +44,71 @@ function meck_dam_post_update_phone_image_styles(): string {
   }
   return $done ? 'Phone image styles updated: ' . implode(', ', $done) . '.' : 'No phone image styles to update.';
 }
+
+/**
+ * Focal Point crops for the photo gallery and 400x400 image styles.
+ *
+ * These styles cropped from the center and ignored the image's focal point.
+ * Sizes stay the same; an image with no focal point still crops from the
+ * center. A style whose crop was changed on the site is left alone.
+ */
+function meck_dam_post_update_focal_point_image_styles(): string {
+  if (!\Drupal::service('plugin.manager.image.effect')->hasDefinition('focal_point_scale_and_crop')) {
+    return 'Focal Point is off: image styles were left as they are.';
+  }
+  $type = (string) \Drupal::config('focal_point.settings')->get('crop_type') ?: 'focal_point';
+  $done = [];
+  foreach (['400x400', 'rpg_square_400', 'rpg_square_800', 'rpg_landscape_480', 'rpg_landscape_960'] as $name) {
+    $style = ImageStyle::load($name);
+    if (!$style) {
+      continue;
+    }
+    $changed = FALSE;
+    foreach ($style->getEffects()->getConfiguration() as $configuration) {
+      if ($configuration['id'] !== 'image_scale_and_crop' || ($configuration['data']['anchor'] ?? 'center-center') !== 'center-center') {
+        continue;
+      }
+      $style->deleteImageEffect($style->getEffect($configuration['uuid']));
+      $style->addImageEffect([
+        'id' => 'focal_point_scale_and_crop',
+        'weight' => $configuration['weight'],
+        'data' => [
+          'width' => $configuration['data']['width'],
+          'height' => $configuration['data']['height'],
+          'crop_type' => $type,
+        ],
+      ]);
+      $changed = TRUE;
+    }
+    if ($changed) {
+      $style->save();
+      $done[] = $name;
+    }
+  }
+  return $done ? 'Image styles now crop around the focal point: ' . implode(', ', $done) . '.' : 'No image styles to update.';
+}
+
+/**
+ * The focal point picker on uploaded images, where a form still lacks it.
+ */
+function meck_dam_post_update_focal_point_widget(): string {
+  if (!\Drupal::service('plugin.manager.field.widget')->hasDefinition('image_focal_point')) {
+    return 'Focal Point is off: media forms were left as they are.';
+  }
+  $done = [];
+  foreach (\Drupal::entityTypeManager()->getStorage('entity_form_display')->loadByProperties(['targetEntityType' => 'media', 'bundle' => 'image']) as $display) {
+    $component = $display->getComponent('field_media_image');
+    if (($component['type'] ?? '') !== 'image_image') {
+      continue;
+    }
+    $component['type'] = 'image_focal_point';
+    $component['settings'] = [
+      'preview_image_style' => 'media_library',
+      'preview_link' => TRUE,
+      'offsets' => '50,50',
+    ] + ($component['settings'] ?? []);
+    $display->setComponent('field_media_image', $component)->save();
+    $done[] = $display->id();
+  }
+  return $done ? 'Focal point picker added to: ' . implode(', ', $done) . '.' : 'Media forms already have the focal point picker.';
+}

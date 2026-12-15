@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 – Dec. 15, 2026
+
+- Cropped images keep the image's focal point in view, when an editor set one.
+
 ## 1.3.2 – Dec. 12, 2026
 
 - Image Text titles take the font, size, weight and line height of their heading level from MeckNC Typography

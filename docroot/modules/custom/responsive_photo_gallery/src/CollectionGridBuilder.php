@@ -207,6 +207,7 @@ final class CollectionGridBuilder {
           'srcset' => (string) ($image['srcset'] ?? ''),
           'width' => (int) ($image['width'] ?? 0),
           'height' => (int) ($image['height'] ?? 0),
+          'position' => (string) ($image['position'] ?? ''),
         ]);
       }
     }

@@ -75,6 +75,7 @@ final class CommissionerRenderer {
           'srcset' => $image['srcset'] ?? '',
           'width' => $image['width'] ?? NULL,
           'height' => $image['height'] ?? NULL,
+          'position' => (string) ($image['position'] ?? ''),
           // 1.4.1 (Mike, Dec. 7, 2026): the photo's alt text comes from the
           // DAM (the media's description, AltText::mediaAlt); empty only
           // when the DAM has none.
