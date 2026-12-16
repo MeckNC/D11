@@ -75,7 +75,7 @@
         {% endif %}
         <div class="meck-services-cards__group-body">
           {% if set.image %}
-            <div class="meck-services-cards__group-image"><img src="{{ set.image }}" alt="" loading="lazy" decoding="async"></div>
+            <div class="meck-services-cards__group-image"><img src="{{ set.image }}"{% if set.image_srcset|default('') %} srcset="{{ set.image_srcset }}" sizes="(max-width: 48em) 100vw, 25vw"{% endif %} alt="" loading="lazy" decoding="async"></div>
           {% endif %}
     {% endif %}
     <ul class="msc-list msc-list--{{ layout }}{{ (layout == 'cards' or switcher) ? ' msc-list--cols-' ~ columns }}">
@@ -83,7 +83,7 @@
         <li>
           <article class="msc-card msc-card--{{ layout == 'list' ? 'wide' : 'regular' }}{{ card.image ? ' msc-card--has-image' }}{{ card.facilities ? ' msc-card--has-facilities' }}">
             {% if card.image %}
-              <div class="msc-card__image"><img src="{{ card.image.src }}"{% if card.image.position|default('') %} style="object-position: {{ card.image.position }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
+              <div class="msc-card__image"><img src="{{ card.image.src }}"{% if card.image.srcset|default('') %} srcset="{{ card.image.srcset }}" sizes="(max-width: 40em) 100vw, {{ layout == 'list' and not switcher ? '20rem' : '(max-width: 64em) 50vw, ' ~ (100 // (columns|default(3) ?: 3)) ~ 'vw' }}"{% endif %}{% if card.image.position|default('') %} style="object-position: {{ card.image.position }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
             {% endif %}
             <div class="msc-card__body">
               {% if card.tags %}

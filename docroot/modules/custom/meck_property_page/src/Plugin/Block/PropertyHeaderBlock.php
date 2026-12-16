@@ -9,6 +9,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\Context\EntityContextDefinition;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_component_base\Heading;
+use Drupal\meck_component_base\ImageSizes;
 use Drupal\meck_property_page\Icons;
 use Drupal\meck_property_page\PropertyData;
 
@@ -101,7 +102,7 @@ class PropertyHeaderBlock extends PropertyBlockBase {
     return [
       '#theme' => 'meck_property_header',
       '#title' => $data['title'],
-      '#image' => $image ? ['src' => $image['src'], 'alt' => $image['alt'] ?? ''] : NULL,
+      '#image' => $image ? ['src' => $image['src'], 'srcset' => ImageSizes::widen((string) $image['src'], ImageSizes::WIDE) ?: (string) ($image['srcset'] ?? ''), 'alt' => $image['alt'] ?? ''] : NULL,
       '#icons' => Icons::withMarkup($data['icons']),
       '#tag' => $data['tag'],
       '#summary' => $data['summary'],

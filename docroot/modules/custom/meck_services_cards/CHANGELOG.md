@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.3 – Dec. 16, 2026
+
+- Card and department images offer several sizes, so phones load a small one (also the Meck
+  Facility Listing and Meck Historic Property Cards, which use this template).
+
 ## 1.7.2 – Dec. 15, 2026
 
 - Cropped images keep the image's focal point in view, when an editor set one.

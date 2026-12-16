@@ -11,6 +11,7 @@ use Drupal\media\MediaInterface;
 use Drupal\media\MediaTypeInterface;
 use Drupal\meck_component_base\AltText;
 use Drupal\meck_component_base\ImageFocus;
+use Drupal\meck_component_base\ImageSizes;
 
 /**
  * Resolves local and Acquia DAM image media.
@@ -76,7 +77,8 @@ final class HeroImage {
     }
 
     $position = ImageFocus::css($media);
-    $focus = $position !== '' ? ['#attributes' => ['style' => 'object-position: ' . $position]] : [];
+    // The largest image above the fold loads first.
+    $attributes = ['fetchpriority' => 'high'] + ($position !== '' ? ['style' => 'object-position: ' . $position] : []);
     $item = $items->first();
     $generator = \Drupal::service('file_url_generator');
     if ($item instanceof ImageItem && $item->entity instanceof FileInterface) {
@@ -86,13 +88,15 @@ final class HeroImage {
       if (!$access->isAllowed()) {
         return [];
       }
+      $sizes = ImageSizes::file($file->getFileUri(), (int) $item->width, (int) $item->height, ImageSizes::WIDE, $cache);
       return [
         '#theme' => 'image',
-        '#uri' => $file->getFileUri(),
+        '#uri' => $sizes['src'] ?? $file->getFileUri(),
         '#width' => $item->width,
         '#height' => $item->height,
         '#alt' => $alt,
-      ] + $focus;
+        '#attributes' => $attributes + self::srcset($sizes['srcset'] ?? ''),
+      ];
     }
 
     if ($source->getPluginId() !== self::DAM_SOURCE || empty($item?->asset_id)) {
@@ -110,7 +114,19 @@ final class HeroImage {
     if (!str_starts_with($url, 'https://')) {
       return [];
     }
-    return ['#theme' => 'image', '#uri' => $url, '#alt' => $alt] + $focus;
+    // 1.1.4: the address alone is the full-size image, so a width is asked.
+    $srcset = ImageSizes::widen($url, ImageSizes::WIDE);
+    if ($srcset !== '') {
+      $url .= (str_contains($url, '?') ? '&' : '?') . 'w=1024';
+    }
+    return ['#theme' => 'image', '#uri' => $url, '#alt' => $alt, '#attributes' => $attributes + self::srcset($srcset)];
+  }
+
+  /**
+   * The srcset and sizes attributes: beside the text it is 55% wide.
+   */
+  private static function srcset(string $srcset): array {
+    return $srcset === '' ? [] : ['srcset' => $srcset, 'sizes' => '(min-width: 48rem) 55vw, 100vw'];
   }
 
 }

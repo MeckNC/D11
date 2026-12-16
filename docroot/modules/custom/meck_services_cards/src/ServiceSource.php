@@ -445,7 +445,7 @@ class ServiceSource {
         'alt' => (string) ($image['alt'] ?? ''),
         'width' => $image['width'] ?? NULL,
         'height' => $image['height'] ?? NULL,
-      ];
+      ] + (empty($image['srcset']) ? [] : ['srcset' => (string) $image['srcset']]);
     }
     elseif ($images && ($src = static::imageUrl($raw['image_style_url'] ?? NULL, $raw['image_url'] ?? NULL))) {
       // A service from another county site: its indexed image, decorative.

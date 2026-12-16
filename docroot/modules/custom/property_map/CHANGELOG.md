@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.6 – Dec. 16, 2026
+
+- Location photos offer the small size they are shown at.
+
 ## 1.4.5 – Dec. 15, 2026
 
 - Cropped images keep the image's focal point in view, when an editor set one.
