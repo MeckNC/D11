@@ -212,6 +212,28 @@ final class ImageTextCardTest extends KernelTestBase {
   }
 
   /**
+   * A photo wider than the card asks for a larger file (1.9.2).
+   */
+  public function testImageSizes(): void {
+    $image = ['src' => 'https://example.com/a.jpg', 'srcset' => 'https://example.com/a.jpg 480w', 'width' => 1090, 'height' => 357, 'alt' => ''];
+    $card = array_fill_keys(['tag', 'text', 'link', 'link2', 'button', 'button2', 'clickable'], NULL);
+    $build = [
+      '#theme' => 'meck_image_text_card',
+      '#heading_level' => '2',
+      '#card_level' => '3',
+      '#columns' => '3',
+      '#phone' => 'stack',
+      '#cards' => [
+        $card + ['title' => 'Plain', 'image' => $image],
+        $card + ['title' => 'Wide', 'image' => $image + ['crop' => 1.72]],
+      ],
+    ];
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('sizes="(min-width: 64em) 33vw, (min-width: 40em) 50vw, 100vw"', $html);
+    $this->assertStringContainsString('sizes="(min-width: 64em) 57vw, (min-width: 40em) 86vw, 172vw"', $html);
+  }
+
+  /**
    * Phone layout and default image: cleaned, and the carousel attached.
    */
   public function testPhoneCarouselAndDefaultImage(): void {

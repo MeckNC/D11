@@ -12,7 +12,7 @@
  * - card_display: card title style: '' or '1'-'6' (adds meckco-heading-N).
  * - columns: cards per row on wide screens ('2' to '6').
  * - color: the card color, a var(--meck-…) value from the Meck palette.
- * - cards: each with tag, image (src, srcset, width, height, alt), title,
+ * - cards: each with tag, image (src, srcset, width, height, alt, crop), title,
  *   text, then either link and link2 ("Learn More >" text links: text, url,
  *   attributes, suffix) or button and button2 (meck_button render arrays:
  *   button 1 Solid, button 2 White in the same tone). clickable: the card's
@@ -43,7 +43,8 @@
           <p class="mitc__tag">{{ card.tag }}</p>
         {% endif %}
         {% if card.image %}
-          <img class="mitc__image" src="{{ card.image.src }}"{% if card.image.position|default('') %} style="object-position: {{ card.image.position }}"{% endif %}{% if card.image.srcset %} srcset="{{ card.image.srcset }}" sizes="(min-width: 64em) 25vw, (min-width: 40em) 50vw, {{ phone|default('stack') == 'two' ? '50vw' : '100vw' }}"{% endif %}{% if card.image.width %} width="{{ card.image.width }}" height="{{ card.image.height }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy">
+          {% set crop = card.image.crop|default(1) %}
+          <img class="mitc__image" src="{{ card.image.src }}"{% if card.image.position|default('') %} style="object-position: {{ card.image.position }}"{% endif %}{% if card.image.srcset %} srcset="{{ card.image.srcset }}" sizes="(min-width: 64em) {{ (100 / columns * crop)|round }}vw, (min-width: 40em) {{ (50 * crop)|round }}vw, {{ ((phone|default('stack') == 'two' ? 50 : 100) * crop)|round }}vw"{% endif %}{% if card.image.width %} width="{{ card.image.width }}" height="{{ card.image.height }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy">
         {% endif %}
         <div class="mitc__body">
           <{{ card_tag }} class="mitc__title{{ card_style }}">{{ card.title }}</{{ card_tag }}>

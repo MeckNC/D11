@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.2 – Dec. 16, 2026
+
+- Sharp card photos: an Acquia DAM photo is offered up to 1400 pixels wide (it stopped at 480, and
+  cards are wider than that on high-density screens). A wide photo, which the card enlarges to its
+  height and crops, asks for a larger size.
+
 ## 1.9.1 – Dec. 15, 2026
 
 - Cropped images keep the image's focal point in view, when an editor set one.
