@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.2 – Dec. 16, 2026
+
+- Acquia DAM photos are asked for at quality 80 (`ImageSizes::HERO_QUALITY`). The card image is
+  not changed.
+
 ## 1.15.1 – Dec. 14, 2026
 
 - Smaller background photos on phones: an Acquia DAM photo now offers 480, 768, 960, 1280 and

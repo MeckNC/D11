@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.4 – Dec. 16, 2026
+
+- Acquia DAM photos are asked for at quality 80 (`ImageSizes::HERO_QUALITY`).
+
 ## 1.4.3 – Dec. 12, 2026
 
 - The callout heading takes the font, size, weight and line height of its heading level from MeckNC Typography

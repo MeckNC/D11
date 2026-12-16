@@ -8,6 +8,7 @@ use Drupal\meck_colors\Palette;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\meck_component_base\AltText;
+use Drupal\meck_component_base\ImageSizes;
 use Drupal\meck_component_base\LinkField;
 
 /**
@@ -261,7 +262,8 @@ final class HeroSearchRenderer {
     if ($image === NULL) {
       return NULL;
     }
-    $image['srcset'] = static::damWidths($image);
+    $image['srcset'] = ImageSizes::heroQuality(static::damWidths($image));
+    $image['src'] = ImageSizes::heroQuality((string) $image['src']);
     return array_intersect_key($image, array_flip(['src', 'width', 'height', 'srcset'])) + ['focus' => $data['bg_focus']];
   }
 

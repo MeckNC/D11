@@ -15,6 +15,7 @@ use Drupal\media\MediaInterface;
 use Drupal\media\MediaTypeInterface;
 use Drupal\media\Plugin\media\Source\Image;
 use Drupal\meck_component_base\AltText;
+use Drupal\meck_component_base\ImageSizes;
 use GuzzleHttp\Psr7\Uri;
 
 /**
@@ -328,8 +329,8 @@ final class GradientHeroMedia {
     ksort($sizes);
     $main = $sizes ? end($sizes) : ['url' => $original, 'width' => $orig_w, 'height' => $orig_h];
     return [
-      'src' => $main['url'],
-      'srcset' => count($sizes) > 1 ? implode(', ', array_map(static fn($s) => $s['url'] . ' ' . $s['width'] . 'w', $sizes)) : '',
+      'src' => ImageSizes::heroQuality($main['url']),
+      'srcset' => ImageSizes::heroQuality(count($sizes) > 1 ? implode(', ', array_map(static fn($s) => $s['url'] . ' ' . $s['width'] . 'w', $sizes)) : ''),
       'width' => $main['width'] ?: NULL,
       'height' => $main['height'] ?: NULL,
       'alt' => static::alt($media),

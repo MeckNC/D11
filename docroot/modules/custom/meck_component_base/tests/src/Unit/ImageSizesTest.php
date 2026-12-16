@@ -31,6 +31,20 @@ class ImageSizesTest extends UnitTestCase {
   }
 
   /**
+   * Hero photos ask for quality 80, once, in every size.
+   */
+  public function testHeroQuality(): void {
+    $src = 'https://mecknc.widen.net/content/abc/web/a,b.jpg';
+    $this->assertSame("$src?quality=80", ImageSizes::heroQuality($src));
+    $srcset = ImageSizes::heroQuality(ImageSizes::widen($src, [480, 1408]));
+    $this->assertSame("$src?w=480&quality=80 480w, $src?w=1408&quality=80 1408w", $srcset);
+    $this->assertSame($srcset, ImageSizes::heroQuality($srcset));
+    $local = '/sites/health/files/styles/wide/public/a.jpg?itok=x 1090w';
+    $this->assertSame($local, ImageSizes::heroQuality($local));
+    $this->assertSame('', ImageSizes::heroQuality(''));
+  }
+
+  /**
    * Addresses that cannot be resized keep their one src.
    */
   public function testNotResized(): void {

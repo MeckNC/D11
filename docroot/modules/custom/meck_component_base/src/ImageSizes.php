@@ -27,6 +27,11 @@ final class ImageSizes {
   const WIDE = [480, 768, 1024, 1408, 1920];
 
   /**
+   * The quality (1 to 100) of the large hero photos (1.6.14).
+   */
+  const HERO_QUALITY = 80;
+
+  /**
    * The srcset of an Acquia DAM (Widen) image address, or ''.
    *
    * Only a widen.net image without a set height is resized; any other
@@ -64,6 +69,17 @@ final class ImageSizes {
       $out[] = 'https://' . $parts['host'] . $parts['path'] . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) . ' ' . $width . 'w';
     }
     return implode(', ', $out);
+  }
+
+  /**
+   * Adds the hero quality to each Acquia DAM address in a src or srcset.
+   *
+   * Uploaded images are left alone: the site's image toolkit sets theirs.
+   */
+  public static function heroQuality(string $value): string {
+    return (string) preg_replace_callback('#https://(?:[a-z0-9-]+\.)*widen\.net/content/[^\s]*[^\s,]#i', static function (array $m): string {
+      return preg_match('/[?&]quality=/', $m[0]) ? $m[0] : $m[0] . (str_contains($m[0], '?') ? '&' : '?') . 'quality=' . self::HERO_QUALITY;
+    }, $value);
   }
 
   /**

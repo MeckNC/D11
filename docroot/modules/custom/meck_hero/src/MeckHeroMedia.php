@@ -10,6 +10,7 @@ use Drupal\Core\StreamWrapper\StreamWrapperManager;
 use Drupal\file\FileInterface;
 use Drupal\file\Plugin\Field\FieldType\FileItem;
 use Drupal\image\Entity\ImageStyle;
+use Drupal\meck_component_base\ImageSizes;
 use Drupal\media\MediaInterface;
 use Drupal\media\MediaTypeInterface;
 use Drupal\media\Plugin\media\Source\Image;
@@ -247,8 +248,8 @@ final class MeckHeroMedia {
     // The fallback src: the 1408 desktop width (or the largest there is).
     $main = $sizes[1408] ?? end($sizes);
     return [
-      'src' => $main['url'],
-      'srcset' => implode(', ', array_map(static fn ($s) => $s['url'] . ' ' . $s['width'] . 'w', $sizes)),
+      'src' => ImageSizes::heroQuality($main['url']),
+      'srcset' => ImageSizes::heroQuality(implode(', ', array_map(static fn ($s) => $s['url'] . ' ' . $s['width'] . 'w', $sizes))),
       'width' => $main['width'] ?: NULL,
       'height' => $main['height'] ?: NULL,
       'source' => 'dam',

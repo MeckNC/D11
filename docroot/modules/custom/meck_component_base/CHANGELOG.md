@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.14 – Dec. 16, 2026
+
+- `ImageSizes::heroQuality()`: the large hero photos from Acquia DAM use quality 80.
+
 ## 1.6.13 – Dec. 16, 2026
 
 - `ImageSizes`: the srcset of an Acquia DAM or uploaded image, so each screen loads the size it needs.
