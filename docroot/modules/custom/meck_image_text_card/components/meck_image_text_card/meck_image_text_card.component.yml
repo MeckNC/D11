@@ -78,3 +78,7 @@ props:
       - string
       - 'null'
       title: List id
+slots:
+  cards_slot:
+    title: Cards
+    description: 'Ready-made cards, after the cards list.'

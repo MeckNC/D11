@@ -54,3 +54,7 @@ props:
       - object
       - 'null'
       title: Items
+slots:
+  items_slot:
+    title: Items
+    description: 'Ready-made items, after the items list.'

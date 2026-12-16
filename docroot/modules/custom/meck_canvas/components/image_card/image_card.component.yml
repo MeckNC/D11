@@ -1,0 +1,110 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Image card
+status: experimental
+group: MeckNC Components
+description: One card with a photo, title, text and up to two links. Place it inside Image cards.
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Title
+      examples:
+        - Volunteer with us
+    heading_level:
+      type: string
+      title: Title level
+      enum:
+        - '3'
+        - '2'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        '3': H3
+        '2': H2
+        '4': H4
+        '5': H5
+        '6': H6
+      default: '3'
+      examples:
+        - '3'
+    heading_display:
+      type: string
+      title: Title looks like
+      enum:
+        - default
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        default: Same as the level
+        '1': Looks like H1
+        '2': Looks like H2
+        '3': Looks like H3
+        '4': Looks like H4
+        '5': Looks like H5
+        '6': Looks like H6
+      default: default
+      examples:
+        - default
+    tag:
+      type: string
+      title: Tag
+      description: A short label at the top of the card.
+    text:
+      type: string
+      title: Text
+    image:
+      $ref: json-schema-definitions://canvas.module/image
+      type: object
+      title: Photo
+    link_style:
+      type: string
+      title: Link style
+      enum:
+        - link
+        - blue
+        - green
+        - teal
+        - purple
+        - orange
+        - gold
+        - red
+        - navy
+        - grey
+      meta:enum:
+        link: Text link
+        blue: Blue
+        green: Green
+        teal: Teal
+        purple: Purple
+        orange: Orange
+        gold: Gold
+        red: Red
+        navy: Navy
+        grey: Grey
+      default: link
+      examples:
+        - link
+    link_1_label:
+      type: string
+      title: Link 1 text
+      examples:
+        - Learn More
+    link_1_url:
+      type: string
+      format: uri-reference
+      title: Link 1
+    link_2_label:
+      type: string
+      title: Link 2 text
+    link_2_url:
+      type: string
+      format: uri-reference
+      title: Link 2

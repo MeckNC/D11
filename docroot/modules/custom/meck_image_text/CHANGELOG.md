@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.4 – Dec. 16, 2026
+
+- The item markup is shared with the Drupal Canvas Image text item component. No change to pages.
+
 ## 1.3.3 – Dec. 15, 2026
 
 - Cropped images keep the image's focal point in view, when an editor set one.

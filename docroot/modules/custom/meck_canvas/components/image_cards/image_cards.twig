@@ -1,0 +1,13 @@
+{%- set slot_markup -%}{% block cards %}{% endblock %}{%- endset -%}
+{{- meck_canvas_image_cards({
+  heading: heading|default(''),
+  heading_level: heading_level|default('2'),
+  heading_display: heading_display|default('default'),
+  intro: intro|default(''),
+  columns: columns|default('3'),
+  color: color|default('county_2027/teal'),
+  phone: phone|default('stack'),
+  more_text: more_text|default(''),
+  more_link: more_link|default(''),
+  slot: slot_markup,
+}) -}}

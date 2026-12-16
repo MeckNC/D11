@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * One Image text item, shared by the Image text block and the Drupal Canvas
+ * Image text item component.
+ *
+ * - item: see meck_image_text.twig.
+ * - item_tag: the heading element (h2 to h6).
+ * - item_style: the heading style class with a leading space, or ''.
+ */
+#}
+<div class="mit__item mit__item--image-{{ item.side }}{{ item.image ? '' : ' mit__item--no-image' }}"{% if item.accent %} style="--mit-accent: {{ item.accent }};"{% endif %}>
+  {% if item.image %}
+    <div class="mit__media">
+      <img class="mit__image" src="{{ item.image.src }}"{% if item.image.position|default('') %} style="object-position: {{ item.image.position }}"{% endif %}{% if item.image.srcset %} srcset="{{ item.image.srcset }}" sizes="(min-width: 64em) 50vw, 100vw"{% endif %}{% if item.image.width %} width="{{ item.image.width }}" height="{{ item.image.height }}"{% endif %} alt="{{ item.image.alt }}" loading="lazy">
+    </div>
+  {% endif %}
+  <div class="mit__content">
+    {% if item.tag %}
+      <p class="mit__tag">{{ item.tag }}</p>
+    {% endif %}
+    <{{ item_tag }} class="mit__title{{ item.accent ? ' mit__title--accent' }}{{ item_style }}">{{ item.title }}</{{ item_tag }}>
+    {% for p in item.paragraphs %}
+      <p class="mit__text">{{ p }}</p>
+    {% endfor %}
+    {% if item.buttons %}
+      <div class="mit__buttons">{{ item.buttons }}</div>
+    {% endif %}
+  </div>
+</div>

@@ -1,0 +1,113 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Quick links
+status: experimental
+group: MeckNC Components
+description: Link tiles in rows. Add Quick link components to the Links area.
+props:
+  type: object
+  properties:
+    heading:
+      type: string
+      title: Heading
+      examples:
+        - Popular services
+    heading_level:
+      type: string
+      title: Heading level
+      enum:
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        '2': H2
+        '3': H3
+        '4': H4
+        '5': H5
+        '6': H6
+      default: '2'
+      examples:
+        - '2'
+    heading_display:
+      type: string
+      title: Heading looks like
+      enum:
+        - default
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+        - hidden
+      meta:enum:
+        default: Same as the level
+        '1': Looks like H1
+        '2': Looks like H2
+        '3': Looks like H3
+        '4': Looks like H4
+        '5': Looks like H5
+        '6': Looks like H6
+        hidden: Hidden (screen readers only)
+      default: default
+      examples:
+        - default
+    intro:
+      type: string
+      title: Intro
+    columns:
+      type: string
+      title: Tiles per row
+      enum:
+        - auto
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+      meta:enum:
+        auto: Automatic
+        '1': '1'
+        '2': '2'
+        '3': '3'
+        '4': '4'
+      default: auto
+      examples:
+        - auto
+    trim_color:
+      type: string
+      title: Trim color
+      enum:
+        - county_2020/teal
+        - county_2027/teal
+        - county_2027/county_blue
+        - county_2027/navy
+        - county_2027/bright_blue
+        - county_2027/green
+        - county_2027/purple
+        - county_2027/burgundy
+        - county_2027/dark_teal
+      meta:enum:
+        county_2020/teal: Teal (2020)
+        county_2027/teal: Teal
+        county_2027/county_blue: County Blue
+        county_2027/navy: Navy
+        county_2027/bright_blue: Bright Blue
+        county_2027/green: Green
+        county_2027/purple: Purple
+        county_2027/burgundy: Burgundy
+        county_2027/dark_teal: Dark Teal
+      default: county_2020/teal
+      examples:
+        - county_2020/teal
+    browse_label:
+      type: string
+      title: Browse all button text
+    browse_link:
+      type: string
+      format: uri-reference
+      title: Browse all button link
+slots:
+  links:
+    title: Links
+    description: Quick link components.

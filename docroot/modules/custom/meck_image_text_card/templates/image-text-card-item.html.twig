@@ -1,0 +1,35 @@
+{#
+/**
+ * @file
+ * One image text card, shared by the Image text cards block and the Drupal
+ * Canvas Image card component.
+ *
+ * - card: see meck_image_text_card.twig.
+ * - card_tag, card_style: the title element and its style class.
+ * - columns, phone: the section's settings (image sizes).
+ */
+#}
+<li class="mitc__card{{ card.clickable ? ' mitc__card--clickable' }}{{ card.image ? '' : ' mitc__card--no-image' }}">
+  {% if card.tag %}
+    <p class="mitc__tag">{{ card.tag }}</p>
+  {% endif %}
+  {% if card.image %}
+    {% set crop = card.image.crop|default(1) %}
+    <img class="mitc__image" src="{{ card.image.src }}"{% if card.image.position|default('') %} style="object-position: {{ card.image.position }}"{% endif %}{% if card.image.srcset %} srcset="{{ card.image.srcset }}" sizes="(min-width: 64em) {{ (100 / columns * crop)|round }}vw, (min-width: 40em) {{ (50 * crop)|round }}vw, {{ ((phone|default('stack') == 'two' ? 50 : 100) * crop)|round }}vw"{% endif %}{% if card.image.width %} width="{{ card.image.width }}" height="{{ card.image.height }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy">
+  {% endif %}
+  <div class="mitc__body">
+    <{{ card_tag }} class="mitc__title{{ card_style }}">{{ card.title }}</{{ card_tag }}>
+    {% if card.text %}
+      <p class="mitc__text">{{ card.text }}</p>
+    {% endif %}
+    {% if card.link %}
+      <a class="mitc__more" href="{{ card.link.url }}"{% for name, value in card.link.attributes %} {{ name }}="{{ value }}"{% endfor %}>{{ card.link.text }}<span class="visually-hidden">: {{ card.title }}{{ card.link.suffix ? ' ' ~ card.link.suffix }}</span><span class="mitc__arrow" aria-hidden="true"> &gt;</span></a>
+    {% endif %}
+    {% if card.link2 %}
+      <a class="mitc__more" href="{{ card.link2.url }}"{% for name, value in card.link2.attributes %} {{ name }}="{{ value }}"{% endfor %}>{{ card.link2.text }}<span class="visually-hidden">: {{ card.title }}{{ card.link2.suffix ? ' ' ~ card.link2.suffix }}</span><span class="mitc__arrow" aria-hidden="true"> &gt;</span></a>
+    {% endif %}
+    {% if card.button or card.button2 %}
+      <div class="mitc__action">{{ card.button }}{{ card.button2 }}</div>
+    {% endif %}
+  </div>
+</li>

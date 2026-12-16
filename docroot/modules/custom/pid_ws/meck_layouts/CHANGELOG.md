@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.48 – Dec. 16, 2026
+
+- Meck page title: the plain-text summary shows in Drupal Canvas when the filtered summary is empty.
+
 ## 2.0.47 – Dec. 15, 2026
 
 - New sections start with Medium space above and below (outer) instead of Small (2.0.46).

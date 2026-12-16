@@ -1,0 +1,26 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Quick link
+status: experimental
+group: MeckNC Components
+description: One link tile. Place it inside Quick links.
+props:
+  type: object
+  required:
+    - label
+    - url
+  properties:
+    label:
+      type: string
+      title: Text
+      examples:
+        - Pay a bill
+    url:
+      type: string
+      format: uri-reference
+      title: Link
+      examples:
+        - https://www.mecknc.gov
+    icon:
+      type: string
+      title: Icon
+      description: A Font Awesome icon name, for example house. Leave empty for none.

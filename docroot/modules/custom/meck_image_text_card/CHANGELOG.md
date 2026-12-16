@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.4 – Dec. 16, 2026
+
+- The card markup is shared with the Drupal Canvas Image card component. No change to pages.
+
 ## 1.9.3 – Dec. 16, 2026
 
 - 18px text and the two-per-row phone cards use the Meck design tokens. Looks the same.

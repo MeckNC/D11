@@ -1,0 +1,9 @@
+{%- set slot_markup -%}{% block items %}{% endblock %}{%- endset -%}
+{{- meck_canvas_image_text({
+  heading: heading|default(''),
+  heading_level: heading_level|default('2'),
+  heading_display: heading_display|default('default'),
+  split: split|default('50'),
+  card: card|default('rounded'),
+  slot: slot_markup,
+}) -}}

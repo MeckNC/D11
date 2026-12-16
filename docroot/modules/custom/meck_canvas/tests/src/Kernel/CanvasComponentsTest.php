@@ -38,7 +38,17 @@ class CanvasComponentsTest extends KernelTestBase {
     $this->installEntitySchema('node');
     $this->installEntitySchema('taxonomy_term');
     $this->installConfig(['node', 'filter']);
-    \Drupal::service('module_installer')->install(['meck_colors', 'meck_text', 'meck_news_page']);
+    \Drupal::service('module_installer')->install([
+      'meck_colors',
+      'meck_text',
+      'meck_news_page',
+      'meck_buttons',
+      'meck_heading',
+      'meck_hero',
+      'meck_image_text',
+      'meck_image_text_card',
+      'meck_quick_links',
+    ]);
     $this->enableModules(['meck_canvas']);
   }
 
@@ -63,13 +73,13 @@ class CanvasComponentsTest extends KernelTestBase {
    */
   public function testSettingsFollowCanvasRules(): void {
     $files = glob(dirname(__DIR__, 3) . '/components/*/*.component.yml');
-    $this->assertCount(3, $files);
+    $this->assertCount(11, $files);
     foreach ($files as $file) {
       $props = Yaml::decode((string) file_get_contents($file))['props'];
       foreach ($props['properties'] as $name => $prop) {
         $where = basename($file) . ' ' . $name;
         $this->assertNotEmpty($prop['title'] ?? '', $where);
-        if (in_array($name, $props['required'], TRUE)) {
+        if (in_array($name, $props['required'] ?? [], TRUE)) {
           $this->assertNotEmpty($prop['examples'] ?? [], $where);
         }
         if (isset($prop['enum'])) {
@@ -175,6 +185,124 @@ class CanvasComponentsTest extends KernelTestBase {
         $this->assertStringContainsString('meck-text--has-bg', $this->component('text', ['text' => '<p>Hi</p>', 'background' => $ref]), $ref);
       }
     }
+  }
+
+  /**
+   * Renders a container component with items in its slot.
+   */
+  private function container(string $name, string $slot, array $props, string $items): string {
+    $build = [
+      '#type' => 'component',
+      '#component' => 'meck_canvas:' . $name,
+      '#props' => $props,
+      '#slots' => [$slot => ['#markup' => Markup::create($items)]],
+    ];
+    return (string) \Drupal::service('renderer')->renderInIsolation($build);
+  }
+
+  /**
+   * Heading.
+   */
+  public function testHeading(): void {
+    $html = $this->component('heading', ['heading' => 'Parks & more', 'heading_level' => '3', 'anchor' => 'parks']);
+    $this->assertMatchesRegularExpression('~<h3[^>]*id="parks"[^>]*>Parks &amp; more</h3>~', $html);
+    $this->assertStringContainsString('meck-heading--h3', $html);
+    $html = $this->component('heading', ['heading' => 'Plain', 'accent' => 'county_2027/teal']);
+    $this->assertStringContainsString('--meck-heading-bar: var(--meck-', $html);
+    $this->assertStringNotContainsString('--meck-heading-bar', $this->component('heading', ['heading' => 'Plain', 'accent' => 'none']));
+  }
+
+  /**
+   * Hero: one H1, a photo from Canvas, safe links only.
+   */
+  public function testHero(): void {
+    $html = $this->twig('{{ meck_canvas_hero(p) }}', ['p' => [
+      'title' => 'Public Information',
+      'heading_level' => '1',
+      'heading_display' => '2',
+      'text' => "One.\n\nTwo.",
+      'image' => ['src' => '/files/h.jpg', 'alt' => 'Office', 'width' => 1600, 'height' => 900],
+      'primary_text' => 'Contact us',
+      'primary_url' => 'https://example.org/contact',
+      'secondary_text' => 'Bad',
+      'secondary_url' => 'javascript:alert(1)',
+    ]]);
+    $this->assertSame(1, preg_match_all('/<h1[\s>]/', $html));
+    $this->assertStringContainsString('src="/files/h.jpg"', $html);
+    $this->assertStringContainsString('alt="Office"', $html);
+    $this->assertStringContainsString('href="https://example.org/contact"', $html);
+    $this->assertStringNotContainsString('alert(1)', $html);
+    $this->assertSame(2, substr_count($html, '<p>'));
+  }
+
+  /**
+   * Quick links: items come from the slot and balance the rows.
+   */
+  public function testQuickLinks(): void {
+    $tile = $this->component('quick_link', ['label' => 'Pay <a> bill', 'url' => 'https://example.org/pay']);
+    $this->assertMatchesRegularExpression('~^<li class="meck-quick-links__item">.*</li>$~s', trim($tile));
+    $this->assertStringContainsString('Pay &lt;a&gt; bill', $tile);
+    $html = $this->container('quick_links', 'links', ['heading' => 'Services', 'browse_label' => 'All', 'browse_link' => 'https://example.org'], str_repeat($tile, 4));
+    $this->assertSame(4, substr_count($html, 'meck-quick-links__item'));
+    $this->assertStringContainsString('meck-quick-links--row-2', $html, 'Four tiles are two rows of two.');
+    $this->assertMatchesRegularExpression('~aria-labelledby="([\w-]+)".*<h2 id="\1"[^>]*>Services</h2>~s', $html);
+    $this->assertStringContainsString('meck-quick-links__browse', $html);
+    // The empty area still has its list, so an editor can drop a tile in it.
+    $this->assertStringContainsString('meck-quick-links__grid', $this->container('quick_links', 'links', [], '<!-- empty -->'));
+    $this->assertSame('', trim($this->component('quick_link', ['label' => 'Bad', 'url' => 'javascript:x'])));
+  }
+
+  /**
+   * Image text and its items.
+   */
+  public function testImageText(): void {
+    $item = $this->twig('{{ meck_canvas_image_text_item(p) }}', ['p' => [
+      'title' => 'Records',
+      'heading_level' => '3',
+      'text' => 'Ask us.',
+      'image' => ['src' => '/files/r.jpg', 'alt' => ''],
+      'side' => 'right',
+      'accent' => 'county_2027/teal',
+      'button_1_label' => 'Request',
+      'button_1_url' => 'https://example.org/r',
+      'button_1_style' => 'white_teal',
+    ]]);
+    $this->assertStringContainsString('mit__item--image-right', $item);
+    $this->assertMatchesRegularExpression('~<h3 class="mit__title mit__title--accent">Records</h3>~', $item);
+    $this->assertStringContainsString('--mit-accent: var(--meck-', $item);
+    $this->assertStringContainsString('meck-button--white', $item);
+    $this->assertStringContainsString('meck-button--teal', $item);
+    $html = $this->container('image_text', 'items', ['heading' => 'How to', 'split' => '40'], $item);
+    $this->assertStringContainsString('mit--split-40', $html);
+    $this->assertStringContainsString('Records</h3>', $html);
+    $this->assertMatchesRegularExpression('~<h2[^>]*>How to</h2>~', $html);
+  }
+
+  /**
+   * Image cards and their cards.
+   */
+  public function testImageCards(): void {
+    $card = $this->twig('{{ meck_canvas_image_card(p) }}', ['p' => [
+      'title' => 'Volunteer',
+      'heading_level' => '3',
+      'image' => ['src' => '/files/v.jpg', 'alt' => 'People', 'width' => 800, 'height' => 450],
+      'link_style' => 'link',
+      'link_1_url' => 'https://example.org/v',
+    ]]);
+    $this->assertStringContainsString('mitc__card--clickable', $card);
+    $this->assertStringContainsString('Learn More', $card);
+    $button = $this->twig('{{ meck_canvas_image_card(p) }}', ['p' => [
+      'title' => 'Give',
+      'link_style' => 'green',
+      'link_1_label' => 'Give now',
+      'link_1_url' => 'https://example.org/g',
+    ]]);
+    $this->assertStringContainsString('meck-button--green', $button);
+    $this->assertStringNotContainsString('mitc__card--clickable', $button);
+    $html = $this->container('image_cards', 'cards', ['columns' => '4', 'color' => 'county_2027/navy'], $card . $button);
+    $this->assertStringContainsString('mitc--cols-4', $html);
+    $this->assertSame(2, preg_match_all('/<li class="mitc__card/', $html));
+    $this->assertStringContainsString('--mitc-color: var(--meck-', $html);
   }
 
 }

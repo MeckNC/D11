@@ -1,0 +1,85 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Image text
+status: experimental
+group: MeckNC Components
+description: Photos beside text. Add Image text item components to the Items area.
+props:
+  type: object
+  properties:
+    heading:
+      type: string
+      title: Heading
+    heading_level:
+      type: string
+      title: Heading level
+      enum:
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        '2': H2
+        '3': H3
+        '4': H4
+        '5': H5
+        '6': H6
+      default: '2'
+      examples:
+        - '2'
+    heading_display:
+      type: string
+      title: Heading looks like
+      enum:
+        - default
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+        - hidden
+      meta:enum:
+        default: Same as the level
+        '1': Looks like H1
+        '2': Looks like H2
+        '3': Looks like H3
+        '4': Looks like H4
+        '5': Looks like H5
+        '6': Looks like H6
+        hidden: Hidden (screen readers only)
+      default: default
+      examples:
+        - default
+    split:
+      type: string
+      title: Photo width
+      enum:
+        - '50'
+        - '40'
+        - '60'
+      meta:enum:
+        '50': Half
+        '40': 40%
+        '60': 60%
+      default: '50'
+      examples:
+        - '50'
+    card:
+      type: string
+      title: Corners
+      enum:
+        - rounded
+        - square
+        - 'none'
+      meta:enum:
+        rounded: Rounded card
+        square: Square card
+        'none': No card
+      default: rounded
+      examples:
+        - rounded
+slots:
+  items:
+    title: Items
+    description: Image text item components.

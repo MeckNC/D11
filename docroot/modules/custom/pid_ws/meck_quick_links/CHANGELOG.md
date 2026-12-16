@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 – Dec. 16, 2026
+
+- The tile markup is shared with the Drupal Canvas Quick link component. No change to pages.
+
 ## 1.3.2 – Dec. 12, 2026
 
 - #1020 (Mike's decision): "Width in the column" and "Place the block" (Look), like Meck Text

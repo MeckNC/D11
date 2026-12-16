@@ -1,0 +1,10 @@
+{#
+/**
+ * @file
+ * One Quick links tile, shared by the Quick links block and the Drupal Canvas
+ * Quick link component.
+ *
+ * - tile: icon (markup or null), label, href, attributes, suffix.
+ */
+#}
+<li class="meck-quick-links__item"><a class="meck-quick-links__tile{{ tile.icon ? ' meck-quick-links__tile--icon' }}" href="{{ tile.href }}"{% for k, v in tile.attributes %} {{ k }}="{{ v }}"{% endfor %}>{% if tile.icon %}<span class="meck-quick-links__icon" aria-hidden="true">{{ tile.icon }}</span>{% endif %}<span class="meck-quick-links__label">{{ tile.label }}{% if tile.suffix %}<span class="visually-hidden"> {{ tile.suffix }}</span>{% endif %}</span><svg class="meck-quick-links__arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>

@@ -1,0 +1,123 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Image cards
+status: experimental
+group: MeckNC Components
+description: Cards in rows. Add Image card components to the Cards area. Extra cards move to a new, centered row.
+props:
+  type: object
+  properties:
+    heading:
+      type: string
+      title: Heading
+    heading_level:
+      type: string
+      title: Heading level
+      enum:
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        '2': H2
+        '3': H3
+        '4': H4
+        '5': H5
+        '6': H6
+      default: '2'
+      examples:
+        - '2'
+    heading_display:
+      type: string
+      title: Heading looks like
+      enum:
+        - default
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+        - hidden
+      meta:enum:
+        default: Same as the level
+        '1': Looks like H1
+        '2': Looks like H2
+        '3': Looks like H3
+        '4': Looks like H4
+        '5': Looks like H5
+        '6': Looks like H6
+        hidden: Hidden (screen readers only)
+      default: default
+      examples:
+        - default
+    intro:
+      type: string
+      title: Intro
+    columns:
+      type: string
+      title: Cards per row
+      enum:
+        - '3'
+        - '2'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        '3': '3'
+        '2': '2'
+        '4': '4'
+        '5': '5'
+        '6': '6'
+      default: '3'
+      examples:
+        - '3'
+    color:
+      type: string
+      title: Card color
+      enum:
+        - county_2027/teal
+        - county_2027/county_blue
+        - county_2027/navy
+        - county_2027/bright_blue
+        - county_2027/green
+        - county_2027/purple
+        - county_2027/burgundy
+        - county_2027/dark_teal
+      meta:enum:
+        county_2027/teal: Teal
+        county_2027/county_blue: County Blue
+        county_2027/navy: Navy
+        county_2027/bright_blue: Bright Blue
+        county_2027/green: Green
+        county_2027/purple: Purple
+        county_2027/burgundy: Burgundy
+        county_2027/dark_teal: Dark Teal
+      default: county_2027/teal
+      examples:
+        - county_2027/teal
+    phone:
+      type: string
+      title: On phones
+      enum:
+        - stack
+        - two
+        - carousel
+      meta:enum:
+        stack: One card per row
+        two: Two cards per row
+        carousel: Swipe through
+      default: stack
+      examples:
+        - stack
+    more_text:
+      type: string
+      title: See more link text
+    more_link:
+      type: string
+      format: uri-reference
+      title: See more link
+slots:
+  cards:
+    title: Cards
+    description: Image card components.

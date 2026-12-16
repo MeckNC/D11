@@ -1,0 +1,406 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_canvas;
+
+use Drupal\Component\Render\MarkupInterface;
+use Drupal\Component\Utility\Html;
+use Drupal\Component\Utility\UrlHelper;
+use Drupal\Core\Block\BlockManagerInterface;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\Render\Markup;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\meck_buttons\ButtonStyles;
+use Drupal\meck_colors\Palette;
+use Drupal\meck_component_base\LinkField;
+use Drupal\meck_image_text\ImageTextData;
+use Drupal\meck_image_text_card\ImageTextCardData;
+use Drupal\meck_quick_links\QuickLinksData;
+use Drupal\meck_quick_links\QuickLinksRenderer;
+use Twig\Extension\AbstractExtension;
+use Twig\TwigFunction;
+
+/**
+ * Shows the content components with the Layout Builder blocks' markup.
+ *
+ * Containers (Quick links, Image text, Image cards) get their items as ready
+ * markup from a slot; each item is its own component, so it can be moved,
+ * translated and edited on its own.
+ */
+final class ContentTwigExtension extends AbstractExtension {
+
+  use StringTranslationTrait;
+
+  public function __construct(
+    private readonly BlockManagerInterface $blockManager,
+    private readonly ModuleHandlerInterface $moduleHandler,
+  ) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getFunctions(): array {
+    return [
+      new TwigFunction('meck_canvas_heading', $this->heading(...)),
+      new TwigFunction('meck_canvas_hero', $this->hero(...)),
+      new TwigFunction('meck_canvas_quick_links', $this->quickLinks(...)),
+      new TwigFunction('meck_canvas_quick_link', $this->quickLink(...)),
+      new TwigFunction('meck_canvas_image_text', $this->imageText(...)),
+      new TwigFunction('meck_canvas_image_text_item', $this->imageTextItem(...)),
+      new TwigFunction('meck_canvas_image_cards', $this->imageCards(...)),
+      new TwigFunction('meck_canvas_image_card', $this->imageCard(...)),
+    ];
+  }
+
+  /**
+   * A trimmed string setting.
+   */
+  private static function str(array $props, string $key): string {
+    $value = $props[$key] ?? '';
+    return is_scalar($value) || $value instanceof \Stringable ? trim((string) $value) : '';
+  }
+
+  /**
+   * A choice without Canvas's word for "nothing" ("default" or "none").
+   */
+  private static function choice(array $props, string $key): string {
+    $value = static::str($props, $key);
+    return in_array($value, ['default', 'none'], TRUE) ? '' : $value;
+  }
+
+  /**
+   * A link that is safe to print, or ''.
+   */
+  private static function link(array $props, string $key): string {
+    $url = static::str($props, $key);
+    return $url !== '' && UrlHelper::stripDangerousProtocols($url) === $url ? (string) LinkField::safe($url) : '';
+  }
+
+  /**
+   * The photo Canvas passes, in the shape the templates use, or NULL.
+   */
+  public static function image(mixed $image): ?array {
+    if (!is_array($image) || trim((string) ($image['src'] ?? '')) === '') {
+      return NULL;
+    }
+    return [
+      'src' => (string) $image['src'],
+      'srcset' => '',
+      'sizes' => '',
+      'width' => (int) ($image['width'] ?? 0) ?: NULL,
+      'height' => (int) ($image['height'] ?? 0) ?: NULL,
+      'alt' => (string) ($image['alt'] ?? ''),
+    ];
+  }
+
+  /**
+   * The markup of a slot, and how many items with a class are in it.
+   *
+   * @return array{0: array, 1: int}
+   *   A render array and the number of items.
+   */
+  private static function slot(mixed $slot, string $item_class): array {
+    // Twig captured this from its own rendered output, so it is safe.
+    $html = $slot instanceof MarkupInterface || $slot instanceof \Twig\Markup ? (string) $slot : '';
+    return [
+      ['#markup' => Markup::create($html)],
+      (int) preg_match_all('/class="' . preg_quote($item_class, '/') . '[ "]/', $html),
+    ];
+  }
+
+  /**
+   * Cacheability every palette color needs.
+   */
+  private static function cache(array $tags = []): array {
+    return ['tags' => array_merge(Palette::TAGS, $tags)];
+  }
+
+  /**
+   * Builds a block with its settings.
+   */
+  private function block(string $id, array $settings): array {
+    return $this->blockManager->createInstance($id, $settings)->build();
+  }
+
+  /**
+   * Heading.
+   */
+  public function heading(array $props): array {
+    return $this->block('meck_heading', [
+      'heading' => static::str($props, 'heading'),
+      'heading_level' => static::str($props, 'heading_level'),
+      'heading_display' => static::choice($props, 'heading_display'),
+      'accent' => static::choice($props, 'accent'),
+      'heading_center' => (bool) ($props['centered'] ?? FALSE),
+      'anchor' => static::str($props, 'anchor'),
+    ]);
+  }
+
+  /**
+   * Hero.
+   */
+  public function hero(array $props): array {
+    $build = $this->block('meck_hero', [
+      'title' => static::str($props, 'title'),
+      'heading_level' => static::str($props, 'heading_level'),
+      'heading_display' => static::str($props, 'heading_display'),
+      'text' => static::str($props, 'text'),
+      'gradient' => static::choice($props, 'gradient'),
+      'photo_layout' => static::str($props, 'photo_layout'),
+      'primary_text' => static::str($props, 'primary_text'),
+      'primary_url' => static::link($props, 'primary_url'),
+      'secondary_text' => static::str($props, 'secondary_text'),
+      'secondary_url' => static::link($props, 'secondary_url'),
+    ]);
+    if ($build !== []) {
+      $build['#image'] = static::image($props['image'] ?? NULL);
+    }
+    return $build;
+  }
+
+  /**
+   * Quick links: the heading, the grid and the Browse all button.
+   */
+  public function quickLinks(array $props): array {
+    [$slot, $count] = static::slot($props['slot'] ?? '', 'meck-quick-links__item');
+    $browse = static::link($props, 'browse_link');
+    $data = QuickLinksData::normalize([
+      'heading' => static::str($props, 'heading'),
+      'heading_level' => static::str($props, 'heading_level'),
+      'heading_display' => static::choice($props, 'heading_display'),
+      'intro' => static::str($props, 'intro'),
+      'columns' => static::str($props, 'columns'),
+      'trim_color' => static::str($props, 'trim_color'),
+      'browse_enabled' => $browse !== '' && static::str($props, 'browse_label') !== '',
+      'browse_label' => static::str($props, 'browse_label'),
+      'browse_link' => $browse,
+    ]);
+    $values = QuickLinksRenderer::props($data, Html::getUniqueId('meck-quick-links'));
+    $values['columns'] = QuickLinksRenderer::columns($data['columns'], max(1, $count));
+    $values['tile_count'] = $count;
+    return [
+      '#type' => 'component',
+      '#component' => 'meck_quick_links:quick-links',
+      '#props' => $values,
+      '#slots' => ['tiles_slot' => $slot],
+      '#attached' => ['library' => ['meck_buttons/buttons', 'meck_component_base/heading']],
+      '#cache' => static::cache(),
+    ];
+  }
+
+  /**
+   * One Quick link.
+   */
+  public function quickLink(array $props): array {
+    $url = static::link($props, 'url');
+    $label = static::str($props, 'label');
+    if ($url === '' || $label === '') {
+      return [];
+    }
+    $link = LinkField::attributes($url);
+    [$icon, $style] = QuickLinksData::cleanIcon(static::str($props, 'icon'));
+    $tile = [
+      'icon' => $icon === '' ? NULL : QuickLinksRenderer::icon(['icon' => $icon, 'icon_style' => $style]),
+      'label' => $label,
+      'href' => $url,
+      'attributes' => $link['attributes'],
+      'suffix' => $link['suffix'],
+    ];
+    $build = [
+      '#type' => 'inline_template',
+      '#template' => "{{ include('@meck_quick_links/quick-link-tile.html.twig', { tile: tile }, with_context = false) }}",
+      '#context' => ['tile' => $tile],
+    ];
+    if ($tile['icon'] !== NULL) {
+      $build['#attached']['library'][] = 'meck_fontawesome/webfont';
+    }
+    return $build;
+  }
+
+  /**
+   * Image text: the heading and the items.
+   */
+  public function imageText(array $props): array {
+    [$slot] = static::slot($props['slot'] ?? '', 'mit__item');
+    $split = static::str($props, 'split');
+    $card = static::str($props, 'card');
+    return [
+      '#type' => 'component',
+      '#component' => 'meck_image_text:meck_image_text',
+      '#props' => [
+        'heading' => static::str($props, 'heading'),
+        'heading_level' => ImageTextData::level($props['heading_level'] ?? ''),
+        'heading_display' => ImageTextData::display(static::choice($props, 'heading_display')),
+        'heading_id' => Html::getUniqueId('mit-heading'),
+        'item_level' => '3',
+        'item_display' => '',
+        'split' => in_array($split, ImageTextData::SPLITS, TRUE) ? $split : '50',
+        'card' => in_array($card, ImageTextData::CARDS, TRUE) ? $card : 'rounded',
+        'items' => [],
+      ],
+      '#slots' => ['items_slot' => $slot],
+      '#attached' => [
+        'library' => ['meck_image_text/image-text', 'meck_buttons/buttons', 'meck_component_base/heading'],
+      ],
+      '#cache' => static::cache([ButtonStyles::CACHE_TAG]),
+    ];
+  }
+
+  /**
+   * One Image text item.
+   */
+  public function imageTextItem(array $props): array {
+    $title = static::str($props, 'title');
+    if ($title === '') {
+      return [];
+    }
+    $buttons = [];
+    foreach ([1, 2] as $n) {
+      $style = str_replace('_', ':', static::str($props, "button_{$n}_style"));
+      $buttons[] = $this->button(static::link($props, "button_{$n}_url"), static::str($props, "button_{$n}_label"), ImageTextData::buttonStyle($style), $title);
+    }
+    $accent = static::choice($props, 'accent');
+    $display = ImageTextData::display(static::choice($props, 'heading_display'), FALSE);
+    return [
+      '#type' => 'inline_template',
+      '#template' => "{{ include('@meck_image_text/image-text-item.html.twig', { item: item, item_tag: tag, item_style: style }, with_context = false) }}",
+      '#context' => [
+        'tag' => 'h' . ImageTextData::level($props['heading_level'] ?? '', '3'),
+        'style' => $display === '' ? '' : ' meckco-heading-' . $display,
+        'item' => [
+          'side' => static::str($props, 'side') === 'right' ? 'right' : 'left',
+          'tag' => static::str($props, 'tag'),
+          'image' => static::image($props['image'] ?? NULL),
+          'title' => $title,
+          'accent' => $accent === '' ? '' : (string) ImageTextData::cssVar($accent),
+          'paragraphs' => ImageTextData::paragraphs(static::str($props, 'text')),
+          'buttons' => array_values(array_filter($buttons)),
+        ],
+      ],
+      '#cache' => static::cache([ButtonStyles::CACHE_TAG]),
+    ];
+  }
+
+  /**
+   * Image cards: the heading, the grid and the See more link.
+   */
+  public function imageCards(array $props): array {
+    [$slot, $count] = static::slot($props['slot'] ?? '', 'mitc__card');
+    $columns = static::str($props, 'columns');
+    $phone = static::str($props, 'phone');
+    $phone = in_array($phone, ImageTextCardData::PHONE, TRUE) ? $phone : 'stack';
+    $more = $this->textLink(static::link($props, 'more_link'), static::str($props, 'more_text'));
+    $library = ['meck_image_text_card/card', 'meck_buttons/buttons', 'meck_component_base/heading'];
+    if ($phone === 'carousel' && $count > 1) {
+      $library[] = 'meck_image_text_card/carousel';
+    }
+    return [
+      '#type' => 'component',
+      '#component' => 'meck_image_text_card:meck_image_text_card',
+      '#props' => [
+        'heading' => static::str($props, 'heading'),
+        'heading_level' => ImageTextCardData::level($props['heading_level'] ?? ''),
+        'heading_display' => ImageTextCardData::display(static::choice($props, 'heading_display')),
+        'heading_id' => Html::getUniqueId('mitc-heading'),
+        'card_level' => '3',
+        'card_display' => '',
+        'intro' => static::str($props, 'intro'),
+        'columns' => in_array($columns, ImageTextCardData::COLUMNS, TRUE) ? $columns : '3',
+        'color' => ImageTextCardData::cssVar(static::str($props, 'color')) ?? ImageTextCardData::cssVar(ImageTextCardData::DEFAULT_COLOR) ?? '#337687',
+        'cards' => [],
+        'more' => $more,
+        'phone' => $phone,
+        'list_id' => Html::getUniqueId('mitc-list'),
+      ],
+      '#slots' => ['cards_slot' => $slot],
+      '#attached' => ['library' => $library],
+      '#cache' => static::cache([ButtonStyles::CACHE_TAG]),
+    ];
+  }
+
+  /**
+   * One Image card.
+   */
+  public function imageCard(array $props): array {
+    $title = static::str($props, 'title');
+    if ($title === '') {
+      return [];
+    }
+    $card = [
+      'tag' => static::str($props, 'tag'),
+      'image' => static::image($props['image'] ?? NULL),
+      'title' => $title,
+      'text' => static::str($props, 'text'),
+      'link' => NULL,
+      'link2' => NULL,
+      'button' => NULL,
+      'button2' => NULL,
+    ];
+    if ($card['image'] && $card['image']['width'] && $card['image']['height']) {
+      $card['image']['crop'] = round(min(3, max(1, $card['image']['width'] / $card['image']['height'] / (16 / 9))), 2);
+    }
+    $style = ImageTextCardData::buttons(static::str($props, 'link_style'));
+    foreach ([1 => '', 2 => '2'] as $n => $key) {
+      $url = static::link($props, "link_{$n}_url");
+      $text = static::str($props, "link_{$n}_label") ?: ($n === 1 ? (string) $this->t('Learn More') : '');
+      $button = ImageTextCardData::buttonStyle($style, $n);
+      if ($button === NULL) {
+        $card["link$key"] = $this->textLink($url, $text);
+      }
+      else {
+        $card["button$key"] = $this->button($url, $text, $button, $title);
+      }
+    }
+    // The whole card is one link only with a single text link.
+    $card['clickable'] = ($card['link'] === NULL) !== ($card['link2'] === NULL);
+    $display = ImageTextCardData::display(static::choice($props, 'heading_display'), FALSE);
+    return [
+      '#type' => 'inline_template',
+      '#template' => "{{ include('@meck_image_text_card/image-text-card-item.html.twig', { card: card, card_tag: tag, card_style: style, columns: '3', phone: 'stack' }, with_context = false) }}",
+      '#context' => [
+        'card' => $card,
+        'tag' => 'h' . ImageTextCardData::level($props['heading_level'] ?? '', '3'),
+        'style' => $display === '' ? '' : ' meckco-heading-' . $display,
+      ],
+      '#cache' => static::cache([ButtonStyles::CACHE_TAG]),
+    ];
+  }
+
+  /**
+   * A Meck Button that names what it belongs to, or NULL without a link.
+   */
+  private function button(string $url, string $label, string $style, string $title): ?array {
+    if ($url === '' || $label === '') {
+      return NULL;
+    }
+    $link = LinkField::attributes($url);
+    [$look, $tone] = explode(':', $style, 2);
+    return [
+      '#type' => 'meck_button',
+      '#label' => $label,
+      '#url' => LinkField::toUrl($url),
+      '#style' => $look,
+      '#tone' => $tone,
+      '#attributes' => $link['attributes'] + ['aria-label' => trim("$label: $title " . $link['suffix'])],
+    ];
+  }
+
+  /**
+   * A text link for the card templates, or NULL without a link.
+   */
+  private function textLink(string $url, string $text): ?array {
+    if ($url === '' || $text === '') {
+      return NULL;
+    }
+    $link = LinkField::attributes($url);
+    return [
+      'text' => $text,
+      'url' => LinkField::toUrl($url)->toString(),
+      'attributes' => $link['attributes'],
+      'suffix' => $link['suffix'],
+    ];
+  }
+
+}

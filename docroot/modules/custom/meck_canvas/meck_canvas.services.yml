@@ -4,3 +4,8 @@ services:
     arguments: ['@module_handler', '@request_stack']
     tags:
       - { name: twig.extension }
+  meck_canvas.content_twig:
+    class: Drupal\meck_canvas\ContentTwigExtension
+    arguments: ['@plugin.manager.block', '@module_handler']
+    tags:
+      - { name: twig.extension }

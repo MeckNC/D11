@@ -1,10 +1,18 @@
 name: 'Meck Canvas'
 type: module
-description: 'Mecklenburg components for Drupal Canvas: news title band, news story and text. They use the same templates and styles as the Layout Builder blocks. Trial only: turn on only where Drupal Canvas is on.'
+description: 'Mecklenburg components for Drupal Canvas: news, text, headings, heroes, quick links and image sections. They use the same templates and styles as the Layout Builder blocks. Trial only: turn on only where Drupal Canvas is on.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^11.4
-version: '0.1.0'
+version: '0.2.0'
 dependencies:
   - canvas:canvas
+  - meck_buttons:meck_buttons
+  - meck_colors:meck_colors
+  - meck_component_base:meck_component_base
+  - meck_heading:meck_heading
+  - meck_hero:meck_hero
+  - meck_image_text:meck_image_text
+  - meck_image_text_card:meck_image_text_card
   - meck_news_page:meck_news_page
+  - meck_quick_links:meck_quick_links
   - meck_text:meck_text

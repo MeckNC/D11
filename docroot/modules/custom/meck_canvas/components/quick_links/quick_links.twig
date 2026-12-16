@@ -1,0 +1,12 @@
+{%- set slot_markup -%}{% block links %}{% endblock %}{%- endset -%}
+{{- meck_canvas_quick_links({
+  heading: heading|default(''),
+  heading_level: heading_level|default('2'),
+  heading_display: heading_display|default('default'),
+  intro: intro|default(''),
+  columns: columns|default('auto'),
+  trim_color: trim_color|default('county_2020/teal'),
+  browse_label: browse_label|default(''),
+  browse_link: browse_link|default(''),
+  slot: slot_markup,
+}) -}}

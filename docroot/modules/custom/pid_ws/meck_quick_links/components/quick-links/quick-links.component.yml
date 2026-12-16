@@ -19,3 +19,11 @@ props:
     browse:
       type: [object, 'null']
       description: 'label, href, attributes, suffix; null when the button is off.'
+    tile_count:
+      type: integer
+      title: Tile count
+      description: 'How many tiles are in the tiles slot (Drupal Canvas). Leave out when using the tiles list.'
+slots:
+  tiles_slot:
+    title: Tiles
+    description: 'Ready-made tiles, after the tiles list.'

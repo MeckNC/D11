@@ -1,0 +1,215 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Image text item
+status: experimental
+group: MeckNC Components
+description: A photo with a title, text and up to two buttons beside it. Place it inside Image text.
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Title
+      examples:
+        - Request a public record
+    heading_level:
+      type: string
+      title: Title level
+      enum:
+        - '3'
+        - '2'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        '3': H3
+        '2': H2
+        '4': H4
+        '5': H5
+        '6': H6
+      default: '3'
+      examples:
+        - '3'
+    heading_display:
+      type: string
+      title: Title looks like
+      enum:
+        - default
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        default: Same as the level
+        '1': Looks like H1
+        '2': Looks like H2
+        '3': Looks like H3
+        '4': Looks like H4
+        '5': Looks like H5
+        '6': Looks like H6
+      default: default
+      examples:
+        - default
+    tag:
+      type: string
+      title: Tag
+      description: A short label above the title.
+    text:
+      type: string
+      title: Text
+      examples:
+        - Tell us which record you need.
+      description: Plain text.
+    image:
+      $ref: json-schema-definitions://canvas.module/image
+      type: object
+      title: Photo
+    side:
+      type: string
+      title: Photo side
+      enum:
+        - left
+        - right
+      meta:enum:
+        left: Left
+        right: Right
+      default: left
+      examples:
+        - left
+    accent:
+      type: string
+      title: Accent bar color
+      enum:
+        - 'none'
+        - park_and_rec/light_orange_darker
+        - county_2027/teal
+        - county_2027/county_blue
+        - county_2027/navy
+        - county_2027/bright_blue
+        - county_2027/green
+        - county_2027/purple
+        - county_2027/burgundy
+        - county_2027/dark_teal
+        - county_2027/gold
+        - county_2020/teal
+      meta:enum:
+        'none': None
+        park_and_rec/light_orange_darker: Orange
+        county_2027/teal: Teal
+        county_2027/county_blue: County Blue
+        county_2027/navy: Navy
+        county_2027/bright_blue: Bright Blue
+        county_2027/green: Green
+        county_2027/purple: Purple
+        county_2027/burgundy: Burgundy
+        county_2027/dark_teal: Dark Teal
+        county_2027/gold: Gold
+        county_2020/teal: Teal (2020)
+      default: 'none'
+      examples:
+        - 'none'
+    button_1_label:
+      type: string
+      title: Button 1 text
+    button_1_url:
+      type: string
+      format: uri-reference
+      title: Button 1 link
+    button_1_style:
+      type: string
+      title: Button 1 style
+      enum:
+        - solid_blue
+        - solid_green
+        - solid_teal
+        - solid_purple
+        - solid_orange
+        - solid_gold
+        - solid_red
+        - solid_navy
+        - solid_grey
+        - white_blue
+        - white_green
+        - white_teal
+        - white_purple
+        - white_orange
+        - white_gold
+        - white_red
+        - white_navy
+        - white_grey
+      meta:enum:
+        solid_blue: Solid Blue
+        solid_green: Solid Green
+        solid_teal: Solid Teal
+        solid_purple: Solid Purple
+        solid_orange: Solid Orange
+        solid_gold: Solid Gold
+        solid_red: Solid Red
+        solid_navy: Solid Navy
+        solid_grey: Solid Grey
+        white_blue: White Blue
+        white_green: White Green
+        white_teal: White Teal
+        white_purple: White Purple
+        white_orange: White Orange
+        white_gold: White Gold
+        white_red: White Red
+        white_navy: White Navy
+        white_grey: White Grey
+      default: solid_red
+      examples:
+        - solid_red
+    button_2_label:
+      type: string
+      title: Button 2 text
+    button_2_url:
+      type: string
+      format: uri-reference
+      title: Button 2 link
+    button_2_style:
+      type: string
+      title: Button 2 style
+      enum:
+        - solid_blue
+        - solid_green
+        - solid_teal
+        - solid_purple
+        - solid_orange
+        - solid_gold
+        - solid_red
+        - solid_navy
+        - solid_grey
+        - white_blue
+        - white_green
+        - white_teal
+        - white_purple
+        - white_orange
+        - white_gold
+        - white_red
+        - white_navy
+        - white_grey
+      meta:enum:
+        solid_blue: Solid Blue
+        solid_green: Solid Green
+        solid_teal: Solid Teal
+        solid_purple: Solid Purple
+        solid_orange: Solid Orange
+        solid_gold: Solid Gold
+        solid_red: Solid Red
+        solid_navy: Solid Navy
+        solid_grey: Solid Grey
+        white_blue: White Blue
+        white_green: White Green
+        white_teal: White Teal
+        white_purple: White Purple
+        white_orange: White Orange
+        white_gold: White Gold
+        white_red: White Red
+        white_navy: White Navy
+        white_grey: White Grey
+      default: white_red
+      examples:
+        - white_red

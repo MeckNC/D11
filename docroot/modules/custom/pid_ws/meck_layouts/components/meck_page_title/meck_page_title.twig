@@ -14,8 +14,9 @@
     <header{{ header_attributes }}>
       <h1{{ attributes }}>{{ title }}</h1>
       {#- Print the rendered slot, not a trimmed string, so filtered markup is not escaped. -#}
+      {#- An empty slot can hold an editor's placeholder markup (Drupal Canvas): only text counts. -#}
       {%- set summary_markup = (summary_content ?? '')|render -%}
-      {% if summary_markup|trim is not same as('') %}
+      {% if summary_markup|striptags|trim is not same as('') %}
         {{ summary_markup }}
       {% elseif (summary ?? '') is not same as('') %}
         <p class="meck-node-title__summary">{{ summary }}</p>
