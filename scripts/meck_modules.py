@@ -23,6 +23,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIST = os.path.join(HERE, "meck-modules.yml")
 MODULE_DIRS = [
+    os.path.join(HERE, "..", "docroot", "core", "modules"),
     os.path.join(HERE, "..", "docroot", "modules", "custom"),
     os.path.join(HERE, "..", "docroot", "modules", "contrib"),
     os.path.join(HERE, "..", "docroot", "modules", "pid_ws"),

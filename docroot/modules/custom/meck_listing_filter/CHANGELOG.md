@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1 – Dec. 15, 2026
+
+- Speed: a listing of this site's own pages (parks, historic properties) is rebuilt once at the
+  end of a request, not on every save. On hl each save took about 34 seconds, so a deploy's
+  update of all its pages ran out of time.
+
 ## 1.8.0 – Dec. 13, 2026
 
 - Facilities: **Region** and **Amenities** filters (shown once facilities carry them), and the

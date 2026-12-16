@@ -69,12 +69,15 @@ function meck_listing_filter_local_changed(EntityInterface $entity): void {
   if (!$sources) {
     return;
   }
-  $manager = \Drupal::service('meck_listing_filter.sources');
+  // 1.8.1: once, at the end of the request, however many items were saved.
+  // (During a deploy's updates the service may not be known yet; cron
+  // rebuilds the listing then.)
+  if (!\Drupal::hasService('meck_listing_filter.local_refresh')) {
+    return;
+  }
+  $refresh = \Drupal::service('meck_listing_filter.local_refresh');
   foreach ($sources as $id) {
-    $source = $manager->get($id);
-    if ($source && (!method_exists($source, 'isLocal') || $source->isLocal())) {
-      \Drupal::service('meck_listing_filter.snapshot')->refresh($id);
-    }
+    $refresh->add($id);
   }
 }
 

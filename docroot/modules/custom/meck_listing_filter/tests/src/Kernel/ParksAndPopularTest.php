@@ -81,6 +81,8 @@ class ParksAndPopularTest extends KernelTestBase {
     }
     $source = $this->container->get('meck_listing_filter.sources')->get('parks');
     $this->assertNotNull($source);
+    // Saves are collected; the list is rebuilt once, as the request ends.
+    $this->container->get('meck_listing_filter.local_refresh')->destruct();
     $snapshot = $this->container->get('meck_listing_filter.snapshot');
     // Saving a park rebuilt the list at once (from the database).
     $items = $snapshot->peek('parks');
@@ -103,6 +105,8 @@ class ParksAndPopularTest extends KernelTestBase {
     // Unpublishing a park takes it off at once.
     $latta = $nodes->loadByProperties(['title' => 'Latta Park']);
     reset($latta)->setUnpublished()->save();
+    $this->assertCount(3, $snapshot->peek('parks'));
+    $this->container->get('meck_listing_filter.local_refresh')->destruct();
     $this->assertCount(2, $snapshot->peek('parks'));
 
     // Popular: a fake Google Analytics report; pins first, hides skipped.
