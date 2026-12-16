@@ -4,6 +4,13 @@
 
 
 
+## 1.0.166 – Dec. 16, 2026
+
+- Department menu: each level opens in its own column on desktop, up to four, and one list is never
+  split over two columns. Items with pages under them have an arrow and open on click.
+- Phones: the third and fourth levels open under their parent, like the second.
+- The Resident, Businesses and Government menus are unchanged.
+
 ## 1.0.165 – Dec. 16, 2026
 
 - The 18px text and the third level of the department menu use the Meck design tokens. Looks the same.

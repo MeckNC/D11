@@ -8,7 +8,48 @@
   {% include 'meck_uswds:meck_mega_links' with {item: item, classes: classes ?? ''} only %}
 {% endmacro %}
 
-{# The pages under a second-level link (third level and below). #}
+{#
+  One level of the department menu: its own column on desktop, a nested
+  accordion on phones (1.0.166). A link with pages under it is a button that
+  opens the next level, and its own page is the first link of that list.
+  Levels below the fourth are indented in the fourth column.
+#}
+{% macro level_list(parent, id, level) %}
+  <ul class="meck-dept-mega__sub" id="{{ id }}" data-meck-level="{{ level }}"{{ parent.in_active_trail ? '' : ' hidden' }}>
+    {% if _self.has_page(parent.url)|trim %}
+      <li>{{ _self.page_link(parent, parent.attributes and parent.attributes.hasClass('usa-current') ? 'is-active' : '') }}</li>
+    {% endif %}
+    {% for item in parent.below %}
+      <li>
+        {% if item.below and level < 4 %}
+          {{ _self.level_button(item, id ~ '-' ~ loop.index) }}
+          {{ _self.level_list(item, id ~ '-' ~ loop.index, level + 1) }}
+        {% else %}
+          {% if _self.has_page(item.url)|trim %}
+            {{ _self.page_link(item, item.attributes and item.attributes.hasClass('usa-current') ? 'is-active' : '') }}
+          {% else %}
+            <span class="meck-dept-mega__label">{{ item.title }}</span>
+          {% endif %}
+          {% if item.below %}
+            {{ _self.deep_list(item.below) }}
+          {% endif %}
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+
+{# The button that opens the level under a link. #}
+{% macro level_button(item, id) %}
+  {% import '@meck_uswds/chrome/icons.html.twig' as icons %}
+  <button type="button" class="meck-dept-mega__parent{{ item.in_active_trail ? ' is-current' }}" aria-expanded="{{ item.in_active_trail ? 'true' : 'false' }}" aria-controls="{{ id }}" data-meck-dept-parent>
+    <span>{{ item.title }}</span>
+    {{ icons.chevron_right('meck-dept-mega__chevron meck-dept-mega__chevron--right') }}
+    {{ icons.chevron_down('meck-dept-mega__chevron meck-dept-mega__chevron--down') }}
+  </button>
+{% endmacro %}
+
+{# The pages under a link, indented (county menus; department level 5 and below). #}
 {% macro deep_list(items) %}
   <ul class="meck-dept-mega__deep">
     {% for item in items %}

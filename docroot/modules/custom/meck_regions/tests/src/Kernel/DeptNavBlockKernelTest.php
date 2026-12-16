@@ -82,12 +82,22 @@ final class DeptNavBlockKernelTest extends KernelTestBase {
     foreach (['athletics', 'adult-leagues', 'softball', 'youth-leagues', 'inside-group', 'volunteer'] as $path) {
       $this->assertMatchesRegularExpression('~<a href="[^"]*/' . $path . '"~', $html);
     }
-    // The parent is a button, and its own page comes first in its list.
+    // Each link with pages under it is a button that opens its own list, with
+    // its own page first. A menu item without a page has no link.
     $this->assertMatchesRegularExpression('~<button[^>]+data-meck-dept-parent>\s*<span>Things to Do</span>~', $html);
-    $this->assertMatchesRegularExpression('~<ul class="meck-dept-mega__sub"[^>]*>\s*<li>\s*<a href="[^"]*/activities"[^>]*>Things to Do</a>~', $html);
-    // A menu item without a page is a label, not an empty link.
-    $this->assertMatchesRegularExpression('~<span class="meck-dept-mega__label">Group Only</span>~', $html);
-    $this->assertSame(3, substr_count($html, '<ul class="meck-dept-mega__deep">'));
+    $this->assertMatchesRegularExpression('~<ul class="meck-dept-mega__sub"[^>]*data-meck-level="2"[^>]*>\s*<li>\s*<a href="[^"]*/activities"[^>]*>Things to Do</a>~', $html);
+    $this->assertMatchesRegularExpression('~<ul class="meck-dept-mega__sub"[^>]*data-meck-level="3"[^>]*>\s*<li>\s*<a href="[^"]*/athletics"[^>]*>Athletics</a>~', $html);
+    $this->assertMatchesRegularExpression('~<ul class="meck-dept-mega__sub"[^>]*data-meck-level="4"[^>]*>\s*<li>\s*<a href="[^"]*/adult-leagues"[^>]*>Adult Leagues</a>~', $html);
+    $this->assertMatchesRegularExpression('~<button[^>]+data-meck-dept-parent>\s*<span>Group Only</span>~', $html);
+    // Every button controls one list, and no ID is used twice.
+    preg_match_all('~<button[^>]+aria-controls="([^"]+)"[^>]*data-meck-dept-parent>~', $html, $buttons);
+    $this->assertCount(4, $buttons[1]);
+    $this->assertSame($buttons[1], array_unique($buttons[1]));
+    foreach ($buttons[1] as $id) {
+      $this->assertSame(1, substr_count($html, 'id="' . $id . '"'));
+    }
+    // Four levels are columns, so nothing is indented.
+    $this->assertStringNotContainsString('meck-dept-mega__deep', $html);
   }
 
 }

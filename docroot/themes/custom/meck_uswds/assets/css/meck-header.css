@@ -1900,3 +1900,61 @@ div.reciteme-button:not([data-meck-recite]) {
     transition: none;
   }
 }
+
+/* 1.0.166: the department menu opens one column for each level, up to four.
+   A list is never split over two columns. County mega panels are unchanged. */
+@media (min-width: 1024px) {
+  [data-meck-dept-mega] .meck-dept-mega__grid {
+    grid-template-columns: 25% minmax(0, 1fr) 22.2%;
+  }
+  [data-meck-dept-mega] .meck-dept-mega__col {
+    padding-right: var(--meck-space-md, 1rem);
+  }
+  [data-meck-dept-mega] .meck-dept-mega__parent + .meck-dept-mega__sub {
+    right: auto;
+    left: 25%;
+    width: 25%;
+    min-height: var(--meck-dept-column-h, 100%);
+    padding-inline: var(--meck-space-md, 1rem);
+    columns: auto;
+  }
+  [data-meck-dept-mega] .meck-dept-mega__sub .meck-dept-mega__parent + .meck-dept-mega__sub {
+    left: 100%;
+    width: 100%;
+  }
+  [data-meck-dept-mega] .meck-dept-mega__parent[aria-expanded=true] {
+    border-left-color: var(--meck-mm-bar);
+    background-size: 100% 100%;
+  }
+  /* The fourth column takes the promo card's place. */
+  [data-meck-dept-mega] .meck-dept-mega__grid:has([data-meck-level="4"]:not([hidden])) > .meck-promo {
+    visibility: hidden;
+  }
+}
+@media (width < 1024px) {
+  .meck-mobile-menu__dept .meck-dept-mega__sub .meck-dept-mega__parent {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: calc(100% - 2rem);
+    margin: 0 var(--meck-space-md, 1rem);
+    padding: 0.95rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--meck-theme-primary-light, #c0cfe9);
+    background: transparent;
+    color: var(--meck-theme-primary, #172c58);
+    font: inherit;
+    font-size: var(--meck-type-paragraph-size, 1.125rem);
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+  }
+  .meck-mobile-menu__dept .meck-dept-mega__sub .meck-dept-mega__parent:focus-visible {
+    outline: 3px solid var(--meck-theme-primary-vivid, #2058ca);
+    outline-offset: -2px;
+  }
+  .meck-mobile-menu__dept .meck-dept-mega__sub .meck-dept-mega__sub {
+    margin-left: var(--meck-space-md, 1rem);
+  }
+}
