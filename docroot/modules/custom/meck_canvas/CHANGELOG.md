@@ -4,6 +4,7 @@
 
 - New components: Icon cards, Icon card, Extra link, CTA cards and CTA card.
 - The Tabbed, YouTube gallery and live stream blocks work in Drupal Canvas.
+- Blocks kept as blocks get any settings added since the page was saved.
 - Fixed: Canvas stopped with an error on content types with a DAM photo, so the News template was not
   created.
 

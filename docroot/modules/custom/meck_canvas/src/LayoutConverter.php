@@ -7,7 +7,13 @@ namespace Drupal\meck_canvas;
 use Drupal\canvas\Entity\ComponentInterface;
 use Drupal\Component\Uuid\UuidInterface;
 use Drupal\Core\Block\BlockManagerInterface;
+use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\TypedData\Plugin\DataType\BooleanData;
+use Drupal\Core\TypedData\Plugin\DataType\FloatData;
+use Drupal\Core\TypedData\Plugin\DataType\IntegerData;
+use Drupal\Core\TypedData\Plugin\DataType\StringData;
+use Drupal\Core\TypedData\Plugin\DataType\Uri;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
 use Drupal\meck_buttons\Plugin\Block\MeckButtonBlock;
@@ -19,6 +25,7 @@ use Drupal\meck_image_text_card\ImageTextCardData;
 use Drupal\meck_layouts\BlockStyle;
 use Drupal\meck_layouts\SectionSettings;
 use Drupal\meck_quick_links\QuickLinksData;
+use Drupal\meck_tabs\TabsData;
 use Drupal\meck_text\TextData;
 use Drupal\node\NodeInterface;
 
@@ -30,6 +37,11 @@ use Drupal\node\NodeInterface;
  * than lose content.
  */
 final class LayoutConverter {
+
+  /**
+   * Classes that bring older saved data up to date, by block.
+   */
+  private const BLOCK_DATA = ['meck_tabs' => TabsData::class];
 
   /**
    * Sections with a Canvas component of the same name and settings.
@@ -65,6 +77,7 @@ final class LayoutConverter {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly UuidInterface $uuid,
     private readonly BlockManagerInterface $blockManager,
+    private readonly TypedConfigManagerInterface $typedConfig,
   ) {}
 
   /**
@@ -186,12 +199,11 @@ final class LayoutConverter {
       $this->problems[] = "block $id has no Canvas match yet";
       return;
     }
-    $defaults = $this->blockManager->createInstance($id)->getConfiguration();
-    $settings = array_intersect_key($c, $defaults) + $defaults;
-    if (is_array($settings['data'] ?? NULL) && is_array($defaults['data'] ?? NULL)) {
-      // Settings added after the block was saved.
-      $settings['data'] += $defaults['data'];
+    $data = self::BLOCK_DATA[$id] ?? NULL;
+    if ($data !== NULL && class_exists($data)) {
+      $c['data'] = $data::normalize((array) ($c['data'] ?? []));
     }
+    $settings = $this->described($c, $this->typedConfig->getDefinition("block.settings.$id"));
     unset($settings['id'], $settings['provider'], $settings['context_mapping']);
     $this->add("block.$id", $settings, $parent, $slot);
   }
@@ -568,6 +580,42 @@ final class LayoutConverter {
       }
       $this->add('sdc.meck_canvas.image_card', $inputs, $uuid, 'cards');
     }
+  }
+
+  /**
+   * Settings exactly as their schema describes them.
+   *
+   * Canvas accepts a block only when every described setting is there, with
+   * its type, and nothing else is. Settings added to a component after a page
+   * was saved start empty; the page comparison reports it if that shows.
+   */
+  private function described(mixed $value, array $definition): mixed {
+    if (!isset($definition['mapping']) && !isset($definition['sequence'])) {
+      $definition = $this->typedConfig->getDefinition($definition['type'] ?? 'ignore') + $definition;
+    }
+    if (isset($definition['mapping'])) {
+      $value = (array) $value;
+      $out = [];
+      foreach ($definition['mapping'] as $key => $item) {
+        if (array_key_exists($key, $value) || ($item['requiredKey'] ?? TRUE)) {
+          $out[$key] = $this->described($value[$key] ?? NULL, $item);
+        }
+      }
+      return $out;
+    }
+    if (isset($definition['sequence'])) {
+      return array_map(fn (mixed $item): mixed => $this->described($item, $definition['sequence']), (array) $value);
+    }
+    if ($value === NULL && ($definition['nullable'] ?? FALSE)) {
+      return NULL;
+    }
+    return match ($definition['class'] ?? '') {
+      BooleanData::class => (bool) $value,
+      IntegerData::class => (int) $value,
+      FloatData::class => (float) $value,
+      StringData::class, Uri::class => (string) $value,
+      default => $value,
+    };
   }
 
 }

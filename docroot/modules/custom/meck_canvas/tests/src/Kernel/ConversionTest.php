@@ -365,6 +365,20 @@ class ConversionTest extends CanvasKernelTestBase {
     foreach ($blocks as $block) {
       $this->assertNotNull(\Drupal::entityTypeManager()->getStorage('component')->load("block.$block"), $block);
     }
+    // Older saved settings are completed, with what was saved kept.
+    $result = \Drupal::service('meck_canvas.layout_converter')->convertSections([
+      new Section('meck_one_column', [], [
+        $this->placed('meck_tabs', ['data' => ['heading' => 'What is new', 'tabs' => [['label' => 'News'], ['label' => 'Events']]]]),
+        $this->placed('responsive_youtube_gallery', ['videos' => [['url' => 'https://youtu.be/abcdefghijk', 'title' => 'One']]], 2),
+        $this->placed('ravnur_live_stream', ['heading' => 'Live'], 3),
+      ]),
+    ]);
+    $this->assertSame([], $result['problems']);
+    $this->assertSame('Events', $result['tree'][1]['inputs']['data']['tabs'][1]['label']);
+    \Drupal::service('meck_canvas.template_builder')->build('meck_page');
+    $node = Node::create(['type' => 'meck_page', 'title' => 'Home', TemplateBuilder::FIELD => $result['tree']]);
+    $messages = array_map(static fn($v): string => $v->getPropertyPath() . ' ' . $v->getMessage(), iterator_to_array($node->get(TemplateBuilder::FIELD)->validate()));
+    $this->assertSame([], $messages);
   }
 
   /**
