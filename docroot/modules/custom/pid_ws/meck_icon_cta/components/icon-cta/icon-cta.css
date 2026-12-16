@@ -1,22 +1,23 @@
 /**
  * Icon CTA: the Figma "Icon Text" cards. --mict-color is the card color, a
- * MeckNC Colors token; --mict-tint is the light tint of it.
+ * MeckNC Colors token; --mict-tint is the light tint of it. Sizes are the
+ * Meck design tokens (meck_component_base/css/tokens.css).
  *
  * Widths follow the section the block is in (container queries), so a
  * narrow column gets fewer cards per row.
  */
 .mict {
   --mict-color: var(--meck-county-2027-bright-blue, #2058ca);
-  --mict-tint: color-mix(in srgb, var(--mict-color) 9%, #fff);
+  --mict-tint: color-mix(in srgb, var(--mict-color) 9%, var(--meck-county-2020-white, #fff));
   --mict-text: var(--meck-park-and-rec-county-dark-blue-200, #172c58);
-  --mict-gap: 1.5rem;
+  --mict-gap: var(--meck-card-gap, 1.5rem);
   --mict-cols: 4;
   --mict-min: 11rem;
   --mict-max: 20rem;
-  --mict-icon: 4rem;
-  --mict-circle-icon: 3.1875rem;
-  --mict-circle: 6.25rem;
-  margin-block: 1rem;
+  --mict-icon: var(--meck-icon-xl, 4rem);
+  --mict-circle-icon: var(--meck-icon-in-circle-xl, 3.1875rem);
+  --mict-circle: var(--meck-icon-circle-xl, 6.25rem);
+  margin-block: var(--meck-space-md, 1rem);
   container-type: inline-size;
 }
 .mict *,
@@ -32,25 +33,25 @@
 .mict--large { --mict-min: 15rem; --mict-max: 40rem; }
 .mict--wide { --mict-min: 19rem; --mict-max: 100%; }
 .mict--wide.mict--icon-l {
-  --mict-icon: 3.75rem;
-  --mict-circle-icon: 2.625rem;
-  --mict-circle: 5.25rem;
+  --mict-icon: var(--meck-icon-lg, 3.75rem);
+  --mict-circle-icon: var(--meck-icon-in-circle-lg, 2.625rem);
+  --mict-circle: var(--meck-icon-circle-lg, 5.25rem);
 }
 .mict--large.mict--icon-xl,
 .mict--wide.mict--icon-xl {
-  --mict-icon: 5.5rem;
-  --mict-circle-icon: 4.25rem;
-  --mict-circle: 8.25rem;
+  --mict-icon: var(--meck-icon-2xl, 5.5rem);
+  --mict-circle-icon: var(--meck-icon-in-circle-2xl, 4.25rem);
+  --mict-circle: var(--meck-icon-circle-2xl, 8.25rem);
 }
 .mict--large.mict--icon-xxl,
 .mict--wide.mict--icon-xxl {
-  --mict-icon: 7.5rem;
-  --mict-circle-icon: 5.5rem;
-  --mict-circle: 10.5rem;
+  --mict-icon: var(--meck-icon-3xl, 7.5rem);
+  --mict-circle-icon: var(--meck-icon-in-circle-3xl, 5.5rem);
+  --mict-circle: var(--meck-icon-circle-3xl, 10.5rem);
 }
 
 .mict__heading {
-  margin: 0 0 1.5rem;
+  margin: 0 0 var(--meck-space-lg, 1.5rem);
 }
 .mict .mict__grid {
   display: flex;
@@ -68,13 +69,13 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
+  gap: var(--meck-space-lg, 1.5rem);
   min-width: 0;
   max-width: min(100%, var(--mict-max));
   margin: 0;
-  padding: 1.5rem;
-  border: 2px solid var(--mict-color);
-  border-radius: 24px;
+  padding: var(--meck-card-padding, 1.5rem);
+  border: var(--meck-card-border-width, 2px) solid var(--mict-color);
+  border-radius: var(--meck-radius-xl, 24px);
   background: var(--meck-county-2020-white, #fff);
   text-align: center;
   transition: background-color 0.15s;
@@ -86,13 +87,13 @@
 }
 .mict--large .mict__card {
   justify-content: flex-start;
-  padding: 2.5rem 1.5rem;
+  padding: var(--meck-space-2xl, 2.5rem) var(--meck-space-lg, 1.5rem);
 }
 .mict--wide .mict__card {
   flex-direction: row;
   justify-content: flex-start;
   min-height: 9.375rem;
-  border-radius: 16px;
+  border-radius: var(--meck-radius-lg, 16px);
   text-align: left;
 }
 
@@ -111,23 +112,23 @@
 .mict--bg-solid .mict__icon {
   width: var(--mict-circle);
   height: var(--mict-circle);
-  border-radius: 50%;
+  border-radius: var(--meck-radius-round, 50%);
   background: var(--mict-tint);
   font-size: var(--mict-circle-icon);
 }
 .mict--bg-white .mict__icon {
-  background: #fff;
+  background: var(--meck-county-2020-white, #fff);
 }
 .mict--bg-solid .mict__icon {
   background: var(--mict-color);
-  color: #fff;
+  color: var(--meck-county-2020-white, #fff);
 }
 
 .mict__content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: var(--meck-space-md, 1rem);
   max-width: 100%;
 }
 .mict--large .mict__content {
@@ -143,17 +144,17 @@
   max-width: 100%;
   margin: 0;
   color: var(--mict-text);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.1667;
+  font-size: var(--meck-icon-label-size, 1.5rem);
+  font-weight: var(--meck-icon-label-weight, 700);
+  line-height: var(--meck-icon-label-line-height, 1.1667);
   overflow-wrap: break-word;
 }
 /* The additional text is body text: left aligned, the card's full width. */
 .mict .mict__body {
   align-self: stretch;
   color: var(--meck-county-2020-black, #333);
-  font-size: 1.125rem;
-  line-height: 1.5;
+  font-size: var(--meck-type-body-size, 1.125rem);
+  line-height: var(--meck-type-body-line-height, 1.5);
   overflow-wrap: break-word;
   text-align: left;
 }
@@ -163,7 +164,7 @@
   line-height: inherit;
 }
 .mict .mict__body p + p {
-  margin-top: 0.75rem;
+  margin-top: var(--meck-space-sm, 0.75rem);
 }
 
 /* One link per card; its click area is the whole card. */
@@ -191,14 +192,14 @@
 }
 .mict--bg-light .mict__card:hover .mict__icon,
 .mict--bg-light .mict__card:focus-within .mict__icon {
-  background: #fff;
+  background: var(--meck-county-2020-white, #fff);
 }
 .mict .mict__link:focus,
 .mict .mict__link:focus-visible {
   outline: none;
 }
 .mict__card:has(.mict__link:focus-visible) {
-  outline: 3px solid var(--meck-county-2027-county-dark-blue, #213f7d);
+  outline: var(--meck-focus-ring-width, 3px) solid var(--meck-county-2027-county-dark-blue, #213f7d);
   outline-offset: 3px;
 }
 
@@ -209,7 +210,7 @@
   --mict-gap: 1.125rem;
 }
 .mict--no-link.mict--wide {
-  --mict-gap: 0.75rem;
+  --mict-gap: var(--meck-card-gap-compact, 0.75rem);
 }
 .mict--no-link .mict__card,
 .mict--no-link .mict__card:hover,
@@ -221,7 +222,7 @@
 }
 .mict--no-link .mict__card {
   justify-content: flex-start;
-  padding: 1rem;
+  padding: var(--meck-space-md, 1rem);
 }
 .mict--no-link.mict--square .mict__card {
   aspect-ratio: auto;
@@ -244,56 +245,56 @@
 /* Phones and narrow columns. */
 @container (width < 40rem) {
   .mict__grid {
-    --mict-gap: 1rem;
+    --mict-gap: var(--meck-space-md, 1rem);
     --mict-min: 0rem;
     --mict-cols: 1;
     --mict-max: 100%;
   }
   .mict .mict__card {
-    gap: 1rem;
+    gap: var(--meck-space-md, 1rem);
   }
   .mict--phone-1.mict--square .mict__card {
     aspect-ratio: auto;
   }
   .mict--phone-1.mict--square .mict__icon {
-    --mict-icon: 3.125rem;
-    --mict-circle-icon: 2rem;
-    --mict-circle: 4.75rem;
+    --mict-icon: var(--meck-icon-md, 3.125rem);
+    --mict-circle-icon: var(--meck-icon-in-circle-md, 2rem);
+    --mict-circle: var(--meck-icon-circle-md, 4.75rem);
   }
   .mict--large .mict__card {
-    padding-block: 1.5rem;
+    padding-block: var(--meck-space-lg, 1.5rem);
   }
   .mict--wide .mict__card {
     min-height: 0;
   }
   .mict--wide .mict__icon {
-    --mict-icon: 3.125rem;
-    --mict-circle-icon: 2rem;
-    --mict-circle: 4.75rem;
+    --mict-icon: var(--meck-icon-md, 3.125rem);
+    --mict-circle-icon: var(--meck-icon-in-circle-md, 2rem);
+    --mict-circle: var(--meck-icon-circle-md, 4.75rem);
   }
   .mict--phone-2 .mict__grid {
-    --mict-gap: 0.75rem;
+    --mict-gap: var(--meck-card-gap-compact, 0.75rem);
     --mict-cols: 2;
   }
   .mict--phone-2 .mict__card {
-    gap: 0.75rem;
-    padding: 0.75rem;
-    border-radius: 16px;
+    gap: var(--meck-space-sm, 0.75rem);
+    padding: var(--meck-card-padding-compact, 0.75rem);
+    border-radius: var(--meck-radius-lg, 16px);
   }
   .mict--phone-2 .mict__text {
-    font-size: 1.125rem;
+    font-size: var(--meck-type-body-size, 1.125rem);
     hyphens: auto;
   }
   .mict--phone-2 .mict__icon {
-    --mict-icon: 3rem;
-    --mict-circle-icon: 2rem;
-    --mict-circle: 4rem;
+    --mict-icon: var(--meck-icon-sm, 3rem);
+    --mict-circle-icon: var(--meck-icon-in-circle-sm, 2rem);
+    --mict-circle: var(--meck-icon-circle-sm, 4rem);
   }
   .mict--phone-2 .mict__button {
     width: 100%;
     min-width: 0;
-    padding-inline: 0.5rem;
-    font-size: 1.125rem;
+    padding-inline: var(--meck-space-xs, 0.5rem);
+    font-size: var(--meck-type-body-size, 1.125rem);
   }
   /* An icon beside the text needs the full width. */
   .mict--phone-2.mict--wide .mict__grid {
@@ -303,26 +304,26 @@
 /* No link on phones: the design keeps the full-size icons. */
 @container (width < 40rem) {
   .mict--no-link .mict__card {
-    padding: 1rem;
+    padding: var(--meck-space-md, 1rem);
     border-radius: 0;
   }
   .mict--no-link.mict--phone-2 .mict__card {
-    padding: 1rem 0.5rem;
+    padding: var(--meck-space-md, 1rem) var(--meck-space-xs, 0.5rem);
   }
   .mict--no-link.mict--wide .mict__card {
-    gap: 1.5rem;
-    padding: 1rem;
+    gap: var(--meck-space-lg, 1.5rem);
+    padding: var(--meck-space-md, 1rem);
   }
   .mict--no-link.mict--square .mict__icon,
   .mict--no-link.mict--large.mict--icon-l .mict__icon {
-    --mict-icon: 4rem;
-    --mict-circle-icon: 3.1875rem;
-    --mict-circle: 6.25rem;
+    --mict-icon: var(--meck-icon-xl, 4rem);
+    --mict-circle-icon: var(--meck-icon-in-circle-xl, 3.1875rem);
+    --mict-circle: var(--meck-icon-circle-xl, 6.25rem);
   }
   .mict--no-link.mict--wide .mict__icon {
-    --mict-icon: 3.75rem;
-    --mict-circle-icon: 2.625rem;
-    --mict-circle: 5.25rem;
+    --mict-icon: var(--meck-icon-lg, 3.75rem);
+    --mict-circle-icon: var(--meck-icon-in-circle-lg, 2.625rem);
+    --mict-circle: var(--meck-icon-circle-lg, 5.25rem);
   }
 }
 /* Small phones: more room for the words. */
@@ -332,9 +333,9 @@
     padding: 0.625rem 0.375rem;
   }
   .mict--phone-2.mict--square .mict__icon {
-    --mict-icon: 2.5rem;
-    --mict-circle-icon: 1.5rem;
-    --mict-circle: 3rem;
+    --mict-icon: var(--meck-icon-xs, 2.5rem);
+    --mict-circle-icon: var(--meck-icon-in-circle-xs, 1.5rem);
+    --mict-circle: var(--meck-icon-circle-xs, 3rem);
   }
 }
 /* The smallest phones and 200% zoom: one per row, so words are not cut. */

@@ -98,7 +98,7 @@
 .bag__track { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .625rem; min-width: 0; min-height: 2.25rem; border-left: 1px solid var(--bag-muted); }
 /* The bar takes its share of the space beside the label; no outline, square ends. */
 .bag__bar { display: block; flex: none; width: calc(var(--bag-w) * .72); min-width: 4px; height: 22px; background-color: var(--bag-fill, #00768a); }
-.bag .bag__val { min-width: 0; font-size: 1.125rem; font-weight: 700; color: var(--bag-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bag .bag__val { min-width: 0; font-size: var(--meck-type-body-size, 1.125rem); font-weight: 700; color: var(--bag-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* Brand chart order (County Look & Feel 2.4.3), same as the budget book. */
 .bag__bar--p1 { --bag-fill: var(--meck-county-2020-teal, #00768a); }
 .bag__bar--p2 { --bag-fill: var(--meck-county-2020-purple, #211746); }
@@ -112,7 +112,7 @@
 .bag .bag__sw { display: inline-block; width: 1rem; height: 1rem; margin-right: .5rem; vertical-align: -2px; background-color: var(--bag-fill, #00768a); }
 /* Table toggle: the budget book outline button look, 12px corners. */
 .bag .bag__disc { margin: .875rem 0 0; padding: 0; background: none; border: 0; }
-.bag .bag__disc summary { display: inline-flex; align-items: center; gap: .5rem; box-sizing: border-box; min-height: 44px; padding: .75rem 1.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.2; color: var(--bag-purple); list-style: none; cursor: pointer; background: #fff; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--bag-purple); }
+.bag .bag__disc summary { display: inline-flex; align-items: center; gap: .5rem; box-sizing: border-box; min-height: 44px; padding: .75rem 1.25rem; font-size: var(--meck-type-body-size, 1.125rem); font-weight: 700; line-height: 1.2; color: var(--bag-purple); list-style: none; cursor: pointer; background: #fff; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--bag-purple); }
 .bag .bag__disc summary::-webkit-details-marker { display: none; }
 .bag .bag__disc summary::marker { content: ""; }
 .bag .bag__disc summary:hover { background: var(--bag-head-bg); text-decoration: underline; }
@@ -124,7 +124,7 @@
 .bag__table-wrap { overflow-x: auto; margin: .75rem 0 0; background: #fff; border: 1px solid var(--bag-line); border-radius: 12px; }
 .bag__table-wrap:focus-visible { outline: 3px solid var(--bag-link); outline-offset: 2px; }
 .bag .bag__table { width: 100%; margin: 0; font-size: .98rem; font-variant-numeric: tabular-nums; background: #fff; border: 0; border-collapse: collapse; }
-.bag .bag__table caption { padding: .75rem .875rem .5rem; font-family: "Merriweather Web", Merriweather, Georgia, serif; font-size: 1.125rem; font-weight: 700; line-height: 1.4; text-align: left; color: var(--bag-purple); }
+.bag .bag__table caption { padding: .75rem .875rem .5rem; font-family: "Merriweather Web", Merriweather, Georgia, serif; font-size: var(--meck-type-body-size, 1.125rem); font-weight: 700; line-height: 1.4; text-align: left; color: var(--bag-purple); }
 .bag .bag__table th, .bag .bag__table td { padding: .5625rem .875rem; line-height: 1.5; text-align: left; vertical-align: top; color: var(--bag-ink); background: transparent; border: 0; border-top: 1px solid var(--bag-line); }
 .bag .bag__table thead th { white-space: nowrap; color: var(--bag-purple); font-weight: 700; background: var(--bag-head-bg); border-top: 2px solid var(--bag-purple); }
 .bag .bag__table tbody th { font-weight: 700; }
@@ -135,7 +135,7 @@
   .bag__top { grid-template-columns: minmax(0, 1fr); }
   .bag .bag__card { padding: 1rem .875rem; }
   .bag .bag__row { grid-template-columns: minmax(0, 1fr); margin: 0 0 .75rem; }
-  .bag .bag__name { padding: 0 0 .25rem; font-size: 1.125rem; font-weight: 700; text-align: left; }
+  .bag .bag__name { padding: 0 0 .25rem; font-size: var(--meck-type-body-size, 1.125rem); font-weight: 700; text-align: left; }
   .bag__track { min-height: 0; border-left: 0; }
   .bag__bar { width: calc(var(--bag-w) * .6); }
   .bag .bag__total-amt { font-size: 2.25rem; }

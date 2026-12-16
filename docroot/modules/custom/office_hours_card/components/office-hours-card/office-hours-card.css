@@ -86,7 +86,7 @@
 .ohc__contact address { font-style: normal; }
 .ohc__dir { display: inline-block; margin-top: .15rem; }
 /* Hours table. */
-.ohc__hours { width: 100%; border-collapse: collapse; font-size: 1.125rem; margin: 0; }
+.ohc__hours { width: 100%; border-collapse: collapse; font-size: var(--meck-type-body-size, 1.125rem); margin: 0; }
 .ohc .ohc__hours caption { text-align: left; color: var(--ohc-purple); font-weight: 700; font-size: 1.15rem; margin-bottom: .5rem; padding: 0; }
 .ohc .ohc__hours th, .ohc .ohc__hours td { text-align: left; vertical-align: top; padding: .5rem .6rem; border: 0; border-bottom: 1px solid var(--ohc-line); background: transparent; color: var(--ohc-ink); }
 .ohc .ohc__hours thead th { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ohc-muted); border-bottom: 2px solid #a9aeb1; }
@@ -176,7 +176,7 @@
 .ohc .ohc__mbody .ohc__hours tr { background: transparent; }
 /* Hours rows styled like the Location card (day bold, thin rules, no outer box). */
 .ohc .ohc__mcard .ohc__hours thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.ohc .ohc__mcard .ohc__hours th, .ohc .ohc__mcard .ohc__hours td { padding: .3125rem .5rem .3125rem 0; border: 0; border-bottom: 1px solid #dfe1e2; font-size: 1.125rem; }
+.ohc .ohc__mcard .ohc__hours th, .ohc .ohc__mcard .ohc__hours td { padding: .3125rem .5rem .3125rem 0; border: 0; border-bottom: 1px solid #dfe1e2; font-size: var(--meck-type-body-size, 1.125rem); }
 .ohc .ohc__mcard .ohc__hours tbody th { width: 15rem; }
 .ohc .ohc__mcard .ohc__hours tr:last-child th, .ohc .ohc__mcard .ohc__hours tr:last-child td { border-bottom: 0; }
 .ohc .ohc__mcard .ohc__row--today th { padding-left: .625rem; }

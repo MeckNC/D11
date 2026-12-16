@@ -4,6 +4,10 @@
 
 
 
+## 1.0.165 – Dec. 16, 2026
+
+- The 18px text and the third level of the department menu use the Meck design tokens. Looks the same.
+
 ## 1.0.164 – Dec. 15, 2026
 
 - Department menu: pages on the third level and below show, indented under their parent link.

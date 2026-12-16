@@ -16,6 +16,25 @@ library, because those selectors would change headings on the public theme.
 Those modules can still attach `meck_component_base/heading` off-theme, and
 the public page then loads one library instead of one per component.
 
+## Design tokens (1.7.0)
+
+Component CSS reads tokens, not raw values. Each kind has one home:
+
+| Kind | Tokens | Where to change them |
+|---|---|---|
+| Colors | `--meck-{group}-{color}` | MeckNC Colors |
+| Text styles | `--meck-type-body-size`, `--meck-type-h2-size`, `--meck-type-small-size`, ... | Meck Typography |
+| Section and column spacing | `--meck-section-*`, `--meck-column-gap-*` | Appearance > Meck Layouts |
+| Space in components | `--meck-space-2xs` to `--meck-space-2xl` | `css/tokens.css` |
+| Corners | `--meck-radius-xs` to `--meck-radius-xl`, `--meck-radius-round` | `css/tokens.css` |
+| Cards | `--meck-card-padding`, `--meck-card-gap` (and `-compact`), `--meck-card-border-width`, `--meck-card-text-size-compact` | `css/tokens.css` |
+| Icons | `--meck-icon-{size}`, `--meck-icon-in-circle-{size}`, `--meck-icon-circle-{size}` (xs to 3xl), `--meck-icon-label-*` | `css/tokens.css` |
+| Focus ring | `--meck-focus-ring-width` | `css/tokens.css` |
+
+Read a token with its value as the fallback, for example `padding: var(--meck-card-padding, 1.5rem)`.
+`DesignTokensTest` fails when a fallback and `css/tokens.css` differ. Widths that belong to one component's
+layout (such as the narrowest a card may get) stay in that component.
+
 ## Switch a component
 
 1. Depend on `meck_component_base:meck_component_base` in the `.info.yml`.

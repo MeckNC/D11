@@ -1,0 +1,68 @@
+/**
+ * Meck design tokens for cards and icons (1.7.0), on every page.
+ *
+ * Colors come from MeckNC Colors (--meck-{group}-{color}) and text styles
+ * from Meck Typography (--meck-type-*). These are the sizes those two do not
+ * cover. Change a value here and every component that reads it follows.
+ *
+ * In a component, always read a token with its value as the fallback:
+ *   padding: var(--meck-card-padding, 1.5rem);
+ * See "Design tokens" in README.md.
+ */
+:root {
+  /* Space: padding, margins and gaps inside components. */
+  --meck-space-2xs: 0.25rem;
+  --meck-space-xs: 0.5rem;
+  --meck-space-sm: 0.75rem;
+  --meck-space-md: 1rem;
+  --meck-space-lg: 1.5rem;
+  --meck-space-xl: 2rem;
+  --meck-space-2xl: 2.5rem;
+
+  /* Corners. */
+  --meck-radius-xs: 4px;
+  --meck-radius-sm: 8px;
+  --meck-radius-md: 10px;
+  --meck-radius-lg: 16px;
+  --meck-radius-xl: 24px;
+  --meck-radius-round: 50%;
+
+  /* Cards. "compact" is for small cards, such as two per row on phones. */
+  --meck-card-padding: 1.5rem;
+  --meck-card-padding-compact: 0.75rem;
+  --meck-card-gap: 1.5rem;
+  --meck-card-gap-compact: 0.75rem;
+  --meck-card-border-width: 2px;
+  --meck-card-text-size-compact: 1rem;
+
+  /* The bold label of an icon card (Figma Icon Text). */
+  --meck-icon-label-size: 1.5rem;
+  --meck-icon-label-weight: 700;
+  --meck-icon-label-line-height: 1.1667;
+
+  /* Icons: alone, in a circle, and the circle. */
+  --meck-icon-xs: 2.5rem;
+  --meck-icon-sm: 3rem;
+  --meck-icon-md: 3.125rem;
+  --meck-icon-lg: 3.75rem;
+  --meck-icon-xl: 4rem;
+  --meck-icon-2xl: 5.5rem;
+  --meck-icon-3xl: 7.5rem;
+  --meck-icon-in-circle-xs: 1.5rem;
+  --meck-icon-in-circle-sm: 2rem;
+  --meck-icon-in-circle-md: 2rem;
+  --meck-icon-in-circle-lg: 2.625rem;
+  --meck-icon-in-circle-xl: 3.1875rem;
+  --meck-icon-in-circle-2xl: 4.25rem;
+  --meck-icon-in-circle-3xl: 5.5rem;
+  --meck-icon-circle-xs: 3rem;
+  --meck-icon-circle-sm: 4rem;
+  --meck-icon-circle-md: 4.75rem;
+  --meck-icon-circle-lg: 5.25rem;
+  --meck-icon-circle-xl: 6.25rem;
+  --meck-icon-circle-2xl: 8.25rem;
+  --meck-icon-circle-3xl: 10.5rem;
+
+  /* Keyboard focus ring. */
+  --meck-focus-ring-width: 3px;
+}
