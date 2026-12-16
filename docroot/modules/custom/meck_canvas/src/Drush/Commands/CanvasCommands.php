@@ -6,6 +6,7 @@ namespace Drupal\meck_canvas\Drush\Commands;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\meck_canvas\LayoutConverter;
+use Drupal\meck_canvas\PageComparer;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\node\NodeInterface;
 use Drush\Attributes as CLI;
@@ -21,6 +22,7 @@ final class CanvasCommands extends DrushCommands {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly LayoutConverter $converter,
     private readonly TemplateBuilder $templates,
+    private readonly PageComparer $comparer,
   ) {
     parent::__construct();
   }
@@ -33,6 +35,7 @@ final class CanvasCommands extends DrushCommands {
       $container->get('entity_type.manager'),
       $container->get('meck_canvas.layout_converter'),
       $container->get('meck_canvas.template_builder'),
+      $container->get('meck_canvas.page_comparer'),
     );
   }
 
@@ -51,6 +54,9 @@ final class CanvasCommands extends DrushCommands {
 
   /**
    * Reports what converting the pages would do; saves only with --save.
+   *
+   * Each page is shown both ways and compared: one that would lose words,
+   * headings, links, photos or embeds in Canvas is stopped.
    */
   #[CLI\Command(name: 'meck-canvas:convert')]
   #[CLI\Argument(name: 'types', description: 'Content types, comma separated. Omit for all section pages.')]
@@ -67,6 +73,10 @@ final class CanvasCommands extends DrushCommands {
       foreach ($storage->loadMultiple($query->execute()) as $node) {
         assert($node instanceof NodeInterface);
         $result = $this->converter->convert($node);
+        // Publishing that draft later would drop the Canvas sections.
+        if ((int) $storage->getLatestRevisionId($node->id()) !== (int) $node->getRevisionId()) {
+          $result['problems'][] = 'a newer unpublished draft exists; publish or discard it first';
+        }
         $name = sprintf('%s %d "%s"%s', $type, $node->id(), $node->label(), $node->isPublished() ? '' : ' (unpublished)');
         if ($result['problems']) {
           $stopped++;
@@ -78,19 +88,21 @@ final class CanvasCommands extends DrushCommands {
           $this->output()->writeln("DEFAULT  $name: no layout of its own, shows the template$note");
           continue;
         }
+        $template = $this->templates->load($type);
+        if (!$template || !$node->hasField(TemplateBuilder::FIELD)) {
+          $this->output()->writeln("STOPPED  $name: run meck-canvas:templates first");
+          $stopped++;
+          continue;
+        }
+        $node->set(TemplateBuilder::FIELD, $result['tree']);
+        $violations = $node->get(TemplateBuilder::FIELD)->validate();
+        $stop = count($violations) ? [$violations->get(0)->getPropertyPath() . ' ' . $violations->get(0)->getMessage()] : $this->comparer->missing($node, $template);
+        if ($stop) {
+          $stopped++;
+          $this->output()->writeln("STOPPED  $name: " . implode('; ', $stop));
+          continue;
+        }
         if ($options['save']) {
-          if (!$node->hasField(TemplateBuilder::FIELD)) {
-            $this->output()->writeln("STOPPED  $name: run meck-canvas:templates first");
-            $stopped++;
-            continue;
-          }
-          $node->set(TemplateBuilder::FIELD, $result['tree']);
-          $violations = $node->get(TemplateBuilder::FIELD)->validate();
-          if (count($violations)) {
-            $stopped++;
-            $this->output()->writeln("STOPPED  $name: " . $violations->get(0)->getPropertyPath() . ' ' . $violations->get(0)->getMessage());
-            continue;
-          }
           // Not an edit: keep the changed date and the workflow state.
           $node->setSyncing(TRUE);
           $node->setNewRevision(FALSE);
@@ -101,6 +113,38 @@ final class CanvasCommands extends DrushCommands {
       }
     }
     $this->output()->writeln("$done " . ($options['save'] ? 'saved' : 'ready') . ", $stopped stopped. Visitors see no change until a template is turned on.");
+    return self::EXIT_SUCCESS;
+  }
+
+  /**
+   * Compares field-based pages (news) in Layout Builder and in Canvas.
+   */
+  #[CLI\Command(name: 'meck-canvas:compare')]
+  #[CLI\Argument(name: 'type', description: 'The content type, for example meck_news.')]
+  public function compare(string $type): int {
+    $template = $this->templates->load($type);
+    if (!$template) {
+      $this->logger()->error('Run meck-canvas:templates first.');
+      return self::EXIT_FAILURE;
+    }
+    $storage = $this->entityTypeManager->getStorage('node');
+    $same = $different = 0;
+    $ids = $storage->getQuery()->accessCheck(FALSE)->condition('type', $type)->sort('nid')->execute();
+    foreach (array_chunk($ids, 25) as $chunk) {
+      foreach ($storage->loadMultiple($chunk) as $node) {
+        assert($node instanceof NodeInterface);
+        $missing = $this->comparer->missing($node, $template);
+        if ($missing) {
+          $different++;
+          $this->output()->writeln(sprintf('%d "%s": %s', $node->id(), $node->label(), implode('; ', $missing)));
+        }
+        else {
+          $same++;
+        }
+      }
+      $storage->resetCache($chunk);
+    }
+    $this->output()->writeln("$same the same, $different with something missing.");
     return self::EXIT_SUCCESS;
   }
 

@@ -46,6 +46,8 @@ final class ContentTwigExtension extends AbstractExtension {
       new TwigFunction('meck_canvas_page_title', $this->pageTitle(...)),
       new TwigFunction('meck_canvas_heading', $this->heading(...)),
       new TwigFunction('meck_canvas_hero', $this->hero(...)),
+      new TwigFunction('meck_canvas_gradient_hero', $this->gradientHero(...)),
+      new TwigFunction('meck_canvas_buttons', $this->buttons(...)),
       new TwigFunction('meck_canvas_quick_links', $this->quickLinks(...)),
       new TwigFunction('meck_canvas_quick_link', $this->quickLink(...)),
       new TwigFunction('meck_canvas_image_text', $this->imageText(...)),
@@ -182,6 +184,45 @@ final class ContentTwigExtension extends AbstractExtension {
       $build['#image'] = static::image($props['image'] ?? NULL);
     }
     return $build;
+  }
+
+  /**
+   * Gradient hero.
+   */
+  public function gradientHero(array $props): array {
+    $settings = [
+      'title' => static::str($props, 'title'),
+      'heading_level' => static::str($props, 'heading_level'),
+      'heading_display' => static::choice($props, 'heading_display'),
+      'summary' => static::str($props, 'text'),
+      'gradient' => static::str($props, 'gradient'),
+      'gradient_side' => static::str($props, 'side'),
+    ];
+    foreach (['1' => '', '2' => '2'] as $n => $key) {
+      $url = static::link($props, "button_{$n}_url");
+      $settings["button{$key}_label"] = static::str($props, "button_{$n}_label");
+      $settings["button{$key}_uri"] = $url === '' ? '' : LinkField::toUrl($url)->toUriString();
+    }
+    $build = $this->block('meck_gradient_hero', $settings);
+    $build['#image'] = static::image($props['image'] ?? NULL);
+    return $build;
+  }
+
+  /**
+   * One or two Meck Buttons.
+   */
+  public function buttons(array $props): array {
+    $buttons = [];
+    foreach ([1, 2] as $n) {
+      [$style, $tone] = array_pad(explode('_', static::str($props, "button_{$n}_style"), 2), 2, '');
+      $buttons[] = [
+        'text' => static::str($props, "button_{$n}_label"),
+        'link' => static::link($props, "button_{$n}_url"),
+        'style' => $style,
+        'tone' => $tone,
+      ];
+    }
+    return $this->block('meck_button_block', ['buttons' => $buttons, 'align' => static::str($props, 'align')]);
   }
 
   /**

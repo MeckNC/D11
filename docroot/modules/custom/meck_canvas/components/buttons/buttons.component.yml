@@ -1,0 +1,129 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Buttons
+status: experimental
+group: MeckNC Components
+description: One or two Meck Buttons side by side.
+props:
+  type: object
+  required:
+    - button_1_label
+    - button_1_url
+  properties:
+    button_1_label:
+      type: string
+      title: Button 1 text
+      examples:
+        - Apply now
+    button_1_url:
+      type: string
+      format: uri-reference
+      title: Button 1 link
+      examples:
+        - https://www.mecknc.gov
+    button_1_style:
+      type: string
+      title: Button 1 style
+      enum:
+        - solid_blue
+        - solid_green
+        - solid_teal
+        - solid_purple
+        - solid_orange
+        - solid_gold
+        - solid_red
+        - solid_navy
+        - solid_grey
+        - white_blue
+        - white_green
+        - white_teal
+        - white_purple
+        - white_orange
+        - white_gold
+        - white_red
+        - white_navy
+        - white_grey
+      meta:enum:
+        solid_blue: Solid Blue
+        solid_green: Solid Green
+        solid_teal: Solid Teal
+        solid_purple: Solid Purple
+        solid_orange: Solid Orange
+        solid_gold: Solid Gold
+        solid_red: Solid Red
+        solid_navy: Solid Navy
+        solid_grey: Solid Grey
+        white_blue: White Blue
+        white_green: White Green
+        white_teal: White Teal
+        white_purple: White Purple
+        white_orange: White Orange
+        white_gold: White Gold
+        white_red: White Red
+        white_navy: White Navy
+        white_grey: White Grey
+      default: solid_blue
+      examples:
+        - solid_blue
+    button_2_label:
+      type: string
+      title: Button 2 text
+    button_2_url:
+      type: string
+      format: uri-reference
+      title: Button 2 link
+    button_2_style:
+      type: string
+      title: Button 2 style
+      enum:
+        - solid_blue
+        - solid_green
+        - solid_teal
+        - solid_purple
+        - solid_orange
+        - solid_gold
+        - solid_red
+        - solid_navy
+        - solid_grey
+        - white_blue
+        - white_green
+        - white_teal
+        - white_purple
+        - white_orange
+        - white_gold
+        - white_red
+        - white_navy
+        - white_grey
+      meta:enum:
+        solid_blue: Solid Blue
+        solid_green: Solid Green
+        solid_teal: Solid Teal
+        solid_purple: Solid Purple
+        solid_orange: Solid Orange
+        solid_gold: Solid Gold
+        solid_red: Solid Red
+        solid_navy: Solid Navy
+        solid_grey: Solid Grey
+        white_blue: White Blue
+        white_green: White Green
+        white_teal: White Teal
+        white_purple: White Purple
+        white_orange: White Orange
+        white_gold: White Gold
+        white_red: White Red
+        white_navy: White Navy
+        white_grey: White Grey
+      default: white_blue
+      examples:
+        - white_blue
+    align:
+      type: string
+      title: Place the buttons
+      enum:
+        - left
+        - center
+      meta:enum:
+        left: Left
+        center: Center
+      default: left
+      examples:
+        - left

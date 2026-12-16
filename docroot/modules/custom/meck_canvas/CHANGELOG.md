@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 – Dec. 16, 2026
+
+- New components: Photo banner with gradient, and Buttons. Both convert from Layout Builder.
+- Fixed: the conversion treated every Text block as empty and left its text out. No page had been
+  saved.
+- The conversion now shows each page both ways and compares them. A page that would lose words,
+  headings, links, photos or embeds is stopped, and so is a page with a newer unpublished draft.
+- `drush meck-canvas:compare meck_news` makes the same comparison for news.
+- Saving a conversion keeps the page's changed date and workflow state.
+
 ## 0.3.0 – Dec. 16, 2026
 
 - Templates for Meck News, Meck Page, Meck Global and Meck Service: `drush meck-canvas:templates`

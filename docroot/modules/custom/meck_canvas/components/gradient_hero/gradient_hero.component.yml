@@ -1,0 +1,112 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Photo banner with gradient
+status: experimental
+group: MeckNC Components
+description: A photo with a color fade behind the title, short text and up to two buttons.
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Title
+      examples:
+        - Services for seniors
+    heading_level:
+      type: string
+      title: Heading level
+      enum:
+        - '2'
+        - '1'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        '2': H2
+        '1': H1
+        '3': H3
+        '4': H4
+        '5': H5
+        '6': H6
+      default: '2'
+      examples:
+        - '2'
+    heading_display:
+      type: string
+      title: Heading looks like
+      enum:
+        - default
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+        - hidden
+      meta:enum:
+        default: Same as the level
+        '1': Looks like H1
+        '2': Looks like H2
+        '3': Looks like H3
+        '4': Looks like H4
+        '5': Looks like H5
+        '6': Looks like H6
+        hidden: Hidden (screen readers only)
+      default: default
+      examples:
+        - default
+    text:
+      type: string
+      title: Text
+    image:
+      $ref: json-schema-definitions://canvas.module/image
+      type: object
+      title: Photo
+    gradient:
+      type: string
+      title: Color over the photo
+      enum:
+        - dark_blue
+        - dark_teal
+        - dark_green
+        - dark_purple
+        - dark_orange
+        - dark_gold
+      meta:enum:
+        dark_blue: Blue
+        dark_teal: Teal
+        dark_green: Green
+        dark_purple: Purple
+        dark_orange: Orange
+        dark_gold: Gold
+      default: dark_blue
+      examples:
+        - dark_blue
+    side:
+      type: string
+      title: Text side
+      enum:
+        - left
+        - right
+      meta:enum:
+        left: Left
+        right: Right
+      default: left
+      examples:
+        - left
+    button_1_label:
+      type: string
+      title: Button 1 text
+    button_1_url:
+      type: string
+      format: uri-reference
+      title: Button 1 link
+    button_2_label:
+      type: string
+      title: Button 2 text
+    button_2_url:
+      type: string
+      format: uri-reference
+      title: Button 2 link

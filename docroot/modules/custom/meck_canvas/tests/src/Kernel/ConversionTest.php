@@ -13,6 +13,7 @@ use Drupal\filter\Entity\FilterFormat;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
 use Drupal\media\Entity\Media;
+use Drupal\meck_canvas\PageComparer;
 use Drupal\meck_canvas\TemplateBuilder;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
@@ -47,7 +48,7 @@ class ConversionTest extends CanvasKernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['node', 'field', 'taxonomy', 'layout_discovery', 'layout_builder'];
+  protected static $modules = ['node', 'field', 'taxonomy', 'layout_discovery', 'layout_builder', 'meck_lb_hide'];
 
   /**
    * {@inheritdoc}
@@ -203,10 +204,25 @@ class ConversionTest extends CanvasKernelTestBase {
       new Section('meck_one_column', [], [
         $this->placed('meck_heading', ['heading' => 'Second', 'heading_level' => '3', 'accent' => ''], 5),
         $this->placed('meck_text', [
-          'text' => ['value' => '<h2>First</h2><table><tr><td>Fee</td></tr></table>', 'format' => 'full_html'],
-          'width' => '75',
+          'data' => [
+            'text' => ['value' => '<h2>First</h2><table><tr><td>Fee</td></tr></table>', 'format' => 'full_html'],
+            'width' => '75',
+          ],
         ], 1),
-        $this->placed('meck_text', ['text' => ['value' => 'Secret', 'format' => 'full_html']], 6, [
+        $this->placed('meck_gradient_hero', [
+          'title' => 'For seniors',
+          'summary' => 'Help at home.',
+          'media_uuid' => $photo->uuid(),
+          'gradient' => 'dark_teal',
+          'gradient_side' => 'right',
+          'button_label' => 'Find help',
+          'button_uri' => 'https://example.org/help',
+        ], 2),
+        $this->placed('meck_button_block', [
+          'buttons' => [['text' => 'Apply', 'link' => 'https://example.org/apply', 'style' => 'white', 'tone' => 'green']],
+          'align' => 'center',
+        ], 3),
+        $this->placed('meck_text', ['data' => ['text' => ['value' => 'Secret', 'format' => 'full_html']]], 6, [
           'third_party_settings' => ['meck_lb_hide' => ['hidden' => 1]],
         ]),
         $this->placed('meck_quick_links', [
@@ -256,6 +272,23 @@ class ConversionTest extends CanvasKernelTestBase {
     $node->set(TemplateBuilder::FIELD, $result['tree']);
     $this->assertCount(0, $node->get(TemplateBuilder::FIELD)->validate());
     $node->save();
+    // The finished pages have the same words, links, photos and headings.
+    $comparer = \Drupal::service('meck_canvas.page_comparer');
+    $this->assertSame([], $comparer->missing($node, $template));
+    $short = clone $node;
+    $short->set(TemplateBuilder::FIELD, array_values(array_filter($result['tree'], static fn(array $item): bool => $item['component_id'] !== 'sdc.meck_canvas.text')));
+    $this->assertStringContainsString('words missing: first, fee', implode($comparer->missing($short, $template)));
+    // Each kind of loss is reported.
+    $lost = PageComparer::difference(
+      PageComparer::read('<h2>A</h2><a href="/x">A</a><img alt="B"><iframe src="/v"></iframe>'),
+      PageComparer::read('<p>A A</p>'),
+    );
+    $this->assertSame([
+      '1 links missing: /x',
+      '1 photos missing: alt "B"',
+      '1 headings missing: h2 A',
+      '1 embeds missing: iframe /v',
+    ], $lost);
     $template->setStatus(TRUE)->save();
 
     $html = $this->page($node);
@@ -267,6 +300,10 @@ class ConversionTest extends CanvasKernelTestBase {
     $this->assertStringNotContainsString('Secret', $html);
     $this->assertStringContainsString('href="tel:3-1-1"', $html);
     $this->assertSame(2, substr_count($html, 'meck-quick-links__item'));
+    $this->assertStringContainsString('For seniors</h2>', $html);
+    $this->assertStringContainsString('href="https://example.org/help"', $html);
+    $this->assertStringContainsString('meck-button-block--center', $html);
+    $this->assertStringContainsString('meck-button--green', $html);
     $this->assertStringContainsString('mit__item--image-right', $html);
     $this->assertStringContainsString('photo.png', $html);
     $this->assertStringContainsString('mitc--cols-4', $html);

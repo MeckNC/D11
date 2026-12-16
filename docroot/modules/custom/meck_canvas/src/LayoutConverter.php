@@ -9,6 +9,7 @@ use Drupal\Component\Uuid\UuidInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
+use Drupal\meck_buttons\Plugin\Block\MeckButtonBlock;
 use Drupal\meck_component_base\LinkField;
 use Drupal\meck_image_text\ImageTextData;
 use Drupal\meck_image_text_card\ImageTextCardData;
@@ -159,6 +160,8 @@ final class LayoutConverter {
       'meck_text' => $this->text($c, $parent, $slot),
       'meck_heading' => $this->heading($c, $parent, $slot),
       'meck_hero' => $this->hero($c, $parent, $slot),
+      'meck_gradient_hero' => $this->gradientHero($c, $parent, $slot),
+      'meck_button_block' => $this->buttons($c, $parent, $slot),
       'meck_quick_links' => $this->quickLinks($c, $parent, $slot),
       'meck_image_text' => $this->imageText($c, $parent, $slot),
       'meck_image_text_card' => $this->imageCards($c, $parent, $slot),
@@ -243,7 +246,7 @@ final class LayoutConverter {
    * Meck Text.
    */
   private function text(array $c, string $parent, string $slot): void {
-    $d = TextData::normalize($c);
+    $d = TextData::normalize((array) ($c['data'] ?? []));
     if (trim($d['text']['value']) === '') {
       $this->notes[] = 'an empty text block was left out';
       return;
@@ -314,10 +317,61 @@ final class LayoutConverter {
   }
 
   /**
+   * Gradient hero.
+   */
+  private function gradientHero(array $c, string $parent, string $slot): void {
+    $inputs = [];
+    static::words($inputs, 'title', $c['title'] ?? '');
+    if ($inputs === []) {
+      $this->problems[] = 'a gradient hero has no title';
+      return;
+    }
+    $this->choice($inputs, 'gradient_hero', 'heading_level', (string) ($c['heading_level'] ?? '2'));
+    $this->choice($inputs, 'gradient_hero', 'heading_display', (string) ($c['heading_display'] ?? '') ?: 'default');
+    static::words($inputs, 'text', $c['summary'] ?? '');
+    $this->photo($inputs, 'image', (string) ($c['media_uuid'] ?? ''));
+    // Heroes saved without a gradient show Dark Blue.
+    $this->choice($inputs, 'gradient_hero', 'gradient', (string) ($c['gradient'] ?? '') ?: 'dark_blue');
+    $this->choice($inputs, 'gradient_hero', 'side', (string) ($c['gradient_side'] ?? '') ?: 'left');
+    foreach (['1' => '', '2' => '2'] as $n => $key) {
+      $uri = trim((string) ($c["button{$key}_uri"] ?? ''));
+      static::words($inputs, "button_{$n}_label", $c["button{$key}_label"] ?? '');
+      if ($uri !== '') {
+        $inputs["button_{$n}_url"] = ['uri' => $uri, 'options' => []];
+      }
+    }
+    $this->add('sdc.meck_canvas.gradient_hero', $inputs, $parent, $slot);
+  }
+
+  /**
+   * Meck Buttons.
+   */
+  private function buttons(array $c, string $parent, string $slot): void {
+    $d = MeckButtonBlock::normalize($c);
+    $inputs = [];
+    $n = 0;
+    foreach ($d['buttons'] as $button) {
+      if ($button['text'] === '' || $button['link'] === '' || LinkField::safe($button['link']) === NULL) {
+        continue;
+      }
+      $n++;
+      static::words($inputs, "button_{$n}_label", $button['text']);
+      $this->link($inputs, "button_{$n}_url", $button['link']);
+      $this->choice($inputs, 'buttons', "button_{$n}_style", $button['style'] . '_' . $button['tone']);
+    }
+    if ($n === 0) {
+      $this->notes[] = 'an empty buttons block was left out';
+      return;
+    }
+    $this->choice($inputs, 'buttons', 'align', $d['align']);
+    $this->add('sdc.meck_canvas.buttons', $inputs, $parent, $slot);
+  }
+
+  /**
    * Quick links and their tiles.
    */
   private function quickLinks(array $c, string $parent, string $slot): void {
-    $d = QuickLinksData::normalize((array) ($c['data'] ?? $c));
+    $d = QuickLinksData::normalize((array) ($c['data'] ?? []));
     if (($c['width'] ?? 'full') !== 'full') {
       $this->problems[] = 'quick links have their own width';
     }
@@ -353,7 +407,7 @@ final class LayoutConverter {
    * Image text and its items.
    */
   private function imageText(array $c, string $parent, string $slot): void {
-    $d = ImageTextData::normalize((array) ($c['data'] ?? $c));
+    $d = ImageTextData::normalize((array) ($c['data'] ?? []));
     $inputs = [];
     static::words($inputs, 'heading', $d['heading']);
     $this->choice($inputs, 'image_text', 'heading_level', $d['heading_level']);
@@ -389,7 +443,7 @@ final class LayoutConverter {
    * Image cards.
    */
   private function imageCards(array $c, string $parent, string $slot): void {
-    $d = ImageTextCardData::normalize((array) ($c['data'] ?? $c));
+    $d = ImageTextCardData::normalize((array) ($c['data'] ?? []));
     $inputs = [];
     static::words($inputs, 'heading', $d['heading']);
     $this->choice($inputs, 'image_cards', 'heading_level', $d['heading_level']);
