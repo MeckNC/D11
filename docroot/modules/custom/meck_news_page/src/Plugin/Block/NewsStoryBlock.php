@@ -69,11 +69,7 @@ final class NewsStoryBlock extends BlockBase {
     $image_title = $node->hasField(FieldSetup::IMAGE_TITLE) ? trim((string) ($node->get(FieldSetup::IMAGE_TITLE)->value ?? '')) : '';
     $image_caption = $node->hasField(FieldSetup::IMAGE_CAPTION) ? trim((string) ($node->get(FieldSetup::IMAGE_CAPTION)->value ?? '')) : '';
 
-    $gallery = [];
-    if ($node->hasField(FieldSetup::GALLERY) && !$node->get(FieldSetup::GALLERY)->isEmpty()
-      && \Drupal::service('plugin.manager.field.formatter')->hasDefinition('responsive_photo_gallery_media')) {
-      $gallery = $node->get(FieldSetup::GALLERY)->view(['label' => 'hidden', 'type' => 'responsive_photo_gallery_media']);
-    }
+    $gallery = static::gallery($node);
 
     $build = [
       '#theme' => 'meck_news_story',
@@ -88,6 +84,17 @@ final class NewsStoryBlock extends BlockBase {
     ];
     $cache->applyTo($build);
     return $build;
+  }
+
+  /**
+   * The story's photo gallery, or [] without one.
+   */
+  public static function gallery(NodeInterface $node): array {
+    if (!$node->hasField(FieldSetup::GALLERY) || $node->get(FieldSetup::GALLERY)->isEmpty()
+      || !\Drupal::service('plugin.manager.field.formatter')->hasDefinition('responsive_photo_gallery_media')) {
+      return [];
+    }
+    return $node->get(FieldSetup::GALLERY)->view(['label' => 'hidden', 'type' => 'responsive_photo_gallery_media']);
   }
 
   /**

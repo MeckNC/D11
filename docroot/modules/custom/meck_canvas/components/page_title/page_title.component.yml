@@ -1,0 +1,8 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Page title
+status: experimental
+group: MeckNC Components
+description: "The page's own title as the main heading (H1). It follows the title and its translations. Use once on a page without a Hero."
+props:
+  type: object
+  properties: {}

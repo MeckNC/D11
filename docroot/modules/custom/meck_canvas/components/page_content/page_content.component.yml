@@ -1,0 +1,12 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Page content area
+status: experimental
+group: MeckNC Components
+description: 'For page templates only: the area each page fills with its own sections. Prints nothing of its own.'
+props:
+  type: object
+  properties: {}
+slots:
+  content:
+    title: Page content
+    description: 'Sections, such as Meck full width and Meck one column.'

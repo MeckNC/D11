@@ -1,6 +1,9 @@
 block.settings.meck_hero_search:
   type: block_settings
   label: 'Hero search block settings'
+  # Every key is described, so Drupal Canvas can offer the block.
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: mapping

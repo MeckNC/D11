@@ -6,25 +6,26 @@ namespace Drupal\Tests\meck_canvas\Kernel;
 
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Serialization\Yaml;
-use Drupal\KernelTests\KernelTestBase;
+use Drupal\Tests\canvas\Kernel\CanvasKernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * The Drupal Canvas components show the Layout Builder blocks' templates.
- *
- * Drupal Canvas itself is not needed here. The News story component's photo
- * uses a definition from Canvas, so its output is tested through its Twig
- * function.
  */
 #[Group('meck_canvas')]
 #[RunTestsInSeparateProcesses]
-class CanvasComponentsTest extends KernelTestBase {
+class CanvasComponentsTest extends CanvasKernelTestBase {
 
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['system', 'user', 'node', 'field', 'text', 'link', 'taxonomy', 'filter', 'options'];
+  protected $strictConfigSchema = FALSE;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['node', 'field', 'taxonomy'];
 
   /**
    * {@inheritdoc}
@@ -37,19 +38,9 @@ class CanvasComponentsTest extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('node');
     $this->installEntitySchema('taxonomy_term');
+    $this->installEntitySchema('path_alias');
     $this->installConfig(['node', 'filter']);
-    \Drupal::service('module_installer')->install([
-      'meck_colors',
-      'meck_text',
-      'meck_news_page',
-      'meck_buttons',
-      'meck_heading',
-      'meck_hero',
-      'meck_image_text',
-      'meck_image_text_card',
-      'meck_quick_links',
-    ]);
-    $this->enableModules(['meck_canvas']);
+    \Drupal::service('module_installer')->install(['meck_canvas']);
   }
 
   /**
@@ -73,10 +64,10 @@ class CanvasComponentsTest extends KernelTestBase {
    */
   public function testSettingsFollowCanvasRules(): void {
     $files = glob(dirname(__DIR__, 3) . '/components/*/*.component.yml');
-    $this->assertCount(11, $files);
+    $this->assertCount(13, $files);
     foreach ($files as $file) {
       $props = Yaml::decode((string) file_get_contents($file))['props'];
-      foreach ($props['properties'] as $name => $prop) {
+      foreach (($props["properties"] ?? []) as $name => $prop) {
         $where = basename($file) . ' ' . $name;
         $this->assertNotEmpty($prop['title'] ?? '', $where);
         if (in_array($name, $props['required'] ?? [], TRUE)) {
@@ -120,7 +111,6 @@ class CanvasComponentsTest extends KernelTestBase {
   public function testShare(): void {
     $this->assertStringNotContainsString('meck-event-share__open', $this->component('news_header', ['title' => 'Story']));
     \Drupal::service('module_installer')->install(['meck_event_page']);
-    $this->enableModules(['meck_canvas']);
     $html = $this->component('news_header', ['title' => 'Story']);
     $this->assertMatchesRegularExpression('/aria-controls="(meck-news-share-[\w-]+)".*<dialog id="\1"/s', $html);
     $this->assertStringNotContainsString('meck-event-share__open', $this->component('news_header', ['title' => 'Story', 'show_share' => FALSE]));

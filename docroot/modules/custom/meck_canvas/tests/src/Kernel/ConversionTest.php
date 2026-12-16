@@ -1,0 +1,312 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\meck_canvas\Kernel;
+
+use Drupal\Core\Routing\RouteObjectInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\file\Entity\File;
+use Drupal\filter\Entity\FilterFormat;
+use Drupal\layout_builder\Section;
+use Drupal\layout_builder\SectionComponent;
+use Drupal\media\Entity\Media;
+use Drupal\meck_canvas\TemplateBuilder;
+use Drupal\node\Entity\Node;
+use Drupal\node\Entity\NodeType;
+use Drupal\node\NodeInterface;
+use Drupal\Tests\canvas\Kernel\CanvasKernelTestBase;
+use Drupal\Tests\canvas\Traits\GenerateComponentConfigTrait;
+use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
+use Drupal\user\Entity\Role;
+use Drupal\user\RoleInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\HttpFoundation\InputBag;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+
+/**
+ * Moving pages from Layout Builder to Drupal Canvas, with the real Canvas.
+ */
+#[Group('meck_canvas')]
+#[RunTestsInSeparateProcesses]
+class ConversionTest extends CanvasKernelTestBase {
+
+  use GenerateComponentConfigTrait;
+  use MediaTypeCreationTrait;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected $strictConfigSchema = FALSE;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = ['node', 'field', 'taxonomy', 'layout_discovery', 'layout_builder'];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    foreach (['user', 'node', 'taxonomy_term', 'media', 'file', 'path_alias'] as $type) {
+      $this->installEntitySchema($type);
+    }
+    $this->installSchema('file', ['file_usage']);
+    $this->installSchema('node', ['node_access']);
+    $this->installConfig(['node', 'filter', 'media', 'user']);
+    $this->config('system.date')->set('timezone.default', 'America/New_York')->save();
+    date_default_timezone_set('America/New_York');
+    FilterFormat::create(['format' => 'full_html', 'name' => 'Full HTML'])->save();
+    Role::load(RoleInterface::ANONYMOUS_ID)->grantPermission('access content')->grantPermission('view media')->save();
+    $this->createMediaType('image', ['id' => 'image']);
+    foreach (['meck_news', 'meck_page'] as $type) {
+      NodeType::create(['type' => $type, 'name' => $type])->save();
+    }
+    $this->addField('meck_news', 'field_details', 'text_with_summary');
+    $this->addField('meck_news', 'field_published_date', 'datetime', ['datetime_type' => 'date']);
+    $this->addField('meck_news', 'field_image', 'entity_reference', ['target_type' => 'media'], [
+      'handler' => 'default:media',
+      'handler_settings' => ['target_bundles' => ['image' => 'image']],
+    ]);
+    \Drupal::service('module_installer')->install(['meck_canvas', 'meck_layouts', 'meck_news_listing', 'meck_accordion']);
+    $display = \Drupal::service('entity_display.repository')->getViewDisplay('node', 'meck_page');
+    assert($display instanceof EntityViewDisplayInterface);
+    $display->enableLayoutBuilder()->setOverridable()->save();
+    $this->generateComponentConfig();
+  }
+
+  /**
+   * Adds a field to a content type.
+   */
+  private function addField(string $bundle, string $name, string $type, array $storage = [], array $settings = []): void {
+    FieldStorageConfig::create([
+      'field_name' => $name,
+      'entity_type' => 'node',
+      'type' => $type,
+      'settings' => $storage,
+    ])->save();
+    FieldConfig::create([
+      'field_name' => $name,
+      'entity_type' => 'node',
+      'bundle' => $bundle,
+      'label' => $name,
+      'settings' => $settings,
+    ])->save();
+  }
+
+  /**
+   * A photo.
+   */
+  private function photo(): Media {
+    copy($this->root . '/core/tests/fixtures/files/image-test.png', 'public://photo.png');
+    $file = File::create(['uri' => 'public://photo.png', 'status' => 1]);
+    $file->save();
+    $media = Media::create([
+      'bundle' => 'image',
+      'name' => 'Photo',
+      'status' => 1,
+      'field_media_image' => ['target_id' => $file->id(), 'alt' => 'A library'],
+    ]);
+    $media->save();
+    return $media;
+  }
+
+  /**
+   * A block in a section.
+   */
+  private function placed(string $id, array $configuration, int $weight = 0, array $additional = []): SectionComponent {
+    $component = new SectionComponent(\Drupal::service('uuid')->generate(), 'column_one', [
+      'id' => $id,
+      'label' => $id,
+      'label_display' => '0',
+    ] + $configuration, $additional);
+    return $component->setWeight($weight);
+  }
+
+  /**
+   * Renders a page as a visitor sees it.
+   */
+  private function page(NodeInterface $node): string {
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $storage->resetCache();
+    $node = $storage->load($node->id());
+    $request = Request::create('/node/' . $node->id());
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $request->attributes->set(RouteObjectInterface::ROUTE_NAME, 'entity.node.canonical');
+    $request->attributes->set(RouteObjectInterface::ROUTE_OBJECT, \Drupal::service('router.route_provider')->getRouteByName('entity.node.canonical'));
+    $request->attributes->set('node', $node);
+    $request->attributes->set('_raw_variables', new InputBag(['node' => $node->id()]));
+    \Drupal::requestStack()->push($request);
+    $build = \Drupal::entityTypeManager()->getViewBuilder('node')->view($node, 'full');
+    return (string) \Drupal::service('renderer')->renderInIsolation($build);
+  }
+
+  /**
+   * A news story shows from its fields, and Layout Builder can come back.
+   */
+  public function testNewsTemplate(): void {
+    $builder = \Drupal::service('meck_canvas.template_builder');
+    $template = $builder->build('meck_news');
+    $this->assertFalse($template->status(), 'New templates are off.');
+    $this->assertEntityIsValid($template);
+    $node = Node::create([
+      'type' => 'meck_news',
+      'title' => 'Library & more',
+      'field_published_date' => '2025-04-02',
+      'field_details' => ['value' => '<h2>Hours</h2><table><tr><td>9</td></tr></table><iframe src="https://example.org/v"></iframe>', 'format' => 'full_html'],
+      'field_image' => $this->photo()->id(),
+      'field_news_buttons' => [['uri' => 'https://example.org/one', 'title' => 'One'], ['uri' => 'https://example.org/two', 'title' => 'Two']],
+      'field_image_caption' => 'Opening day',
+    ]);
+    $node->save();
+    $bare = Node::create(['type' => 'meck_news', 'title' => 'Only a title']);
+    $bare->save();
+    $this->assertStringNotContainsString('meck-news-header', $this->page($node));
+
+    $template->setStatus(TRUE)->save();
+    $html = $this->page($node);
+    $this->assertStringContainsString('Library &amp; more</h1>', $html);
+    $this->assertStringContainsString('Wednesday, April 2, 2025', $html);
+    $this->assertStringContainsString('<h2>Hours</h2>', $html);
+    $this->assertStringContainsString('<table>', $html);
+    $this->assertStringContainsString('href="https://example.org/one"', $html);
+    $this->assertStringContainsString('href="https://example.org/two"', $html);
+    $this->assertStringContainsString('title="Video: Library &amp; more"', $html);
+    $this->assertStringContainsString('photo.png', $html);
+    $this->assertStringContainsString('alt="A library"', $html);
+    $this->assertStringContainsString('Opening day', $html);
+    // A story with only a title still shows.
+    $html = $this->page($bare);
+    $this->assertStringContainsString('Only a title</h1>', $html);
+    $this->assertStringNotContainsString('<img', $html);
+
+    $template->setStatus(FALSE)->save();
+    $this->assertStringNotContainsString('meck-news-header', $this->page($node));
+  }
+
+  /**
+   * A page's sections and blocks carry over with their content.
+   */
+  public function testPageConversion(): void {
+    $photo = $this->photo();
+    $node = Node::create(['type' => 'meck_page', 'title' => 'Records']);
+    $node->set('layout_builder__layout', [
+      new Section('meck_full_width', ['bg_color' => 'county_2020/purple', 'spacing_outer' => 'remove', 'spacing_inner' => 'md'], [
+        $this->placed('meck_layouts_page_title', ['context_mapping' => ['entity' => 'layout_builder.entity']]),
+      ]),
+      new Section('meck_one_column', [], [
+        $this->placed('meck_heading', ['heading' => 'Second', 'heading_level' => '3', 'accent' => ''], 5),
+        $this->placed('meck_text', [
+          'text' => ['value' => '<h2>First</h2><table><tr><td>Fee</td></tr></table>', 'format' => 'full_html'],
+          'width' => '75',
+        ], 1),
+        $this->placed('meck_text', ['text' => ['value' => 'Secret', 'format' => 'full_html']], 6, [
+          'third_party_settings' => ['meck_lb_hide' => ['hidden' => 1]],
+        ]),
+        $this->placed('meck_quick_links', [
+          'data' => [
+            'heading' => 'Links',
+            'tiles' => [
+              ['label' => 'Call', 'link' => 'tel:311'],
+              ['label' => 'Site', 'link' => 'https://example.org/site'],
+            ],
+            'browse_enabled' => FALSE,
+          ],
+        ], 7),
+        $this->placed('meck_image_text', [
+          'data' => [
+            'items' => [
+              [
+                'media_uuid' => $photo->uuid(),
+                'side' => 'right',
+                'title' => 'Visit us',
+                'text' => "One.\n\nTwo.",
+                'link' => 'https://example.org/visit',
+                'action_text' => 'Go',
+                'action_style' => 'white:teal',
+              ],
+            ],
+          ],
+        ], 8),
+        $this->placed('meck_image_text_card', [
+          'data' => [
+            'columns' => '4',
+            'cards' => [
+              ['title' => 'Card one', 'media_uuid' => $photo->uuid(), 'link' => 'https://example.org/card', 'action_text' => 'Read'],
+            ],
+          ],
+        ], 9),
+      ]),
+    ]);
+    $node->save();
+    $converter = \Drupal::service('meck_canvas.layout_converter');
+    $result = $converter->convert($node);
+    $this->assertSame([], $result['problems']);
+    $this->assertSame(['a hidden meck_text block was left out'], $result['notes']);
+
+    $template = \Drupal::service('meck_canvas.template_builder')->build('meck_page');
+    $this->assertEntityIsValid($template);
+    $node = Node::load($node->id());
+    $node->set(TemplateBuilder::FIELD, $result['tree']);
+    $this->assertCount(0, $node->get(TemplateBuilder::FIELD)->validate());
+    $node->save();
+    $template->setStatus(TRUE)->save();
+
+    $html = $this->page($node);
+    $this->assertStringContainsString('meck-section--full-width', $html);
+    $this->assertStringContainsString('Records</h1>', $html);
+    $this->assertStringContainsString('<table>', $html);
+    $this->assertStringContainsString('meck-text--w-75', $html);
+    $this->assertLessThan(strpos($html, 'Second</h3>'), strpos($html, '<h2>First</h2>'), 'Blocks keep their order.');
+    $this->assertStringNotContainsString('Secret', $html);
+    $this->assertStringContainsString('href="tel:3-1-1"', $html);
+    $this->assertSame(2, substr_count($html, 'meck-quick-links__item'));
+    $this->assertStringContainsString('mit__item--image-right', $html);
+    $this->assertStringContainsString('photo.png', $html);
+    $this->assertStringContainsString('mitc--cols-4', $html);
+    $this->assertStringContainsString('href="https://example.org/card"', $html);
+    // The old layout is untouched.
+    $this->assertCount(2, Node::load($node->id())->get('layout_builder__layout')->getSections());
+
+    // A page without sections of its own shows the template's title section.
+    $new = Node::create(['type' => 'meck_page', 'title' => 'New page']);
+    $new->save();
+    $this->assertStringContainsString('New page</h1>', $this->page($new));
+  }
+
+  /**
+   * Blocks stay blocks where Canvas offers them; the rest stop the page.
+   */
+  public function testBlocksAndProblems(): void {
+    $converter = \Drupal::service('meck_canvas.layout_converter');
+    $result = $converter->convertSections([
+      new Section('meck_one_column', [], [
+        $this->placed('meck_news_listing', ['title' => 'News', 'layout' => 'block_3']),
+      ]),
+    ]);
+    $this->assertSame([], $result['problems']);
+    $this->assertSame('block.meck_news_listing', $result['tree'][1]['component_id']);
+    $this->assertSame('block_3', $result['tree'][1]['inputs']['layout']);
+    \Drupal::service('meck_canvas.template_builder')->build('meck_page');
+    $node = Node::create(['type' => 'meck_page', 'title' => 'News', TemplateBuilder::FIELD => $result['tree']]);
+    $this->assertCount(0, $node->get(TemplateBuilder::FIELD)->validate());
+    $node->save();
+
+    $result = $converter->convertSections([
+      new Section('layout_onecol', [], []),
+      new Section('meck_one_column', [], [
+        $this->placed('system_powered_by_block', []),
+        $this->placed('meck_heading', ['heading' => 'Odd', 'accent' => 'county_2020/gold']),
+      ]),
+    ]);
+    $this->assertContains('section layout_onecol has no Canvas match yet', $result['problems']);
+    $this->assertStringContainsString('does not offer "county_2020/gold"', implode($result['problems']));
+  }
+
+}

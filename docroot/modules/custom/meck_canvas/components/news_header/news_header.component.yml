@@ -2,7 +2,7 @@ $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schema
 name: News title band
 status: experimental
 group: MeckNC Components
-description: 'The top of a news story: its title as the main page heading, the published date in AP style, up to three buttons and Share. Use once, first on the page.'
+description: 'The top of a news story: its title as the main page heading, the published date in AP style, up to three buttons and Share. Leave the buttons empty to show the ones saved with the story. Use once, first on the page.'
 props:
   type: object
   required:

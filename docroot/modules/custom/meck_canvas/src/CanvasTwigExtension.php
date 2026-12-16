@@ -11,12 +11,14 @@ use Drupal\Component\Utility\Xss;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Render\Markup;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\meck_colors\Palette;
 use Drupal\meck_news_page\Plugin\Block\NewsHeaderBlock;
 use Drupal\meck_news_page\Plugin\Block\NewsStoryBlock;
 use Drupal\meck_text\Plugin\Block\MeckTextBlock;
 use Drupal\meck_text\TextData;
+use Drupal\node\NodeInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -29,6 +31,7 @@ final class CanvasTwigExtension extends AbstractExtension {
   public function __construct(
     private readonly ModuleHandlerInterface $moduleHandler,
     private readonly RequestStack $requestStack,
+    private readonly RouteMatchInterface $routeMatch,
   ) {}
 
   /**
@@ -70,7 +73,13 @@ final class CanvasTwigExtension extends AbstractExtension {
         $buttons[] = ['label' => $label, 'url' => $url];
       }
     }
+    // No buttons of its own: the ones saved with the story.
+    $story = $buttons === [] ? $this->story() : NULL;
+    if ($story) {
+      $buttons = NewsHeaderBlock::buttons($story);
+    }
     $build = [
+      '#cache' => ['contexts' => ShownPage::CONTEXTS, 'tags' => $story?->getCacheTags() ?? []],
       '#theme' => 'meck_news_header',
       '#title' => $title,
       '#date' => NewsHeaderBlock::formatDate(trim((string) ($props['date'] ?? ''))),
@@ -96,6 +105,14 @@ final class CanvasTwigExtension extends AbstractExtension {
   }
 
   /**
+   * The news story being shown, or NULL on any other page.
+   */
+  private function story(): ?NodeInterface {
+    $node = ShownPage::get($this->routeMatch);
+    return $node?->bundle() === 'meck_news' ? $node : NULL;
+  }
+
+  /**
    * The news story body.
    *
    * @param array $props
@@ -108,6 +125,8 @@ final class CanvasTwigExtension extends AbstractExtension {
     $text = static fn(string $piece): array => ['#markup' => Markup::create(NewsStoryBlock::titleFrames($piece, $title))];
     $image = is_array($props['image'] ?? NULL) ? $props['image'] : [];
     $has_image = trim((string) ($image['src'] ?? '')) !== '';
+    $story = $this->story();
+    $srcset = $has_image ? ContentTwigExtension::srcset((string) $image['src'], (int) ($image['width'] ?? 0)) : '';
     return [
       '#theme' => 'meck_news_story',
       '#news_url' => NewsStoryBlock::newsUrl(),
@@ -119,11 +138,19 @@ final class CanvasTwigExtension extends AbstractExtension {
         '#alt' => (string) ($image['alt'] ?? ''),
         '#width' => $image['width'] ?? NULL,
         '#height' => $image['height'] ?? NULL,
+        '#attributes' => array_filter([
+          'srcset' => $srcset,
+          'sizes' => $srcset === '' ? '' : '(min-width: 64em) 33vw, 100vw',
+        ]),
       ] : NULL,
       '#image_title' => $has_image ? trim((string) ($props['image_title'] ?? '')) : '',
       '#image_caption' => $has_image ? trim((string) ($props['image_caption'] ?? '')) : '',
+      '#gallery' => $story ? (NewsStoryBlock::gallery($story) ?: NULL) : NULL,
       '#attached' => ['library' => ['meck_news_page/news_page']],
-      '#cache' => ['tags' => ['path_alias_list', 'node_list:meck_page']],
+      '#cache' => [
+        'contexts' => ShownPage::CONTEXTS,
+        'tags' => array_merge(['path_alias_list', 'node_list:meck_page'], $story?->getCacheTags() ?? []),
+      ],
     ];
   }
 

@@ -3,9 +3,11 @@ type: module
 description: 'Mecklenburg components for Drupal Canvas: news, text, headings, heroes, quick links and image sections. They use the same templates and styles as the Layout Builder blocks. Trial only: turn on only where Drupal Canvas is on.'
 package: 'Mecklenburg Components'
 core_version_requirement: ^11.4
-version: '0.2.0'
+version: '0.3.0'
 dependencies:
   - canvas:canvas
+  - drupal:layout_builder
+  - drupal:node
   - meck_buttons:meck_buttons
   - meck_colors:meck_colors
   - meck_component_base:meck_component_base
@@ -13,6 +15,7 @@ dependencies:
   - meck_hero:meck_hero
   - meck_image_text:meck_image_text
   - meck_image_text_card:meck_image_text_card
+  - meck_layouts:meck_layouts
   - meck_news_page:meck_news_page
   - meck_quick_links:meck_quick_links
   - meck_text:meck_text

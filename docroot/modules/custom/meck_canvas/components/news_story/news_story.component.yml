@@ -2,12 +2,11 @@ $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schema
 name: News story
 status: experimental
 group: MeckNC Components
-description: 'The text of a news story with its photo beside it. YouTube players in the text show as the County video player. Use once, under the News title band.'
+description: 'The text of a news story with its photo beside it. YouTube players in the text show as the County video player. The photo gallery saved with the story shows under it. Use once, under the News title band.'
 props:
   type: object
   required:
     - title
-    - body
   properties:
     title:
       type: string

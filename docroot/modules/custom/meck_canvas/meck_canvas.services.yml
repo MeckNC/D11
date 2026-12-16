@@ -1,11 +1,17 @@
 services:
   meck_canvas.twig:
     class: Drupal\meck_canvas\CanvasTwigExtension
-    arguments: ['@module_handler', '@request_stack']
+    arguments: ['@module_handler', '@request_stack', '@current_route_match']
     tags:
       - { name: twig.extension }
   meck_canvas.content_twig:
     class: Drupal\meck_canvas\ContentTwigExtension
-    arguments: ['@plugin.manager.block', '@module_handler']
+    arguments: ['@plugin.manager.block', '@current_route_match']
     tags:
       - { name: twig.extension }
+  meck_canvas.layout_converter:
+    class: Drupal\meck_canvas\LayoutConverter
+    arguments: ['@entity_type.manager', '@uuid']
+  meck_canvas.template_builder:
+    class: Drupal\meck_canvas\TemplateBuilder
+    arguments: ['@entity_type.manager', '@Drupal\canvas\ShapeMatcher\PropSourceSuggester', '@plugin.manager.sdc']

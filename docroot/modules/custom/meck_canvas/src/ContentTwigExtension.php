@@ -8,9 +8,8 @@ use Drupal\Component\Render\MarkupInterface;
 use Drupal\Component\Utility\Html;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Block\BlockManagerInterface;
-use Drupal\Core\Cache\CacheableMetadata;
-use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Render\Markup;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\meck_buttons\ButtonStyles;
 use Drupal\meck_colors\Palette;
@@ -20,6 +19,7 @@ use Drupal\meck_image_text_card\ImageTextCardData;
 use Drupal\meck_quick_links\QuickLinksData;
 use Drupal\meck_quick_links\QuickLinksRenderer;
 use Twig\Extension\AbstractExtension;
+use Twig\Markup as TwigMarkup;
 use Twig\TwigFunction;
 
 /**
@@ -35,7 +35,7 @@ final class ContentTwigExtension extends AbstractExtension {
 
   public function __construct(
     private readonly BlockManagerInterface $blockManager,
-    private readonly ModuleHandlerInterface $moduleHandler,
+    private readonly RouteMatchInterface $routeMatch,
   ) {}
 
   /**
@@ -43,6 +43,7 @@ final class ContentTwigExtension extends AbstractExtension {
    */
   public function getFunctions(): array {
     return [
+      new TwigFunction('meck_canvas_page_title', $this->pageTitle(...)),
       new TwigFunction('meck_canvas_heading', $this->heading(...)),
       new TwigFunction('meck_canvas_hero', $this->hero(...)),
       new TwigFunction('meck_canvas_quick_links', $this->quickLinks(...)),
@@ -85,14 +86,23 @@ final class ContentTwigExtension extends AbstractExtension {
     if (!is_array($image) || trim((string) ($image['src'] ?? '')) === '') {
       return NULL;
     }
+    $width = (int) ($image['width'] ?? 0) ?: NULL;
     return [
       'src' => (string) $image['src'],
-      'srcset' => '',
-      'sizes' => '',
-      'width' => (int) ($image['width'] ?? 0) ?: NULL,
+      'srcset' => static::srcset((string) $image['src'], $width),
+      'sizes' => '100vw',
+      'width' => $width,
       'height' => (int) ($image['height'] ?? 0) ?: NULL,
       'alt' => (string) ($image['alt'] ?? ''),
     ];
+  }
+
+  /**
+   * Smaller sizes of the photo, when Canvas can make them.
+   */
+  public static function srcset(string $src, ?int $width): string {
+    $service = 'Drupal\\canvas\\Twig\\CanvasTwigExtension';
+    return $width && \Drupal::hasService($service) ? (string) \Drupal::service($service)->toSrcSet($src, $width) : '';
   }
 
   /**
@@ -103,7 +113,7 @@ final class ContentTwigExtension extends AbstractExtension {
    */
   private static function slot(mixed $slot, string $item_class): array {
     // Twig captured this from its own rendered output, so it is safe.
-    $html = $slot instanceof MarkupInterface || $slot instanceof \Twig\Markup ? (string) $slot : '';
+    $html = $slot instanceof MarkupInterface || $slot instanceof TwigMarkup ? (string) $slot : '';
     return [
       ['#markup' => Markup::create($html)],
       (int) preg_match_all('/class="' . preg_quote($item_class, '/') . '[ "]/', $html),
@@ -122,6 +132,20 @@ final class ContentTwigExtension extends AbstractExtension {
    */
   private function block(string $id, array $settings): array {
     return $this->blockManager->createInstance($id, $settings)->build();
+  }
+
+  /**
+   * The title of the page being shown (or previewed in Canvas).
+   */
+  public function pageTitle(): array {
+    $node = ShownPage::get($this->routeMatch);
+    $title = $node ? (string) $node->label() : (string) $this->t('Page title');
+    $build = ['#cache' => ['contexts' => ShownPage::CONTEXTS, 'tags' => $node?->getCacheTags() ?? []]];
+    return $build + [
+      '#type' => 'component',
+      '#component' => 'meck_layouts:meck_page_title',
+      '#props' => ['title' => $title],
+    ];
   }
 
   /**

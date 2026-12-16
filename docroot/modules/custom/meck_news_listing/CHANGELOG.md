@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.4 – Dec. 16, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.5.3 – Dec. 16, 2026
 
 - `CardImage` also returns the image's smaller sizes (`srcset`). An uploaded image comes from an

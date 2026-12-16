@@ -1,0 +1,429 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\meck_canvas;
+
+use Drupal\canvas\Entity\ComponentInterface;
+use Drupal\Component\Uuid\UuidInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\layout_builder\Section;
+use Drupal\layout_builder\SectionComponent;
+use Drupal\meck_component_base\LinkField;
+use Drupal\meck_image_text\ImageTextData;
+use Drupal\meck_image_text_card\ImageTextCardData;
+use Drupal\meck_layouts\BlockStyle;
+use Drupal\meck_layouts\SectionSettings;
+use Drupal\meck_quick_links\QuickLinksData;
+use Drupal\meck_text\TextData;
+use Drupal\node\NodeInterface;
+
+/**
+ * Turns a page's Layout Builder sections into Drupal Canvas components.
+ *
+ * Only builds the list: nothing is saved here. Anything that has no exact
+ * Canvas match is a problem, so a caller can leave that page alone rather
+ * than lose content.
+ */
+final class LayoutConverter {
+
+  /**
+   * Sections with a Canvas component of the same name and settings.
+   */
+  public const SECTIONS = [
+    'meck_full_width',
+    'meck_one_column',
+    'meck_two_column',
+    'meck_three_column',
+    'meck_four_column',
+  ];
+
+  /**
+   * The components built so far.
+   */
+  private array $tree = [];
+
+  /**
+   * Why the page can't be converted exactly.
+   *
+   * @var string[]
+   */
+  private array $problems = [];
+
+  /**
+   * Things to know that don't stop the conversion.
+   *
+   * @var string[]
+   */
+  private array $notes = [];
+
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly UuidInterface $uuid,
+  ) {}
+
+  /**
+   * Converts a page's own layout.
+   *
+   * @return array{tree: array, problems: string[], notes: string[]}
+   *   The Canvas components, what stops the conversion, and notes.
+   */
+  public function convert(NodeInterface $node): array {
+    $field = $node->hasField('layout_builder__layout') ? $node->get('layout_builder__layout') : NULL;
+    return $this->convertSections($field && !$field->isEmpty() ? $field->getSections() : []);
+  }
+
+  /**
+   * Converts a list of sections.
+   *
+   * @param \Drupal\layout_builder\Section[] $sections
+   *   The sections.
+   *
+   * @return array{tree: array, problems: string[], notes: string[]}
+   *   See convert().
+   */
+  public function convertSections(array $sections): array {
+    $this->tree = $this->problems = $this->notes = [];
+    foreach ($sections as $section) {
+      $this->section($section);
+    }
+    return [
+      'tree' => $this->tree,
+      'problems' => array_values(array_unique($this->problems)),
+      'notes' => array_values(array_unique($this->notes)),
+    ];
+  }
+
+  /**
+   * Adds a component and returns its ID.
+   */
+  private function add(string $component_id, array $inputs, ?string $parent = NULL, ?string $slot = NULL): string {
+    $uuid = $this->uuid->generate();
+    $component = $this->entityTypeManager->getStorage('component')->load($component_id);
+    if (!$component instanceof ComponentInterface || !$component->status()) {
+      $this->problems[] = "Canvas does not offer $component_id on this site";
+      return $uuid;
+    }
+    $this->tree[] = [
+      'uuid' => $uuid,
+      'component_id' => $component_id,
+      'component_version' => $component->getActiveVersion(),
+      'parent_uuid' => $parent,
+      'slot' => $slot,
+      'inputs' => $inputs,
+    ];
+    return $uuid;
+  }
+
+  /**
+   * Converts one section with its blocks.
+   */
+  private function section(Section $section): void {
+    $layout = $section->getLayoutId();
+    if (!in_array($layout, self::SECTIONS, TRUE)) {
+      $this->problems[] = "section $layout has no Canvas match yet";
+      return;
+    }
+    $components = $section->getComponents();
+    uasort($components, static fn(SectionComponent $a, SectionComponent $b): int => $a->getWeight() <=> $b->getWeight());
+    $settings = SectionSettings::normalize(substr($layout, 5), $section->getLayoutSettings());
+    $inputs = array_filter(array_intersect_key($settings, array_flip([
+      'bg_color', 'spacing_outer', 'spacing_inner', 'columns', 'gap',
+    ])), static fn(mixed $value): bool => $value !== '');
+    $parent = $this->add('sdc.meck_layouts.' . $layout, $inputs);
+    foreach ($components as $component) {
+      $this->component($component, $parent);
+    }
+  }
+
+  /**
+   * Converts one block.
+   */
+  private function component(SectionComponent $component, string $parent): void {
+    $id = $component->getPluginId();
+    $third_party = $component->get('third_party_settings');
+    if (!empty($third_party['meck_lb_hide']['hidden'])) {
+      $this->notes[] = "a hidden $id block was left out";
+      return;
+    }
+    if (!BlockStyle::isDefault((array) ($component->get(BlockStyle::KEY) ?? []))) {
+      $this->problems[] = "$id has its own background or spacing";
+    }
+    $c = $component->get('configuration');
+    if (!empty($c['label_display']) && $c['label_display'] !== '0') {
+      $this->problems[] = "$id shows its block title";
+    }
+    $slot = $component->getRegion();
+    match ($id) {
+      'meck_layouts_page_title' => $this->add('sdc.meck_canvas.page_title', [], $parent, $slot),
+      'meck_text' => $this->text($c, $parent, $slot),
+      'meck_heading' => $this->heading($c, $parent, $slot),
+      'meck_hero' => $this->hero($c, $parent, $slot),
+      'meck_quick_links' => $this->quickLinks($c, $parent, $slot),
+      'meck_image_text' => $this->imageText($c, $parent, $slot),
+      'meck_image_text_card' => $this->imageCards($c, $parent, $slot),
+      default => $this->block($id, $c, $parent, $slot),
+    };
+  }
+
+  /**
+   * Keeps a block as a block, with its saved settings.
+   */
+  private function block(string $id, array $c, string $parent, string $slot): void {
+    if (str_contains($id, ':') || !$this->entityTypeManager->getStorage('component')->load("block.$id")) {
+      $this->problems[] = "block $id has no Canvas match yet";
+      return;
+    }
+    $defaults = \Drupal::service('plugin.manager.block')->createInstance($id)->getConfiguration();
+    $settings = array_intersect_key($c, $defaults) + $defaults;
+    if (is_array($settings['data'] ?? NULL) && is_array($defaults['data'] ?? NULL)) {
+      // Settings added after the block was saved.
+      $settings['data'] += $defaults['data'];
+    }
+    unset($settings['id'], $settings['provider'], $settings['context_mapping']);
+    $this->add("block.$id", $settings, $parent, $slot);
+  }
+
+  /**
+   * Puts a choice in the inputs, or reports one that Canvas doesn't offer.
+   */
+  private function choice(array &$inputs, string $component, string $prop, string $value): void {
+    if ($value === '') {
+      return;
+    }
+    $component_id = "meck_canvas:$component";
+    $schema = \Drupal::service('plugin.manager.sdc')->getDefinition($component_id)['props']['properties'][$prop] ?? [];
+    if (!in_array($value, array_map('strval', $schema['enum'] ?? []), TRUE)) {
+      $this->problems[] = "$component does not offer \"$value\" for " . strtolower((string) ($schema['title'] ?? $prop));
+      return;
+    }
+    $inputs[$prop] = $value;
+  }
+
+  /**
+   * Puts a link in the inputs when it is safe.
+   */
+  private function link(array &$inputs, string $prop, string $value): void {
+    $safe = LinkField::safe($value);
+    if ($safe !== NULL) {
+      $inputs[$prop] = ['uri' => LinkField::toUrl($safe)->toUriString(), 'options' => []];
+    }
+    elseif (trim($value) !== '') {
+      $this->problems[] = "a link could not be read: $value";
+    }
+  }
+
+  /**
+   * Puts a photo in the inputs.
+   */
+  private function photo(array &$inputs, string $prop, string $uuid): void {
+    if ($uuid === '') {
+      return;
+    }
+    $media = $this->entityTypeManager->getStorage('media')->loadByProperties(['uuid' => $uuid]);
+    $media = reset($media);
+    if (!$media) {
+      $this->problems[] = "photo $uuid is missing";
+      return;
+    }
+    $inputs[$prop] = ['target_id' => (string) $media->id()];
+  }
+
+  /**
+   * Puts text in the inputs when there is some.
+   */
+  private static function words(array &$inputs, string $prop, mixed $value): void {
+    $value = is_scalar($value) ? trim((string) $value) : '';
+    if ($value !== '') {
+      $inputs[$prop] = $value;
+    }
+  }
+
+  /**
+   * Meck Text.
+   */
+  private function text(array $c, string $parent, string $slot): void {
+    $d = TextData::normalize($c);
+    if (trim($d['text']['value']) === '') {
+      $this->notes[] = 'an empty text block was left out';
+      return;
+    }
+    if ($d['text']['format'] === NULL) {
+      $this->problems[] = 'a text block has no text format';
+      return;
+    }
+    if ($d['text_color'] !== '' || $d['use_palette_colors']) {
+      $this->problems[] = 'a text block has its own text color';
+    }
+    $inputs = ['text' => ['value' => $d['text']['value'], 'format' => $d['text']['format']]];
+    $this->choice($inputs, 'text', 'width', (string) $d['width']);
+    $this->choice($inputs, 'text', 'align', (string) $d['align']);
+    $this->choice($inputs, 'text', 'background', (string) $d['bg_color']);
+    $this->add('sdc.meck_canvas.text', $inputs, $parent, $slot);
+  }
+
+  /**
+   * Meck Heading.
+   */
+  private function heading(array $c, string $parent, string $slot): void {
+    $inputs = [];
+    static::words($inputs, 'heading', $c['heading'] ?? '');
+    if ($inputs === []) {
+      return;
+    }
+    if (($c['text_color'] ?? '') !== '') {
+      $this->problems[] = 'a heading has its own text color';
+    }
+    $this->choice($inputs, 'heading', 'heading_level', (string) ($c['heading_level'] ?? '2'));
+    $this->choice($inputs, 'heading', 'heading_display', (string) ($c['heading_display'] ?? '') ?: 'default');
+    $this->choice($inputs, 'heading', 'accent', (string) ($c['accent'] ?? '') ?: 'none');
+    $inputs['centered'] = !empty($c['heading_center']);
+    static::words($inputs, 'anchor', $c['anchor'] ?? '');
+    $this->add('sdc.meck_canvas.heading', $inputs, $parent, $slot);
+  }
+
+  /**
+   * Meck Hero.
+   */
+  private function hero(array $c, string $parent, string $slot): void {
+    $inputs = [];
+    static::words($inputs, 'title', $c['title'] ?? '');
+    if ($inputs === []) {
+      return;
+    }
+    if (($c['band_color'] ?? '') !== '' || ($c['text_color'] ?? '') !== '') {
+      $this->problems[] = 'a hero has its own band or text color';
+    }
+    if (!empty($c['decorative'])) {
+      $this->problems[] = 'a hero photo is marked decorative';
+    }
+    if (($c['focus_mode'] ?? '') === 'manual') {
+      $this->notes[] = "a hero photo's focus point is not kept (the middle is shown)";
+    }
+    $this->choice($inputs, 'hero', 'heading_level', (string) ($c['heading_level'] ?? '1'));
+    $this->choice($inputs, 'hero', 'heading_display', (string) ($c['heading_display'] ?? '2'));
+    static::words($inputs, 'text', $c['text'] ?? '');
+    $this->photo($inputs, 'image', (string) ($c['media_uuid'] ?? ''));
+    $this->choice($inputs, 'hero', 'gradient', (string) ($c['gradient'] ?? '') ?: 'default');
+    $this->choice($inputs, 'hero', 'photo_layout', (string) ($c['photo_layout'] ?? '') ?: 'background');
+    foreach (['primary', 'secondary'] as $button) {
+      static::words($inputs, $button . '_text', $c[$button . '_text'] ?? '');
+      $this->link($inputs, $button . '_url', (string) ($c[$button . '_url'] ?? ''));
+    }
+    $this->add('sdc.meck_canvas.hero', $inputs, $parent, $slot);
+  }
+
+  /**
+   * Quick links and their tiles.
+   */
+  private function quickLinks(array $c, string $parent, string $slot): void {
+    $d = QuickLinksData::normalize((array) ($c['data'] ?? $c));
+    if (($c['width'] ?? 'full') !== 'full') {
+      $this->problems[] = 'quick links have their own width';
+    }
+    $inputs = [];
+    static::words($inputs, 'heading', $d['heading']);
+    $this->choice($inputs, 'quick_links', 'heading_level', $d['heading_level']);
+    $this->choice($inputs, 'quick_links', 'heading_display', $d['heading_display'] ?: 'default');
+    static::words($inputs, 'intro', $d['intro']);
+    $this->choice($inputs, 'quick_links', 'columns', $d['columns']);
+    $this->choice($inputs, 'quick_links', 'trim_color', $d['trim_color']);
+    if (QuickLinksData::browseShown($d)) {
+      static::words($inputs, 'browse_label', $d['browse_label']);
+      $this->link($inputs, 'browse_link', $d['browse_link']);
+    }
+    $uuid = $this->add('sdc.meck_canvas.quick_links', $inputs, $parent, $slot);
+    foreach ($d['tiles'] as $tile) {
+      if ($tile['label'] === '' || LinkField::safe($tile['link']) === NULL) {
+        $this->notes[] = 'a quick link without text or a link was left out (it does not show today)';
+        continue;
+      }
+      if (($tile['icon_style'] ?? 'solid') !== 'solid') {
+        $this->problems[] = 'a quick link icon is not in the solid style';
+      }
+      $inputs = [];
+      static::words($inputs, 'label', $tile['label']);
+      $this->link($inputs, 'url', $tile['link']);
+      static::words($inputs, 'icon', $tile['icon'] ?? '');
+      $this->add('sdc.meck_canvas.quick_link', $inputs, $uuid, 'links');
+    }
+  }
+
+  /**
+   * Image text and its items.
+   */
+  private function imageText(array $c, string $parent, string $slot): void {
+    $d = ImageTextData::normalize((array) ($c['data'] ?? $c));
+    $inputs = [];
+    static::words($inputs, 'heading', $d['heading']);
+    $this->choice($inputs, 'image_text', 'heading_level', $d['heading_level']);
+    $this->choice($inputs, 'image_text', 'heading_display', $d['heading_display'] ?: 'default');
+    $this->choice($inputs, 'image_text', 'split', $d['split']);
+    $this->choice($inputs, 'image_text', 'card', $d['card']);
+    $uuid = $this->add('sdc.meck_canvas.image_text', $inputs, $parent, $slot);
+    foreach ($d['items'] as $item) {
+      $inputs = [];
+      static::words($inputs, 'title', $item['title']);
+      if ($inputs === []) {
+        $this->problems[] = 'an image text item has no title';
+        continue;
+      }
+      $this->choice($inputs, 'image_text_item', 'heading_level', $d['item_level']);
+      $this->choice($inputs, 'image_text_item', 'heading_display', $d['item_display'] ?: 'default');
+      static::words($inputs, 'tag', $item['tag']);
+      static::words($inputs, 'text', $item['text']);
+      $this->photo($inputs, 'image', $item['media_uuid']);
+      $this->choice($inputs, 'image_text_item', 'side', $item['side']);
+      $this->choice($inputs, 'image_text_item', 'accent', $item['accent'] ?: 'none');
+      foreach (ImageTextData::buttons($item) as $i => $button) {
+        $n = $i + 1;
+        static::words($inputs, "button_{$n}_label", $button['text']);
+        $this->link($inputs, "button_{$n}_url", $button['link']);
+        $this->choice($inputs, 'image_text_item', "button_{$n}_style", str_replace(':', '_', $button['style']));
+      }
+      $this->add('sdc.meck_canvas.image_text_item', $inputs, $uuid, 'items');
+    }
+  }
+
+  /**
+   * Image cards.
+   */
+  private function imageCards(array $c, string $parent, string $slot): void {
+    $d = ImageTextCardData::normalize((array) ($c['data'] ?? $c));
+    $inputs = [];
+    static::words($inputs, 'heading', $d['heading']);
+    $this->choice($inputs, 'image_cards', 'heading_level', $d['heading_level']);
+    $this->choice($inputs, 'image_cards', 'heading_display', $d['heading_display'] ?: 'default');
+    static::words($inputs, 'intro', $d['intro']);
+    $this->choice($inputs, 'image_cards', 'columns', $d['columns']);
+    $this->choice($inputs, 'image_cards', 'color', $d['color']);
+    $this->choice($inputs, 'image_cards', 'phone', $d['phone']);
+    if ($d['more_link'] !== '') {
+      static::words($inputs, 'more_text', $d['more_text']);
+      $this->link($inputs, 'more_link', $d['more_link']);
+    }
+    $uuid = $this->add('sdc.meck_canvas.image_cards', $inputs, $parent, $slot);
+    foreach ($d['cards'] as $card) {
+      $inputs = [];
+      static::words($inputs, 'title', $card['title']);
+      if ($inputs === []) {
+        $this->problems[] = 'an image card has no title';
+        continue;
+      }
+      $this->choice($inputs, 'image_card', 'heading_level', ImageTextCardData::cardLevel($d));
+      $this->choice($inputs, 'image_card', 'heading_display', $d['card_display'] ?: 'default');
+      static::words($inputs, 'tag', $card['tag']);
+      static::words($inputs, 'text', $card['text']);
+      $this->photo($inputs, 'image', $card['media_uuid'] ?: $d['default_image']);
+      $this->choice($inputs, 'image_card', 'link_style', $d['buttons']);
+      foreach (['1' => '', '2' => '2'] as $n => $key) {
+        if ($card["link$key"] !== '') {
+          static::words($inputs, "link_{$n}_label", $card["action_text$key"]);
+          $this->link($inputs, "link_{$n}_url", $card["link$key"]);
+        }
+      }
+      $this->add('sdc.meck_canvas.image_card', $inputs, $uuid, 'cards');
+    }
+  }
+
+}
