@@ -1,0 +1,68 @@
+/**
+ * Banner CTA (meck_banner_cta 1.0.0): Figma "Banner CTA", node 32:11966.
+ *
+ * The banner fills the section or column it is placed in: edge to edge in a
+ * Meck full width section with inner spacing None. Text sizes come from
+ * MeckNC Typography (.meckco-heading-N); the subheading looks like level 2,
+ * which is Figma's 32px on 40px.
+ */
+.mbcta {
+  box-sizing: border-box;
+  container-type: inline-size;
+  background-color: var(--mbcta-bg, var(--meck-county-2027-periwinkle-light-6, #e6ecf6));
+}
+.mbcta__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+.mbcta .mbcta__heading,
+.mbcta .mbcta__subheading {
+  max-width: 100%;
+  margin: 0;
+  color: var(--meck-heading-color);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.mbcta .mbcta__subheading {
+  margin-block-start: 0.75rem;
+}
+/* The large button of the design; its colors are the Meck Button's own. */
+.mbcta .mbcta__button.meck-button {
+  margin-block-start: 1.5rem;
+  line-height: 1.2;
+}
+/* Figma: a white edge around solid buttons, on every background. */
+.mbcta .mbcta__button.meck-button:not(.meck-button--white),
+.mbcta .mbcta__button.meck-button:not(.meck-button--white):is(:hover, :visited) {
+  border-color: var(--meck-county-2027-white, #ffffff);
+}
+@container (min-width: 40rem) {
+  .mbcta__inner {
+    padding: 5rem 2rem;
+  }
+  .mbcta .mbcta__subheading {
+    margin-block-start: 1.25rem;
+  }
+  .mbcta .mbcta__button.meck-button {
+    min-width: 230px;
+    min-height: 65px;
+    margin-block-start: 2rem;
+    padding-inline: 1.5rem;
+    font-size: 1.625rem;
+  }
+}
+/* Very narrow screens and columns: a long word such as "Mecklenburg" fits. */
+@container (max-width: 19rem) {
+  .mbcta .mbcta__heading.meckco-heading-1 {
+    font-size: 2rem;
+  }
+  .mbcta .mbcta__subheading.meckco-heading-2 {
+    font-size: 1.5rem;
+  }
+}

@@ -1,0 +1,38 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Banner CTA
+status: stable
+group: MeckNC Components
+description: 'A call-to-action banner (Figma Banner CTA): a centered heading, an optional subheading and one Meck Button on a palette background. It fills the section it is placed in.'
+props:
+  type: object
+  required: [heading]
+  properties:
+    heading:
+      type: string
+      title: Heading
+      examples: ['Look Up']
+    heading_tag:
+      type: string
+      title: Heading level
+      enum: [h1, h2, h3, h4, h5, h6]
+      default: h2
+    heading_class:
+      type: string
+      title: Heading style class
+    subheading:
+      type: string
+      title: Subheading
+      examples: ['Your NC Voter Registration Information']
+    background:
+      type: string
+      title: Background (CSS value of a palette color)
+    heading_color:
+      type: string
+      title: Heading color (CSS value of a palette color)
+    subheading_color:
+      type: string
+      title: Subheading color (CSS value of a palette color)
+slots:
+  button:
+    title: Button
+    description: 'A meck_button render array.'

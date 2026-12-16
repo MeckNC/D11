@@ -1,0 +1,41 @@
+block.settings.meck_banner_cta:
+  type: block_settings
+  label: 'Banner CTA'
+  mapping:
+    data:
+      type: mapping
+      label: 'Banner CTA data'
+      mapping:
+        heading:
+          type: label
+          label: 'Heading'
+        heading_level:
+          type: string
+          label: 'Heading level (1-6)'
+        heading_display:
+          type: string
+          label: 'Heading style: empty (same as the level) or 1 to 6'
+        subheading:
+          type: label
+          label: 'Subheading'
+        button_text:
+          type: label
+          label: 'Button text'
+        link:
+          type: string
+          label: 'Button link'
+        button_style:
+          type: string
+          label: 'Meck Button style (solid or white)'
+        button_tone:
+          type: string
+          label: 'Meck Button color'
+        bg_color:
+          type: string
+          label: 'Background color (palette ref)'
+        heading_color:
+          type: string
+          label: 'Heading color (palette ref, empty for automatic)'
+        subheading_color:
+          type: string
+          label: 'Subheading color (palette ref, empty for automatic)'

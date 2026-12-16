@@ -31,6 +31,8 @@ groups:
       - meck_heading
       # Dec. 15, 2026 (Natascha): the live site's Icon CTA card.
       - meck_icon_cta
+      # Dec. 16, 2026 (Natascha): the Figma Banner CTA.
+      - meck_banner_cta
       # Dec. 6, 2026: Hero, department home (meck_hero_dept) on every home page.
       - meck_hero_search
       - meck_header_scripts

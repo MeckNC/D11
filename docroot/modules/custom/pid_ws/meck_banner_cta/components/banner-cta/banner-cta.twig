@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * Banner CTA: heading, optional subheading and one button.
+ *
+ * The colors are var(--meck-...) palette values. --meck-heading-color is the
+ * token the theme's heading styles (.meckco-heading-N) read.
+ */
+#}
+<div class="mbcta"{% if background %} style="--mbcta-bg: {{ background }}"{% endif %}>
+  <div class="mbcta__inner">
+    <{{ heading_tag|default('h2') }} class="mbcta__heading {{ heading_class }}"{% if heading_color %} style="--meck-heading-color: {{ heading_color }}"{% endif %}>{{ heading }}</{{ heading_tag|default('h2') }}>
+    {% if subheading %}
+      <p class="mbcta__subheading meckco-heading-2"{% if subheading_color %} style="--meck-heading-color: {{ subheading_color }}"{% endif %}>{{ subheading }}</p>
+    {% endif %}
+    {% block button %}{% endblock %}
+  </div>
+</div>
