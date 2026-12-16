@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.3 – Dec. 16, 2026
+
+- `CardImage` also returns the image's smaller sizes (`srcset`). An uploaded image comes from an
+  image style instead of the original file.
+
 ## 1.5.2 – Dec. 14, 2026
 
 - The listing carries the `meck_remote_news` cache tag, so a news story published or changed on

@@ -18,6 +18,7 @@ use Drupal\Core\Url;
 use Drupal\meck_component_base\Element\MediaPicker;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
+use Drupal\meck_component_base\ImageSizes;
 use Drupal\meck_fontawesome\Icon;
 use Drupal\meck_news_listing\TermOptions;
 use Drupal\meck_services_cards\ServiceSource;
@@ -855,7 +856,14 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
     if (!$data || empty($data['src'])) {
       return NULL;
     }
-    return ['src' => (string) $data['src'], 'alt' => (string) ($data['alt'] ?? ''), 'width' => $data['width'] ?? NULL, 'height' => $data['height'] ?? NULL, 'position' => (string) ($data['position'] ?? '')];
+    return ['src' => (string) $data['src'], 'alt' => (string) ($data['alt'] ?? ''), 'width' => $data['width'] ?? NULL, 'height' => $data['height'] ?? NULL, 'srcset' => static::imageSrcset($data), 'position' => (string) ($data['position'] ?? '')];
+  }
+
+  /**
+   * The srcset of a chosen image (1.7.3): more sizes for an Acquia DAM one.
+   */
+  protected static function imageSrcset(array $image): string {
+    return ImageSizes::widen((string) $image['src'], ImageSizes::CARD, (int) ($image['width'] ?? 0)) ?: (string) ($image['srcset'] ?? '');
   }
 
   /**
@@ -906,6 +914,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       if (!$c['show_department_image']) {
         $group['image'] = '';
       }
+      $group['image_srcset'] = ImageSizes::widen((string) $group['image'], ImageSizes::WIDE);
     }
     return $groups;
   }
@@ -933,6 +942,7 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
           'alt' => '',
           'width' => $image['width'] ?? NULL,
           'height' => $image['height'] ?? NULL,
+          'srcset' => static::imageSrcset($image),
           'position' => (string) ($image['position'] ?? ''),
         ];
       }
@@ -948,6 +958,10 @@ class MeckServicesCardsBlock extends BlockBase implements ContainerFactoryPlugin
       }
       elseif (!$card['image'] && $fallback) {
         $card['image'] = $fallback;
+      }
+      // 1.7.3: an image from the shared search is only an address.
+      if ($card['image'] && empty($card['image']['srcset'])) {
+        $card['image']['srcset'] = ImageSizes::widen((string) $card['image']['src']);
       }
     }
     unset($card);

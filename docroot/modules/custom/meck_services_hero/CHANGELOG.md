@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.4 – Dec. 16, 2026
+
+- The image is asked for in the size the screen needs; before, the full-size image was loaded.
+- `fetchpriority="high"` is now printed: 1.1.2 added it only to a part of the template that the
+  block does not use.
+
 ## 1.1.3 – Dec. 15, 2026
 
 - Cropped images keep the image's focal point in view, when an editor set one.

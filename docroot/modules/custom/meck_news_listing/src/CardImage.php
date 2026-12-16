@@ -7,6 +7,7 @@ namespace Drupal\meck_news_listing;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\media\MediaInterface;
+use Drupal\meck_component_base\ImageSizes;
 
 /**
  * The card image: the node's existing Image field (field_image, a media).
@@ -42,8 +43,8 @@ class CardImage {
   /**
    * Image data for a node, or NULL.
    *
-   * @return array{src: string, alt: string, width: int|null, height: int|null, tags: string[]}|null
-   *   The image URL, alt text ('' = decorative), size when known and the
+   * @return array{src: string, srcset: string, alt: string, width: int|null, height: int|null, tags: string[]}|null
+   *   The image URL, its smaller sizes (1.5.3), alt text ('' = decorative), size when known and the
    *   cache tags of the media.
    */
   public function forNode(?FieldableEntityInterface $node): ?array {
@@ -108,7 +109,7 @@ class CardImage {
     if (!preg_match('#^https://#', $src)) {
       return NULL;
     }
-    return ['src' => $src, 'width' => NULL, 'height' => NULL];
+    return ['src' => $src, 'width' => NULL, 'height' => NULL, 'srcset' => ImageSizes::widen($src)];
   }
 
   /**
@@ -132,10 +133,14 @@ class CardImage {
       if ($uri === '' || !file_exists($uri)) {
         continue;
       }
+      $width = (int) ($item->width ?? 0);
+      $height = (int) ($item->height ?? 0);
+      $sizes = ImageSizes::file($uri, $width, $height);
       return [
-        'src' => $this->fileUrlGenerator->generateString($uri),
-        'width' => isset($item->width) ? (int) $item->width : NULL,
-        'height' => isset($item->height) ? (int) $item->height : NULL,
+        'src' => $sizes['src'] ?? $this->fileUrlGenerator->generateString($uri),
+        'width' => $width ?: NULL,
+        'height' => $height ?: NULL,
+        'srcset' => $sizes['srcset'] ?? '',
       ];
     }
     return NULL;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.13 – Dec. 16, 2026
+
+- `ImageSizes`: the srcset of an Acquia DAM or uploaded image, so each screen loads the size it needs.
+
 ## 1.6.12 – Dec. 15, 2026
 
 - `ImageFocus`: the focal point an editor set on an uploaded or Acquia DAM image, as a CSS

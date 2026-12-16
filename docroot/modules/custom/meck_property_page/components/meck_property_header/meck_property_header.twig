@@ -21,7 +21,7 @@
   {% endif %}
   {% if image %}
     <div class="mpp-header__image">
-      <img src="{{ image.src }}" alt="{{ image.alt }}" fetchpriority="high" decoding="async">
+      <img src="{{ image.src }}"{% if image.srcset|default('') %} srcset="{{ image.srcset }}" sizes="100vw"{% endif %} alt="{{ image.alt }}" fetchpriority="high" decoding="async">
     </div>
   {% endif %}
   <div class="mpp-header__body">
