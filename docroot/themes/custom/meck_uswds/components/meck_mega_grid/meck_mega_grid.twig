@@ -27,7 +27,11 @@
         {% for item in links %}
           {% set current = item.attributes and item.attributes.hasClass('usa-current') %}
           <li class="meck-dept-mega__item">
-            {% if item.below %}
+            {% if item.below and department %}
+              {# 1.0.166: one column for each level. #}
+              {{ menu.level_button(item, panel_id ~ '-sub-' ~ loop.index) }}
+              {{ menu.level_list(item, panel_id ~ '-sub-' ~ loop.index, 2) }}
+            {% elseif item.below %}
               {% set sub_id = panel_id ~ '-sub-' ~ loop.index %}
               <button type="button" class="meck-dept-mega__parent{{ item.in_active_trail ? ' is-current' }}" aria-expanded="{{ item.in_active_trail ? 'true' : 'false' }}" aria-controls="{{ sub_id }}" data-meck-dept-parent>
                 <span>{{ item.title }}</span>
@@ -36,7 +40,7 @@
               </button>
               <ul class="meck-dept-mega__sub" id="{{ sub_id }}"{{ item.in_active_trail ? '' : ' hidden' }}>
                 {# 1.0.164: a parent's own page is the first link of its list. #}
-                {% if (root or department) and menu.has_page(item.url)|trim %}
+                {% if root and menu.has_page(item.url)|trim %}
                   <li>{{ menu.page_link(item, current ? 'is-active' : '') }}</li>
                 {% endif %}
                 {% for child in item.below %}

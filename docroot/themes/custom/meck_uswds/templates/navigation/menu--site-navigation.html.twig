@@ -8,8 +8,9 @@
  * Markup is shared by desktop and phone (header.js moves it; CSS restyles):
  * - Desktop: .meck-dept__switcher (Department / site name) opens
  *   #meck-dept-mega under the navy bar. Column 1 lists the department links;
- *   a parent with children is a button (right chevron) whose child list
- *   shows in columns 2 and 3. The promo card sits on the right.
+ *   a parent with children is a button (right chevron) that opens its
+ *   children in column 2, and so on: one column for each level, up to four
+ *   (1.0.166). The promo card sits on the right.
  * - Phone: .meck-dept__id shows Department / name in the bar; the mega body
  *   moves into the phone menu as the #2058CA Department accordion, the
  *   links, and nested gray sub-lists. Every accordion is a real button with
@@ -18,8 +19,7 @@
  * Department links come from site-navigation. When the menu has a single
  * top item with children (the usual department root), its children are
  * column 1 and its promo is the card.
- * Each disclosure starts with its own page, then shows its children as links;
- * deeper levels are indented under their parent link (1.0.164).
+ * Each disclosure starts with its own page, then lists its children.
  * Extra variables: site_name and the root item promo.
  */
 #}

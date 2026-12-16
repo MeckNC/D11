@@ -74,7 +74,8 @@
 
     // 1.0.163 (Mike, Dec. 15, 2026): on desktop no branch is open until the
     // visitor clicks one, like the main menu.
-    let desktopParent = null;
+    // 1.0.166: one branch can be open on each level (one column a level).
+    const desktopParents = new Set();
     const phoneParents = new Set(deptParents.filter(isOpen));
 
     // Remote menus can arrive with the base theme's accordion markup.
@@ -264,13 +265,19 @@
         return;
       }
       grid.style.minHeight = '';
+      grid.style.removeProperty('--meck-dept-column-h');
       if (!desktop() || panel.hidden) {
         return;
       }
-      const parent = grid.querySelector('[data-meck-dept-parent][aria-expanded="true"]');
-      if (parent) {
+      // Every open column is as tall as the tallest one.
+      let height = 0;
+      grid.querySelectorAll('[data-meck-dept-parent][aria-expanded="true"]').forEach((parent) => {
         const branch = document.getElementById(parent.getAttribute('aria-controls'));
-        grid.style.minHeight = `${branch.offsetHeight}px`;
+        height = Math.max(height, branch.offsetHeight);
+      });
+      if (height) {
+        grid.style.minHeight = `${height}px`;
+        grid.style.setProperty('--meck-dept-column-h', `${grid.offsetHeight}px`);
       }
     }
 
@@ -279,13 +286,28 @@
       parent.classList.toggle('is-current', open);
     }
 
+    /**
+     * The buttons whose branch holds an element (the levels above it).
+     */
+    function ancestorsOf(parent, parents) {
+      return parents.filter((other) => other !== parent &&
+        document.getElementById(other.getAttribute('aria-controls'))?.contains(parent));
+    }
+
     function activateParent(parent, parents, panel) {
       if (desktop() && !panel.hidden) {
-        // A second click on the open branch closes it.
+        // A second click on the open branch closes it. The levels above stay
+        // open; everything else closes.
         const open = !isOpen(parent);
-        parents.forEach((other) => setParent(other, open && other === parent));
+        const above = ancestorsOf(parent, parents);
+        parents.forEach((other) => {
+          if (!above.includes(other)) {
+            setParent(other, open && other === parent);
+          }
+        });
         if (panel === deptMega) {
-          desktopParent = open ? parent : null;
+          desktopParents.clear();
+          parents.filter(isOpen).forEach((other) => desktopParents.add(other));
         }
         fitMegaGrid(panel);
       }
@@ -300,7 +322,7 @@
       }
       panel.querySelectorAll('[data-meck-dept-parent]').forEach((parent) => setParent(parent, false));
       if (panel === deptMega) {
-        desktopParent = null;
+        desktopParents.clear();
       }
     }
 
@@ -356,7 +378,7 @@
       if (deptBar) {
         setOpen(deptBar, true);
       }
-      deptParents.forEach((parent) => setParent(parent, parent === desktopParent));
+      deptParents.forEach((parent) => setParent(parent, desktopParents.has(parent)));
       countyMegas.forEach(collapseBranches);
       fitMegaGrid(deptMega);
     }
@@ -455,8 +477,9 @@
             // aria-expanded; the tapped one stays where it was on screen.
             const before = parent.getBoundingClientRect().top;
             if (open && !filterQuery()) {
+              const above = ancestorsOf(parent, parents);
               parents.forEach((other) => {
-                if (other !== parent && isOpen(other)) {
+                if (other !== parent && !above.includes(other) && isOpen(other)) {
                   setParent(other, false);
                   phoneParents.delete(other);
                 }
