@@ -1,0 +1,22 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Extra link
+status: experimental
+group: MeckNC Components
+description: One plain link. Place it in the Extra links area of Icon cards.
+props:
+  type: object
+  required:
+    - label
+    - url
+  properties:
+    label:
+      type: string
+      title: Text
+      examples:
+        - Library cards
+    url:
+      type: string
+      format: uri-reference
+      title: Link
+      examples:
+        - https://www.mecknc.gov

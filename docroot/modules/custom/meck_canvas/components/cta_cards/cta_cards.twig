@@ -1,0 +1,5 @@
+{%- set cards_markup -%}{% block cards %}{% endblock %}{%- endset -%}
+{{- meck_canvas_cta_cards({
+  columns: columns|default('2'),
+  cards_slot: cards_markup,
+}) -}}

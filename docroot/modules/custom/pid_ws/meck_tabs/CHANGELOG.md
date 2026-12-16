@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 – Dec. 16, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.7.0 – Dec. 15, 2026
 
 - Easier to find and use filters for News and Events in a tab. Each tab now asks "What should

@@ -13,7 +13,13 @@ use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\meck_buttons\ButtonStyles;
 use Drupal\meck_colors\Palette;
+use Drupal\meck_component_base\GridColumns;
 use Drupal\meck_component_base\LinkField;
+use Drupal\meck_cta\CtaData;
+use Drupal\meck_cta\CtaRenderer;
+use Drupal\meck_icon_card\FontAwesome;
+use Drupal\meck_icon_card\IconCardData;
+use Drupal\meck_icon_card\IconCardRenderer;
 use Drupal\meck_image_text\ImageTextData;
 use Drupal\meck_image_text_card\ImageTextCardData;
 use Drupal\meck_quick_links\QuickLinksData;
@@ -48,6 +54,11 @@ final class ContentTwigExtension extends AbstractExtension {
       new TwigFunction('meck_canvas_hero', $this->hero(...)),
       new TwigFunction('meck_canvas_gradient_hero', $this->gradientHero(...)),
       new TwigFunction('meck_canvas_buttons', $this->buttons(...)),
+      new TwigFunction('meck_canvas_icon_cards', $this->iconCards(...)),
+      new TwigFunction('meck_canvas_icon_card', $this->iconCard(...)),
+      new TwigFunction('meck_canvas_extra_link', $this->extraLink(...)),
+      new TwigFunction('meck_canvas_cta_cards', $this->ctaCards(...)),
+      new TwigFunction('meck_canvas_cta_card', $this->ctaCard(...)),
       new TwigFunction('meck_canvas_quick_links', $this->quickLinks(...)),
       new TwigFunction('meck_canvas_quick_link', $this->quickLink(...)),
       new TwigFunction('meck_canvas_image_text', $this->imageText(...)),
@@ -223,6 +234,147 @@ final class ContentTwigExtension extends AbstractExtension {
       ];
     }
     return $this->block('meck_button_block', ['buttons' => $buttons, 'align' => static::str($props, 'align')]);
+  }
+
+  /**
+   * Icon cards: the heading, the grid around the cards, and extra links.
+   */
+  public function iconCards(array $props): array {
+    [$cards, $count] = static::slot($props['cards_slot'] ?? '', 'mic__card');
+    [$also] = static::slot($props['also_slot'] ?? '', 'mic__also-link');
+    $data = IconCardData::normalize([
+      'heading' => static::str($props, 'heading'),
+      'heading_level' => static::str($props, 'heading_level'),
+      'heading_display' => static::choice($props, 'heading_display'),
+      'intro' => static::str($props, 'intro'),
+      'show_all' => TRUE,
+      'all_text' => static::str($props, 'all_text'),
+      'all_link' => static::link($props, 'all_link'),
+      'also_label' => static::str($props, 'also_label'),
+      'cards' => [],
+      'also_links' => [],
+    ]);
+    $build = IconCardRenderer::build($data, '');
+    $build['#props']['id'] = Html::getUniqueId('meck-icon-card');
+    $build['#props']['columns'] = IconCardRenderer::columns(static::str($props, 'columns') ?: 'auto', $count);
+    $build['#slots'] = ['cards_slot' => $cards, 'also_slot' => $also];
+    return $build;
+  }
+
+  /**
+   * One icon card.
+   */
+  public function iconCard(array $props): array {
+    [$icon, $style] = QuickLinksData::cleanIcon(static::str($props, 'icon'));
+    $data = IconCardData::normalize([
+      'heading' => '',
+      'card_level' => static::str($props, 'heading_level'),
+      'card_display' => static::choice($props, 'heading_display'),
+      'cards' => [
+        [
+          'title' => static::str($props, 'title'),
+          'description' => static::str($props, 'text'),
+          'link' => static::link($props, 'url'),
+          'icon' => $icon,
+          'icon_style' => $style,
+          'color' => static::str($props, 'color'),
+        ],
+      ],
+    ]);
+    $fa = FontAwesome::available();
+    $item = IconCardRenderer::props($data, '', $fa);
+    if ($item['cards'] === []) {
+      return [];
+    }
+    return static::item('@meck_icon_card/icon-card-item.html.twig', [
+      'card' => $item['cards'][0],
+      'card_level' => $item['card_level'],
+      'card_class' => $item['card_class'],
+      'fa' => $fa,
+    ], $fa, $item['card_class'] !== '');
+  }
+
+  /**
+   * One plain link under the icon cards.
+   */
+  public function extraLink(array $props): array {
+    $link = IconCardRenderer::link(static::link($props, 'url'));
+    $label = static::str($props, 'label');
+    return $link === NULL || $label === '' ? [] : static::item('@meck_icon_card/icon-card-also.html.twig', ['link' => ['text' => $label] + $link]);
+  }
+
+  /**
+   * CTA cards: the grid around the cards.
+   */
+  public function ctaCards(array $props): array {
+    [$cards, $count] = static::slot($props['cards_slot'] ?? '', 'meck-cta__item');
+    return [
+      '#type' => 'component',
+      '#component' => 'meck_cta:cta',
+      '#props' => [
+        'id' => Html::getUniqueId('meck-cta'),
+        'columns' => GridColumns::balanced((int) (static::str($props, 'columns') ?: 2), $count, 3),
+        'heading_level' => 'h2',
+        'heading_class' => '',
+        'cards' => [],
+        'has_icons' => FALSE,
+      ],
+      '#slots' => ['cards_slot' => $cards],
+      '#attached' => ['library' => ['meck_buttons/buttons']],
+      '#cache' => static::cache(),
+    ];
+  }
+
+  /**
+   * One CTA card.
+   */
+  public function ctaCard(array $props): array {
+    [$icon, $style] = QuickLinksData::cleanIcon(static::str($props, 'icon'));
+    $data = CtaData::normalize([
+      'heading_level' => static::str($props, 'heading_level'),
+      'heading_display' => static::choice($props, 'heading_display'),
+      'cards' => [
+        [
+          'heading' => static::str($props, 'heading'),
+          'text' => static::str($props, 'text'),
+          'button_text' => static::str($props, 'button_text'),
+          'link' => static::link($props, 'url'),
+          'icon' => $icon,
+          'icon_style' => $style,
+          'bg_color' => static::str($props, 'bg_color'),
+          'trim_color' => static::str($props, 'trim_color'),
+          'button_color' => static::str($props, 'button_color'),
+        ],
+      ],
+    ]);
+    $item = CtaRenderer::props($data, '');
+    if ($item['cards'] === []) {
+      return [];
+    }
+    return static::item('@meck_cta/cta-card.html.twig', [
+      'card' => $item['cards'][0],
+      'heading_level' => $item['heading_level'],
+      'heading_class' => $item['heading_class'],
+    ], $item['has_icons'], $item['heading_class'] !== '');
+  }
+
+  /**
+   * One item, from the template its Layout Builder block uses.
+   */
+  private static function item(string $template, array $context, bool $icon = FALSE, bool $heading = FALSE): array {
+    $build = [
+      '#type' => 'inline_template',
+      '#template' => "{{ include('$template', _context, with_context = false) }}",
+      '#context' => $context,
+      '#cache' => static::cache(),
+    ];
+    if ($icon) {
+      $build['#attached']['library'][] = 'meck_fontawesome/webfont';
+    }
+    if ($heading) {
+      $build['#attached']['library'][] = 'meck_component_base/heading';
+    }
+    return $build;
   }
 
   /**

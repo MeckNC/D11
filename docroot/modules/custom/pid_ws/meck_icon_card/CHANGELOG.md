@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 – Dec. 16, 2026
+
+- Each card has its own template, shared with the Drupal Canvas component. No change to pages.
+
 ## 1.5.0 – Dec. 15, 2026
 
 - Card title level: Automatic (one below the heading level, as before) or H2 to H6, next to the

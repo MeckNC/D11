@@ -106,6 +106,8 @@ field.formatter.settings.responsive_youtube_gallery_link:
 block.settings.responsive_youtube_gallery:
   type: block_settings
   label: 'Responsive YouTube gallery block'
+  constraints:
+    FullyValidatable: ~
   mapping:
     videos:
       type: sequence

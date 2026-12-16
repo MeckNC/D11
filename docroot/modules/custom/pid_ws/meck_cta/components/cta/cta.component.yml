@@ -14,3 +14,7 @@ props:
     cards:
       type: array
       items: { type: object, description: 'heading, text, button, href, attributes (target/rel), suffix, icon (meck_fontawesome markup or empty), style (--mcta-* palette colors).' }
+slots:
+  cards_slot:
+    title: Cards
+    description: 'Ready-made items, after the cards list.'

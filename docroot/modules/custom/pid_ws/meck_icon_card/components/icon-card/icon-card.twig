@@ -27,32 +27,24 @@
       {% endif %}
     </div>
   {% endif %}
-  {% if cards %}
+  {% set cards_markup %}{% block cards_slot %}{% endblock %}{% endset %}
+  {% if cards or cards_markup|trim %}
     <ul class="mic__grid" role="list">
       {% for card in cards %}
-        <li class="mic__card" style="{{ card.style }}">
-          <span class="mic__icon" aria-hidden="true">
-            {%- if fa and card.icon -%}
-              {{ card.icon }}
-            {%- else -%}
-              <svg class="mic__glyph" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10.5 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            {%- endif -%}
-          </span>
-          <{{ card_level }} class="mic__title{{ card_class ? ' ' ~ card_class }}"><a class="mic__link" href="{{ card.link.href }}"{% for k, v in card.link.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ card.title }}{% if card.link.suffix %}<span class="visually-hidden"> {{ card.link.suffix }}</span>{% endif %}</a><svg class="mic__arrow" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></{{ card_level }}>
-          {% if card.description %}
-            <p class="mic__desc">{{ card.description }}</p>
-          {% endif %}
-        </li>
+        {{ include('@meck_icon_card/icon-card-item.html.twig', { card: card, card_level: card_level, card_class: card_class, fa: fa }, with_context = false) }}
       {% endfor %}
+      {{ cards_markup }}
     </ul>
   {% endif %}
-  {% if also %}
+  {% set also_markup %}{% block also_slot %}{% endblock %}{% endset %}
+  {% if also or also_markup|trim %}
     <div class="mic__also">
       <p class="mic__also-label" id="{{ id }}-a">{{ also_label }}</p>
       <ul class="mic__also-list" role="list" aria-labelledby="{{ id }}-a">
         {% for link in also %}
-          <li><a class="mic__also-link" href="{{ link.href }}"{% for k, v in link.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ link.text }}{% if link.suffix %}<span class="visually-hidden"> {{ link.suffix }}</span>{% endif %}</a></li>
+          {{ include('@meck_icon_card/icon-card-also.html.twig', { link: link }, with_context = false) }}
         {% endfor %}
+        {{ also_markup }}
       </ul>
     </div>
   {% endif %}

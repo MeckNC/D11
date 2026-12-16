@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 – Dec. 16, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.4.10 – Nov. 30, 2026
 
 - Removed the muted-meeting note ("Live meetings may start muted…") from

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 – Dec. 16, 2026
+
+- New components: Icon cards, Icon card, Extra link, CTA cards and CTA card.
+- The Tabbed, YouTube gallery and live stream blocks work in Drupal Canvas.
+- Fixed: Canvas stopped with an error on content types with a DAM photo, so the News template was not
+  created.
+
 ## 0.4.1 – Dec. 16, 2026
 
 - Photos from Acquia DAM use their DAM description as alt text in Canvas, as in every Meck component.

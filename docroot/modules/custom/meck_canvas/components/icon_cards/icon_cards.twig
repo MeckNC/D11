@@ -1,0 +1,14 @@
+{%- set cards_markup -%}{% block cards %}{% endblock %}{%- endset -%}
+{%- set also_markup -%}{% block also %}{% endblock %}{%- endset -%}
+{{- meck_canvas_icon_cards({
+  heading: heading|default(''),
+  heading_level: heading_level|default('2'),
+  heading_display: heading_display|default('default'),
+  intro: intro|default(''),
+  all_text: all_text|default(''),
+  all_link: all_link|default(''),
+  columns: columns|default('auto'),
+  also_label: also_label|default(''),
+  cards_slot: cards_markup,
+  also_slot: also_markup,
+}) -}}

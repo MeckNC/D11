@@ -193,6 +193,8 @@ ravnur_live_stream.stream:
 block.settings.ravnur_live_stream:
   type: block_settings
   label: 'Ravnur live stream block'
+  constraints:
+    FullyValidatable: ~
   mapping:
     heading:
       type: label

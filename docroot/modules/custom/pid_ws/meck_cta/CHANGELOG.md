@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 – Dec. 16, 2026
+
+- Each card has its own template, shared with the Drupal Canvas component. No change to pages.
+
 ## 1.2.1 – Dec. 12, 2026
 
 - #988: the cards per row follow the number of cards (up to 3 per row), so no card sits alone on the

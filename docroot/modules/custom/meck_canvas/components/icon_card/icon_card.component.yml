@@ -1,0 +1,129 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Icon card
+status: experimental
+group: MeckNC Components
+description: One card with an icon, a title and a short description. Place it inside Icon cards.
+props:
+  type: object
+  required:
+    - title
+    - url
+  properties:
+    title:
+      type: string
+      title: Title
+      examples:
+        - Pay my taxes
+    url:
+      type: string
+      format: uri-reference
+      title: Link
+      examples:
+        - https://www.mecknc.gov
+    heading_level:
+      type: string
+      title: Title level
+      enum:
+        - '3'
+        - '2'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        '3': H3
+        '2': H2
+        '4': H4
+        '5': H5
+        '6': H6
+      default: '3'
+      examples:
+        - '3'
+    heading_display:
+      type: string
+      title: Title looks like
+      enum:
+        - default
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        default: Same as the level
+        '1': Looks like H1
+        '2': Looks like H2
+        '3': Looks like H3
+        '4': Looks like H4
+        '5': Looks like H5
+        '6': Looks like H6
+      default: default
+      examples:
+        - default
+    text:
+      type: string
+      title: Description
+    icon:
+      type: string
+      title: Icon
+      description: A Font Awesome icon name, for example house. Leave empty for none.
+    color:
+      type: string
+      title: Color
+      enum:
+        - county_2027/navy
+        - county_2027/bright_blue
+        - county_2027/county_dark_blue
+        - county_2027/teal
+        - county_2027/dark_teal
+        - county_2027/burgundy
+        - county_2027/county_blue
+        - county_2027/purple
+        - county_2027/midnight_navy
+        - county_2027/green
+        - county_2027/black
+        - county_2020/teal
+        - county_2020/purple
+        - county_2020/dark_grey
+        - county_2020/poppy_red_adjusted
+        - county_2020/logo_blue
+        - county_2020/black
+        - park_and_rec/park_green
+        - park_and_rec/county_dark_blue_200
+        - park_and_rec/county_dark_blue_400
+        - park_and_rec/county_blue_50
+        - park_and_rec/bright_blue_300
+        - park_and_rec/blue_50
+        - park_and_rec/light_orange_darker
+        - park_and_rec/dark_gray_400
+        - park_and_rec/dark
+      meta:enum:
+        county_2027/navy: Navy (County 2027)
+        county_2027/bright_blue: Bright Blue (County 2027)
+        county_2027/county_dark_blue: County Dark Blue (County 2027)
+        county_2027/teal: Teal (County 2027)
+        county_2027/dark_teal: Dark Teal (County 2027)
+        county_2027/burgundy: Burgundy (County 2027)
+        county_2027/county_blue: County Blue (County 2027)
+        county_2027/purple: Purple (County 2027)
+        county_2027/midnight_navy: Midnight Navy (County 2027)
+        county_2027/green: Green (County 2027)
+        county_2027/black: Black (County 2027)
+        county_2020/teal: Teal (County 2020)
+        county_2020/purple: Purple (County 2020)
+        county_2020/dark_grey: Dark Grey (County 2020)
+        county_2020/poppy_red_adjusted: Poppy Red (adjusted) (County 2020)
+        county_2020/logo_blue: Logo Blue (County 2020)
+        county_2020/black: Black (County 2020)
+        park_and_rec/park_green: Park Green (Park and Rec)
+        park_and_rec/county_dark_blue_200: County Dark Blue 200 (Park and Rec)
+        park_and_rec/county_dark_blue_400: County Dark Blue 400 (Park and Rec)
+        park_and_rec/county_blue_50: County Blue 50 (Park and Rec)
+        park_and_rec/bright_blue_300: Bright Blue 300 (Park and Rec)
+        park_and_rec/blue_50: Blue 50 (Park and Rec)
+        park_and_rec/light_orange_darker: Light Orange Darker (Park and Rec)
+        park_and_rec/dark_gray_400: Dark Gray 400 (Park and Rec)
+        park_and_rec/dark: Dark (Park and Rec)
+      default: county_2020/teal
+      examples:
+        - county_2020/teal

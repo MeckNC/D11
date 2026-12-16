@@ -1,0 +1,96 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Icon cards
+status: experimental
+group: MeckNC Components
+description: A row of cards with icons, such as popular services. Add Icon card components inside.
+props:
+  type: object
+  properties:
+    heading:
+      type: string
+      title: Heading
+    heading_level:
+      type: string
+      title: Heading level
+      enum:
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        '2': H2
+        '3': H3
+        '4': H4
+        '5': H5
+        '6': H6
+      default: '2'
+      examples:
+        - '2'
+    heading_display:
+      type: string
+      title: Heading looks like
+      enum:
+        - default
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+        - hidden
+      meta:enum:
+        default: Same as the level
+        '1': Looks like H1
+        '2': Looks like H2
+        '3': Looks like H3
+        '4': Looks like H4
+        '5': Looks like H5
+        '6': Looks like H6
+        hidden: Hidden (screen readers only)
+      default: default
+      examples:
+        - default
+    intro:
+      type: string
+      title: Intro
+    all_text:
+      type: string
+      title: View all link text
+    all_link:
+      type: string
+      format: uri-reference
+      title: View all link
+    columns:
+      type: string
+      title: Cards per row
+      enum:
+        - auto
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '5'
+        - '6'
+      meta:enum:
+        auto: Automatic
+        '1': '1'
+        '2': '2'
+        '3': '3'
+        '4': '4'
+        '5': '5'
+        '6': '6'
+      default: auto
+      examples:
+        - auto
+    also_label:
+      type: string
+      title: Label before the extra links
+      description: Shown only when there are Extra link components.
+slots:
+  cards:
+    title: Cards
+    description: Icon card components.
+  also:
+    title: Extra links
+    description: Extra link components, shown in a row under the cards.

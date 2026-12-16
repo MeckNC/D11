@@ -1,0 +1,9 @@
+{#
+/**
+ * @file
+ * One "Also popular" link, shared by the Icon card block and Drupal Canvas.
+ *
+ * - link: text, href, attributes (new tab) and suffix.
+ */
+#}
+<li><a class="mic__also-link" href="{{ link.href }}"{% for k, v in link.attributes %} {{ k }}="{{ v }}"{% endfor %}>{{ link.text }}{% if link.suffix %}<span class="visually-hidden"> {{ link.suffix }}</span>{% endif %}</a></li>

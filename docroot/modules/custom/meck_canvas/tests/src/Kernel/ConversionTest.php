@@ -218,6 +218,32 @@ class ConversionTest extends CanvasKernelTestBase {
           'button_label' => 'Find help',
           'button_uri' => 'https://example.org/help',
         ], 2),
+        $this->placed('meck_icon_card', [
+          'data' => [
+            'heading' => 'Popular',
+            'all_text' => 'All of them',
+            'all_link' => 'https://example.org/all',
+            'cards' => [
+              ['title' => 'Taxes', 'icon' => 'house', 'link' => '/tax', 'description' => 'Pay', 'color' => 'county_2027/navy'],
+              ['title' => 'Parks', 'icon' => 'tree', 'link' => 'https://example.org/parks'],
+            ],
+            'also_links' => [['text' => 'Library', 'link' => 'https://example.org/library']],
+          ],
+        ], 3),
+        $this->placed('meck_cta', [
+          'data' => [
+            'columns' => '3',
+            'cards' => [
+              [
+                'heading' => 'Hiring',
+                'text' => 'Join us',
+                'button_text' => 'See jobs',
+                'link' => 'https://example.org/jobs',
+                'bg_color' => 'county_2027/navy',
+              ],
+            ],
+          ],
+        ], 3),
         $this->placed('meck_button_block', [
           'buttons' => [['text' => 'Apply', 'link' => 'https://example.org/apply', 'style' => 'white', 'tone' => 'green']],
           'align' => 'center',
@@ -311,6 +337,11 @@ class ConversionTest extends CanvasKernelTestBase {
     $this->assertStringContainsString('For seniors</h2>', $html);
     $this->assertStringContainsString('href="https://example.org/help"', $html);
     $this->assertStringContainsString('meck-button-block--center', $html);
+    $this->assertSame(2, substr_count($html, 'class="mic__card"'));
+    $this->assertStringContainsString('--mic-c: var(--meck-county-2027-navy', $html);
+    $this->assertStringContainsString('mic__also-link', $html);
+    $this->assertStringContainsString('All of them', $html);
+    $this->assertStringContainsString('--mcta-bg: var(--meck-county-2027-navy', $html);
     $this->assertStringContainsString('meck-button--green', $html);
     $this->assertStringContainsString('mit__item--image-right', $html);
     $this->assertStringContainsString('photo.png', $html);
@@ -323,6 +354,17 @@ class ConversionTest extends CanvasKernelTestBase {
     $new = Node::create(['type' => 'meck_page', 'title' => 'New page']);
     $new->save();
     $this->assertStringContainsString('New page</h1>', $this->page($new));
+  }
+
+  /**
+   * Canvas offers the blocks whose settings are fully described.
+   */
+  public function testOfferedBlocks(): void {
+    $blocks = ['meck_tabs', 'responsive_youtube_gallery', 'ravnur_live_stream'];
+    \Drupal::service('module_installer')->install($blocks);
+    foreach ($blocks as $block) {
+      $this->assertNotNull(\Drupal::entityTypeManager()->getStorage('component')->load("block.$block"), $block);
+    }
   }
 
   /**

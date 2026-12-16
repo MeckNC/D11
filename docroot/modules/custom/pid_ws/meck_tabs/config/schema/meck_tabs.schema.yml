@@ -1,6 +1,8 @@
 block.settings.meck_tabs:
   type: block_settings
   label: 'Meck Tabbed block settings'
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: mapping

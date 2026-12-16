@@ -1,0 +1,26 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: CTA cards
+status: experimental
+group: MeckNC Components
+description: Cards that each ask for one action. Add CTA card components inside.
+props:
+  type: object
+  properties:
+    columns:
+      type: string
+      title: Cards per row
+      enum:
+        - '1'
+        - '2'
+        - '3'
+      meta:enum:
+        '1': '1'
+        '2': '2'
+        '3': '3'
+      default: '2'
+      examples:
+        - '2'
+slots:
+  cards:
+    title: Cards
+    description: CTA card components.

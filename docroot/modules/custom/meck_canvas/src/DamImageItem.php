@@ -22,6 +22,17 @@ class DamImageItem extends ImageFieldType {
 
   /**
    * {@inheritdoc}
+   *
+   * The DAM module names none, so Drupal assumes "value", which this field
+   * does not have. Canvas then stops when it lists the fields of a content
+   * type with a DAM photo.
+   */
+  public static function mainPropertyName(): string {
+    return 'src';
+  }
+
+  /**
+   * {@inheritdoc}
    */
   public function setValue($values, $notify = TRUE): void {
     if (is_array($values) && $this->getParent() !== NULL) {

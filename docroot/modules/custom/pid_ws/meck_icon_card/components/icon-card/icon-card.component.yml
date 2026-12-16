@@ -26,3 +26,10 @@ props:
       items: { type: object, description: 'text, href, attributes, suffix.' }
     fa: { type: boolean, description: 'meck_fontawesome is on (its webfont library is attached).' }
     style: { type: string, description: 'Fixed --mic-* palette colors.' }
+slots:
+  cards_slot:
+    title: Cards
+    description: 'Ready-made items, after the cards list.'
+  also_slot:
+    title: Extra links
+    description: 'Ready-made items, after the also list.'

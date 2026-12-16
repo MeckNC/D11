@@ -12,6 +12,8 @@ use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
 use Drupal\meck_buttons\Plugin\Block\MeckButtonBlock;
 use Drupal\meck_component_base\LinkField;
+use Drupal\meck_cta\CtaData;
+use Drupal\meck_icon_card\IconCardData;
 use Drupal\meck_image_text\ImageTextData;
 use Drupal\meck_image_text_card\ImageTextCardData;
 use Drupal\meck_layouts\BlockStyle;
@@ -167,6 +169,8 @@ final class LayoutConverter {
       'meck_hero' => $this->hero($c, $parent, $slot),
       'meck_gradient_hero' => $this->gradientHero($c, $parent, $slot),
       'meck_button_block' => $this->buttons($c, $parent, $slot),
+      'meck_icon_card' => $this->iconCards($c, $parent, $slot),
+      'meck_cta' => $this->ctaCards($c, $parent, $slot),
       'meck_quick_links' => $this->quickLinks($c, $parent, $slot),
       'meck_image_text' => $this->imageText($c, $parent, $slot),
       'meck_image_text_card' => $this->imageCards($c, $parent, $slot),
@@ -370,6 +374,87 @@ final class LayoutConverter {
     }
     $this->choice($inputs, 'buttons', 'align', $d['align']);
     $this->add('sdc.meck_canvas.buttons', $inputs, $parent, $slot);
+  }
+
+  /**
+   * Icon cards, their cards and the links under them.
+   */
+  private function iconCards(array $c, string $parent, string $slot): void {
+    $d = IconCardData::normalize((array) ($c['data'] ?? []));
+    $inputs = [];
+    static::words($inputs, 'heading', $d['heading']);
+    $this->choice($inputs, 'icon_cards', 'heading_level', $d['heading_level']);
+    $this->choice($inputs, 'icon_cards', 'heading_display', $d['heading_display'] ?: 'default');
+    static::words($inputs, 'intro', $d['intro']);
+    if ($d['show_all'] && $d['all_text'] !== '' && $d['all_link'] !== '') {
+      static::words($inputs, 'all_text', $d['all_text']);
+      $this->link($inputs, 'all_link', $d['all_link']);
+    }
+    $this->choice($inputs, 'icon_cards', 'columns', $d['columns']);
+    static::words($inputs, 'also_label', $d['also_label']);
+    $uuid = $this->add('sdc.meck_canvas.icon_cards', $inputs, $parent, $slot);
+    foreach ($d['cards'] as $card) {
+      if ($card['title'] === '' || LinkField::safe($card['link']) === NULL) {
+        $this->notes[] = 'an icon card without a title or a link was left out (it does not show today)';
+        continue;
+      }
+      $inputs = [];
+      static::words($inputs, 'title', $card['title']);
+      $this->link($inputs, 'url', $card['link']);
+      $this->choice($inputs, 'icon_card', 'heading_level', IconCardData::cardLevel($d));
+      $this->choice($inputs, 'icon_card', 'heading_display', $d['card_display'] ?: 'default');
+      static::words($inputs, 'text', $card['description']);
+      $this->icon($inputs, $card);
+      $this->choice($inputs, 'icon_card', 'color', $card['color']);
+      $this->add('sdc.meck_canvas.icon_card', $inputs, $uuid, 'cards');
+    }
+    foreach ($d['also_links'] as $row) {
+      if ($row['text'] === '' || LinkField::safe($row['link']) === NULL) {
+        continue;
+      }
+      $inputs = [];
+      static::words($inputs, 'label', $row['text']);
+      $this->link($inputs, 'url', $row['link']);
+      $this->add('sdc.meck_canvas.extra_link', $inputs, $uuid, 'also');
+    }
+  }
+
+  /**
+   * CTA cards.
+   */
+  private function ctaCards(array $c, string $parent, string $slot): void {
+    $d = CtaData::normalize((array) ($c['data'] ?? []));
+    $inputs = [];
+    $this->choice($inputs, 'cta_cards', 'columns', $d['columns']);
+    $uuid = $this->add('sdc.meck_canvas.cta_cards', $inputs, $parent, $slot);
+    foreach ($d['cards'] as $card) {
+      if ($card['heading'] === '' || $card['button_text'] === '' || LinkField::safe($card['link']) === NULL) {
+        $this->notes[] = 'a CTA card without a heading, button text or link was left out (it does not show today)';
+        continue;
+      }
+      $inputs = [];
+      foreach (['heading', 'button_text', 'text'] as $key) {
+        static::words($inputs, $key, $card[$key]);
+      }
+      $this->link($inputs, 'url', $card['link']);
+      $this->choice($inputs, 'cta_card', 'heading_level', $d['heading_level']);
+      $this->choice($inputs, 'cta_card', 'heading_display', $d['heading_display'] ?: 'default');
+      $this->icon($inputs, $card);
+      foreach (['bg_color', 'trim_color', 'button_color'] as $key) {
+        $this->choice($inputs, 'cta_card', $key, $card[$key]);
+      }
+      $this->add('sdc.meck_canvas.cta_card', $inputs, $uuid, 'cards');
+    }
+  }
+
+  /**
+   * A Font Awesome icon.
+   */
+  private function icon(array &$inputs, array $item): void {
+    if (($item['icon'] ?? '') !== '' && ($item['icon_style'] ?? 'solid') !== 'solid') {
+      $this->problems[] = 'an icon is not in the solid style';
+    }
+    static::words($inputs, 'icon', $item['icon'] ?? '');
   }
 
   /**

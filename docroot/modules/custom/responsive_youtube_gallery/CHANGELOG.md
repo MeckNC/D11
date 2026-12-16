@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.3 – Dec. 16, 2026
+
+- Drupal Canvas can offer this block (its settings are fully described). No change to pages.
+
 ## 1.7.2 – Dec. 10, 2026
 
 - Editoria11y: video thumbnails are decorative (`role="presentation"`); the link or button names the video.
