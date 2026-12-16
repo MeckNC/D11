@@ -10,6 +10,7 @@ use Drupal\image\Plugin\Field\FieldType\ImageItem;
 use Drupal\media\MediaInterface;
 use Drupal\media\MediaTypeInterface;
 use Drupal\meck_component_base\AltText;
+use Drupal\meck_component_base\ImageFocus;
 
 /**
  * Resolves local and Acquia DAM image media.
@@ -74,6 +75,8 @@ final class HeroImage {
       return [];
     }
 
+    $position = ImageFocus::css($media);
+    $focus = $position !== '' ? ['#attributes' => ['style' => 'object-position: ' . $position]] : [];
     $item = $items->first();
     $generator = \Drupal::service('file_url_generator');
     if ($item instanceof ImageItem && $item->entity instanceof FileInterface) {
@@ -89,7 +92,7 @@ final class HeroImage {
         '#width' => $item->width,
         '#height' => $item->height,
         '#alt' => $alt,
-      ];
+      ] + $focus;
     }
 
     if ($source->getPluginId() !== self::DAM_SOURCE || empty($item?->asset_id)) {
@@ -107,7 +110,7 @@ final class HeroImage {
     if (!str_starts_with($url, 'https://')) {
       return [];
     }
-    return ['#theme' => 'image', '#uri' => $url, '#alt' => $alt];
+    return ['#theme' => 'image', '#uri' => $url, '#alt' => $alt] + $focus;
   }
 
 }

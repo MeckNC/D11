@@ -83,7 +83,7 @@
         <li>
           <article class="msc-card msc-card--{{ layout == 'list' ? 'wide' : 'regular' }}{{ card.image ? ' msc-card--has-image' }}{{ card.facilities ? ' msc-card--has-facilities' }}">
             {% if card.image %}
-              <div class="msc-card__image"><img src="{{ card.image.src }}" alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
+              <div class="msc-card__image"><img src="{{ card.image.src }}"{% if card.image.position|default('') %} style="object-position: {{ card.image.position }}"{% endif %} alt="{{ card.image.alt }}" loading="lazy" decoding="async"{% if card.image.width %} width="{{ card.image.width }}"{% endif %}{% if card.image.height %} height="{{ card.image.height }}"{% endif %}></div>
             {% endif %}
             <div class="msc-card__body">
               {% if card.tags %}

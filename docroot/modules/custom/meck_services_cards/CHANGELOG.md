@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 – Dec. 15, 2026
+
+- Cropped images keep the image's focal point in view, when an editor set one.
+
 ## 1.7.1 – Dec. 13, 2026
 
 - Wide (list) cards in a narrow column, as on phones: the photo kept its full height and ran

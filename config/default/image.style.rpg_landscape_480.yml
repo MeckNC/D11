@@ -2,6 +2,8 @@ uuid: 2e240c3c-b356-40d2-8caa-ab4b534452b2
 langcode: en
 status: true
 dependencies:
+  module:
+    - focal_point
   enforced:
     module:
       - responsive_photo_gallery
@@ -12,9 +14,9 @@ label: 'Photo gallery: 4:3 480'
 effects:
   8ab212e0-d8ec-547f-9bb1-1e62e3f1eb93:
     uuid: 8ab212e0-d8ec-547f-9bb1-1e62e3f1eb93
-    id: image_scale_and_crop
+    id: focal_point_scale_and_crop
     weight: 1
     data:
       width: 480
       height: 360
-      anchor: center-center
+      crop_type: focal_point

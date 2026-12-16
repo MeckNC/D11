@@ -40,7 +40,7 @@
           <button type="button" class="rpg-cg__tile" id="{{ tile_id }}" data-rpg-cg-open="{{ tile.key }}" aria-haspopup="dialog" hidden{% if count == 0 %} disabled{% endif %}>
             <span class="rpg-cg__cover">
               {%- if tile.cover.src -%}
-                <img src="{{ tile.cover.src }}"{% if tile.cover.srcset %} srcset="{{ tile.cover.srcset }}" sizes="(min-width: 64em) 24rem, (min-width: 30em) 50vw, 100vw"{% endif %}{% if tile.cover.width %} width="{{ tile.cover.width }}"{% endif %}{% if tile.cover.height %} height="{{ tile.cover.height }}"{% endif %} alt="" loading="lazy" decoding="async">
+                <img src="{{ tile.cover.src }}"{% if tile.cover.position|default('') %} style="object-position: {{ tile.cover.position }}"{% endif %}{% if tile.cover.srcset %} srcset="{{ tile.cover.srcset }}" sizes="(min-width: 64em) 24rem, (min-width: 30em) 50vw, 100vw"{% endif %}{% if tile.cover.width %} width="{{ tile.cover.width }}"{% endif %}{% if tile.cover.height %} height="{{ tile.cover.height }}"{% endif %} alt="" loading="lazy" decoding="async">
               {%- else -%}
                 <svg class="rpg-cg__placeholder" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="48" height="48"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
               {%- endif -%}

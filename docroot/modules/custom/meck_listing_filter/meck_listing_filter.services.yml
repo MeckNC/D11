@@ -17,6 +17,12 @@ services:
       - '@config.factory'
       - '@cache_tags.invalidator'
       - '@logger.factory'
+  # Rebuilds local listings once, after the request's saves.
+  meck_listing_filter.local_refresh:
+    class: Drupal\meck_listing_filter\LocalRefresh
+    arguments: ['@meck_listing_filter.sources', '@meck_listing_filter.snapshot']
+    tags:
+      - { name: needs_destruction }
   # This site's own content, for listings that never use the index (parks
   # on parkandrec, historic properties on hl).
   meck_listing_filter.local_nodes:

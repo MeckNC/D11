@@ -212,28 +212,6 @@ function meck_dam_views_data_alter(array &$data): void {
 }
 
 /**
- * Implements hook_element_info_alter().
- *
- * Register our custom acquia_dam_focal_point form element.
- */
-function meck_dam_element_info_alter(array &$info):void {
-  // The form element is auto-discovered via plugin annotation,
-  // but we ensure it's properly registered here as well.
-  if (!isset($info['acquia_dam_focal_point'])) {
-    $info['acquia_dam_focal_point'] = [
-      '#input' => TRUE,
-      '#tree' => TRUE,
-      '#process' => [
-        [
-          'Drupal\meck_dam\Plugin\FormElement\AcquiaDamFocalPoint',
-          'process',
-        ],
-      ],
-    ];
-  }
-}
-
-/**
  * Widen's search API serves at most this many results (offset + limit).
  */
 const MECK_DAM_SEARCH_WINDOW = 10000;

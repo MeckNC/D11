@@ -23,6 +23,7 @@ use Drupal\image\ImageStyleInterface;
 use Drupal\meck_component_base\ComponentColors;
 use Drupal\media\MediaInterface;
 use Drupal\meck_component_base\AltText;
+use Drupal\meck_component_base\ImageFocus;
 use Drupal\media\MediaTypeInterface;
 use Drupal\media\Plugin\media\Source\Image;
 use GuzzleHttp\Psr7\Uri;
@@ -1044,7 +1045,7 @@ final class GalleryBuilder {
     $cacheability->addCacheTags(['acquia-dam-asset:' . $asset['asset_id']]);
     $settings = static::cleanSettings($settings);
     $aspect = $settings['layout'] === 'masonry' ? 'natural' : $settings['aspect'];
-    $sources = $this->damSources($original, $width, $height, static::STYLE_SETS[$aspect], $cacheability);
+    $sources = $this->damSources($original, $width, $height, static::STYLE_SETS[$aspect], $cacheability, ImageFocus::widenAnchor(ImageFocus::position($media)));
     $full = $this->damSources($original, $width, $height, static::LIGHTBOX_STYLES, $cacheability);
     $meta = (array) ($asset['meta'] ?? []);
     $first = static fn(array $keys): string => (string) (array_values(array_filter(array_map(static fn(string $k): string => trim((string) (($meta[$k] ?? [])[0] ?? '')), $keys), 'strlen'))[0] ?? '');
@@ -1310,7 +1311,7 @@ final class GalleryBuilder {
     $height = isset($properties['height']) ? (int) $properties['height'] : NULL;
     $settings = static::cleanSettings($settings);
     $aspect = $settings['layout'] === 'masonry' ? 'natural' : $settings['aspect'];
-    $sources = $this->damSources($original, $width, $height, static::STYLE_SETS[$aspect], $cacheability);
+    $sources = $this->damSources($original, $width, $height, static::STYLE_SETS[$aspect], $cacheability, ImageFocus::widenAnchor(ImageFocus::position($media)));
     $full = $this->damSources($original, $width, $height, static::LIGHTBOX_STYLES, $cacheability);
     $alt = $this->mediaAlt($media, NULL);
     $download = [];
@@ -1363,7 +1364,7 @@ final class GalleryBuilder {
    * @return array<int, array{url: string, width: int, height: int}>
    *   Sources, smallest first.
    */
-  private function damSources(string $original, ?int $width, ?int $height, array $style_ids, CacheableMetadata $cacheability): array {
+  private function damSources(string $original, ?int $width, ?int $height, array $style_ids, CacheableMetadata $cacheability, string $focus = 'c'): array {
     $anchors = [
       'left-top' => 'nw',
       'center-top' => 'n',
@@ -1397,7 +1398,8 @@ final class GalleryBuilder {
           if (str_contains((string) $configuration['id'], 'crop')) {
             $query = [
               'crop' => 'yes',
-              'k' => $anchors[$configuration['data']['anchor'] ?? ''] ?? 'c',
+              // 1.7.3: a Focal Point crop has no anchor: use the image's point.
+              'k' => $anchors[$configuration['data']['anchor'] ?? ''] ?? $focus,
               'w' => (string) $w,
               'h' => (string) $h,
               'quality' => '80',

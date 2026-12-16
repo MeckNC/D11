@@ -1,6 +1,9 @@
 # Changelog
 
+## 1.7.2 – Dec. 15, 2026
 
+- Photos with no focus of their own use the image's focal point. `StaffDirectoryMedia::image()`
+  returns it as `position` for every component that uses it.
 
 ## 1.7.1 – Dec. 10, 2026
 

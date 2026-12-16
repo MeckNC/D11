@@ -12,6 +12,7 @@ use Drupal\file\Plugin\Field\FieldType\FileItem;
 use Drupal\image\Entity\ImageStyle;
 use Drupal\media\MediaInterface;
 use Drupal\meck_component_base\AltText;
+use Drupal\meck_component_base\ImageFocus;
 use Drupal\media\MediaTypeInterface;
 use Drupal\media\Plugin\media\Source\Image;
 use GuzzleHttp\Psr7\Uri;
@@ -252,6 +253,7 @@ final class DirectoryMedia {
       'alt' => trim($alt_override) !== '' ? trim($alt_override) : static::alt($media, $item),
       'srcset' => implode(', ', $srcset),
       'label' => (string) $media->label(),
+      'position' => ImageFocus::css($media),
       'source' => 'file',
     ];
   }
@@ -344,6 +346,7 @@ final class DirectoryMedia {
       'alt' => trim($alt_override) !== '' ? trim($alt_override) : static::alt($media, NULL),
       'srcset' => $srcset,
       'label' => (string) $media->label(),
+      'position' => ImageFocus::css($media),
       'source' => 'dam',
     ];
   }

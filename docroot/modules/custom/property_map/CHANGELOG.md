@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.5 – Dec. 15, 2026
+
+- Cropped images keep the image's focal point in view, when an editor set one.
+
 ## 1.4.4 – Dec. 14, 2026
 
 - The Title and Map heading use the Meck heading styles (Mike, Dec. 14). The component's own heading sizes are gone, and its heading margin no longer cancels the highlight bar's space.

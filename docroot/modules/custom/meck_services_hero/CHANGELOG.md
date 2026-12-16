@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 – Dec. 15, 2026
+
+- Cropped images keep the image's focal point in view, when an editor set one.
+
 ## 1.1.2 – Dec. 14, 2026
 
 - The header image loads first (`fetchpriority="high"`): it is the largest image above the fold.

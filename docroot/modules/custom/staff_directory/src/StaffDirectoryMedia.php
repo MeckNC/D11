@@ -12,6 +12,7 @@ use Drupal\file\Plugin\Field\FieldType\FileItem;
 use Drupal\image\Entity\ImageStyle;
 use Drupal\media\MediaInterface;
 use Drupal\meck_component_base\AltText;
+use Drupal\meck_component_base\ImageFocus;
 use Drupal\media\MediaTypeInterface;
 use Drupal\media\Plugin\media\Source\Image;
 use GuzzleHttp\Psr7\Uri;
@@ -65,7 +66,8 @@ final class StaffDirectoryMedia {
    *
    * @return array|null
    *   Keys: src, width, height, alt ('' when the image has none), srcset,
-   *   label, source ("file", "dam" or "thumbnail"), full (1.1.9: the
+   *   label, position (1.7.2: CSS object-position of the focal point, or ''),
+   *   source ("file", "dam" or "thumbnail"), full (1.1.9: the
    *   original image for a lightbox: src, width, height) and media_alt (the
    *   media's own alt text, '' when it has none). NULL when there is nothing
    *   to show.
@@ -255,6 +257,8 @@ final class StaffDirectoryMedia {
       'alt' => trim($alt_override) !== '' ? trim($alt_override) : static::alt($media, $item),
       'srcset' => implode(', ', $srcset),
       'label' => (string) $media->label(),
+      // 1.7.2: the CSS object-position of the image's focal point, or ''.
+      'position' => ImageFocus::css($media),
       'source' => 'file',
       // 1.1.9: the original file, for the photo lightbox.
       'full' => ['src' => $generator->transformRelative($generator->generateString($uri)), 'width' => $orig_w ?: NULL, 'height' => $orig_h ?: NULL],
@@ -332,6 +336,8 @@ final class StaffDirectoryMedia {
       'alt' => trim($alt_override) !== '' ? trim($alt_override) : static::alt($media, NULL),
       'srcset' => $srcset,
       'label' => (string) $media->label(),
+      // 1.7.2: the CSS object-position of the image's focal point, or ''.
+      'position' => ImageFocus::css($media),
       'source' => 'dam',
       // 1.1.9: the DAM original for the photo lightbox, resized by the Widen
       // CDN to at most FULL_MAX pixels wide so phones do not fetch a poster.

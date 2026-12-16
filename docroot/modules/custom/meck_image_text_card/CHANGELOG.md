@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1 – Dec. 15, 2026
+
+- Cropped images keep the image's focal point in view, when an editor set one.
+
 ## 1.9.0 – Dec. 15, 2026
 
 - Card title level: Automatic (one below the heading level, as before) or H2 to H6, next to the

@@ -62,6 +62,7 @@ final class DirectorRenderer {
           'srcset' => $image['srcset'] ?? '',
           'width' => $image['width'] ?? NULL,
           'height' => $image['height'] ?? NULL,
+          'position' => (string) ($image['position'] ?? ''),
           'alt' => AltText::resolve($d['photo_alt'], $d['photo_alt_text'], trim((string) ($image['media_alt'] ?? $image['alt'] ?? '')), trim((string) ($image['alt'] ?? ''))),
         ];
       }

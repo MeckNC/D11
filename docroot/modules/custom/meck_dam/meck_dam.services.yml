@@ -16,3 +16,8 @@ services:
     arguments:
       - '@acquia_dam.authentication_service'
       - '@current_user'
+  meck_dam.focal_point_hooks:
+    class: Drupal\meck_dam\Hook\FocalPointHooks
+    arguments:
+      - '@acquia_dam.image_style_support'
+      - '@config.factory'
