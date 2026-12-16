@@ -64,7 +64,7 @@ final class PageComparer {
    */
   public static function difference(array $old, array $new): array {
     $missing = [];
-    foreach (['words', 'links', 'photos', 'headings', 'embeds'] as $kind) {
+    foreach (['words', 'links', 'link styles', 'photos', 'headings', 'embeds'] as $kind) {
       $lost = [];
       foreach (array_count_values($old[$kind]) as $value => $count) {
         if ($count > (array_count_values($new[$kind])[$value] ?? 0)) {
@@ -92,7 +92,7 @@ final class PageComparer {
    * Reads the facts from HTML.
    */
   public static function read(string $html): array {
-    $facts = ['words' => [], 'links' => [], 'photos' => [], 'headings' => [], 'embeds' => [], 'html' => $html];
+    $facts = ['words' => [], 'links' => [], 'link styles' => [], 'photos' => [], 'headings' => [], 'embeds' => [], 'html' => $html];
     $dom = Html::load($html);
     $xpath = new \DOMXPath($dom);
     foreach ($xpath->query('//text()[not(ancestor::script) and not(ancestor::style)]') ?: [] as $text) {
@@ -100,6 +100,10 @@ final class PageComparer {
     }
     foreach ($xpath->query('//a[@href]') ?: [] as $link) {
       $href = $link->getAttribute('href');
+      // A link that became a button, or a button of another color.
+      $classes = preg_split('/\s+/', trim($link->getAttribute('class')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+      sort($classes);
+      $facts['link styles'][] = implode(' ', $classes);
       // The same number, however it is punctuated (tel:311, tel:3-1-1).
       $facts['links'][] = str_starts_with($href, 'tel:') ? 'tel:' . preg_replace('/[\s().-]+/', '', substr($href, 4)) : $href;
     }

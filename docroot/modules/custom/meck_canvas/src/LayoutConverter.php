@@ -6,6 +6,7 @@ namespace Drupal\meck_canvas;
 
 use Drupal\canvas\Entity\ComponentInterface;
 use Drupal\Component\Uuid\UuidInterface;
+use Drupal\Core\Block\BlockManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\layout_builder\Section;
 use Drupal\layout_builder\SectionComponent;
@@ -61,6 +62,7 @@ final class LayoutConverter {
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly UuidInterface $uuid,
+    private readonly BlockManagerInterface $blockManager,
   ) {}
 
   /**
@@ -150,8 +152,11 @@ final class LayoutConverter {
     if (!BlockStyle::isDefault((array) ($component->get(BlockStyle::KEY) ?? []))) {
       $this->problems[] = "$id has its own background or spacing";
     }
-    $c = $component->get('configuration');
-    if (!empty($c['label_display']) && $c['label_display'] !== '0') {
+    // With the block's defaults filled in, as when the page is shown: settings
+    // added after a block was saved are not in its saved settings.
+    $saved = (array) $component->get('configuration');
+    $c = $this->blockManager->createInstance($id, $saved)->getConfiguration();
+    if (!empty($c['label_display']) && $c['label_display'] !== '0' && trim((string) ($c['label'] ?? '')) !== '') {
       $this->problems[] = "$id shows its block title";
     }
     $slot = $component->getRegion();
@@ -177,7 +182,7 @@ final class LayoutConverter {
       $this->problems[] = "block $id has no Canvas match yet";
       return;
     }
-    $defaults = \Drupal::service('plugin.manager.block')->createInstance($id)->getConfiguration();
+    $defaults = $this->blockManager->createInstance($id)->getConfiguration();
     $settings = array_intersect_key($c, $defaults) + $defaults;
     if (is_array($settings['data'] ?? NULL) && is_array($defaults['data'] ?? NULL)) {
       // Settings added after the block was saved.

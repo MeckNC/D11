@@ -254,7 +254,14 @@ class ConversionTest extends CanvasKernelTestBase {
           'data' => [
             'columns' => '4',
             'cards' => [
-              ['title' => 'Card one', 'media_uuid' => $photo->uuid(), 'link' => 'https://example.org/card', 'action_text' => 'Read'],
+              [
+                'title' => 'Card one',
+                'media_uuid' => $photo->uuid(),
+                'link' => 'https://example.org/card',
+                'action_text' => 'Read',
+                // Saved before the cards shared one style: shows as a link.
+                'action_style' => 'solid:orange',
+              ],
             ],
           ],
         ], 9),
@@ -280,11 +287,12 @@ class ConversionTest extends CanvasKernelTestBase {
     $this->assertStringContainsString('words missing: first, fee', implode($comparer->missing($short, $template)));
     // Each kind of loss is reported.
     $lost = PageComparer::difference(
-      PageComparer::read('<h2>A</h2><a href="/x">A</a><img alt="B"><iframe src="/v"></iframe>'),
+      PageComparer::read('<h2>A</h2><a class="big" href="/x">A</a><img alt="B"><iframe src="/v"></iframe>'),
       PageComparer::read('<p>A A</p>'),
     );
     $this->assertSame([
       '1 links missing: /x',
+      '1 link styles missing: big',
       '1 photos missing: alt "B"',
       '1 headings missing: h2 A',
       '1 embeds missing: iframe /v',
@@ -307,7 +315,7 @@ class ConversionTest extends CanvasKernelTestBase {
     $this->assertStringContainsString('mit__item--image-right', $html);
     $this->assertStringContainsString('photo.png', $html);
     $this->assertStringContainsString('mitc--cols-4', $html);
-    $this->assertStringContainsString('href="https://example.org/card"', $html);
+    $this->assertStringContainsString('class="mitc__more" href="https://example.org/card"', $html);
     // The old layout is untouched.
     $this->assertCount(2, Node::load($node->id())->get('layout_builder__layout')->getSections());
 

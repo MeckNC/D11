@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 – Dec. 16, 2026
+
+- Photos from Acquia DAM use their DAM description as alt text in Canvas, as in every Meck component.
+- Fixed: settings missing from an older saved block now get the same defaults the live page uses.
+  Some cards' "Learn More" links would have become orange buttons.
+- The page comparison also checks link and button styles.
+
 ## 0.4.0 – Dec. 16, 2026
 
 - New components: Photo banner with gradient, and Buttons. Both convert from Layout Builder.

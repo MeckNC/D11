@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\meck_canvas\Hook;
 
+use Drupal\acquia_dam\Plugin\Field\FieldType\ImageFieldType;
 use Drupal\canvas\PropShape\CandidateStorablePropShape;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\meck_canvas\DamImageItem;
 
 /**
  * Adapts Drupal Canvas to the County sites.
@@ -40,6 +42,18 @@ final class CanvasHooks {
     $formats = array_values(array_intersect(self::FORMATS, $formats));
     if ($formats !== []) {
       $storable_prop_shape->fieldInstanceSettings['allowed_formats'] = [...$formats, 'canvas_html_block'];
+    }
+  }
+
+  /**
+   * Implements hook_field_info_alter().
+   *
+   * Photos from the DAM use their description as alt text in Canvas too.
+   */
+  #[Hook('field_info_alter')]
+  public function damAltText(array &$info): void {
+    if (($info['acquia_dam:image']['class'] ?? '') === ImageFieldType::class) {
+      $info['acquia_dam:image']['class'] = DamImageItem::class;
     }
   }
 

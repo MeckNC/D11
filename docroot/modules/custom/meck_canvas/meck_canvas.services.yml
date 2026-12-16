@@ -11,7 +11,7 @@ services:
       - { name: twig.extension }
   meck_canvas.layout_converter:
     class: Drupal\meck_canvas\LayoutConverter
-    arguments: ['@entity_type.manager', '@uuid']
+    arguments: ['@entity_type.manager', '@uuid', '@plugin.manager.block']
   meck_canvas.template_builder:
     class: Drupal\meck_canvas\TemplateBuilder
     arguments: ['@entity_type.manager', '@Drupal\canvas\ShapeMatcher\PropSourceSuggester', '@plugin.manager.sdc']
