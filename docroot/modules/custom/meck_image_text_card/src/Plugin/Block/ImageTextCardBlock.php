@@ -20,6 +20,7 @@ use Drupal\meck_colors\Palette;
 use Drupal\meck_component_base\Element\MediaPicker;
 use Drupal\meck_component_base\Heading;
 use Drupal\meck_component_base\LinkField;
+use Drupal\meck_component_base\ImageSizes;
 use Drupal\meck_image_text_card\ImageTextCardData;
 use Drupal\staff_directory\StaffDirectoryData;
 use Drupal\staff_directory\StaffDirectoryMedia;
@@ -41,9 +42,14 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPluginInterface {
 
   /**
-   * The image style for card images (Figma card image 342x183).
+   * The image style for card images: scales to 1090 pixels wide (1.9.2).
    */
-  public const IMAGE_STYLE = '344x192';
+  public const IMAGE_STYLE = 'wide';
+
+  /**
+   * The widths offered for an Acquia DAM image (1.9.2).
+   */
+  protected const WIDTHS = [344, 480, 640, 800, 1090, 1400];
 
   public function __construct(
     array $configuration,
@@ -514,9 +520,9 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
       $cache->addCacheTags(Palette::TAGS);
     }
     $fallback = NULL;
-    if ($d['default_image'] !== '' && ($image = StaffDirectoryMedia::image($d['default_image'], $cache, self::IMAGE_STYLE))) {
+    if ($image = static::cardImage($d['default_image'], $cache)) {
       // Decorative on cards that have no image of their own.
-      $fallback = ['alt' => ''] + array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height', 'position']));
+      $fallback = ['alt' => ''] + $image;
     }
     $cards = [];
     foreach ($d['cards'] as $card) {
@@ -570,16 +576,36 @@ final class ImageTextCardBlock extends BlockBase implements ContainerFactoryPlug
   }
 
   /**
+   * A card's image, or NULL.
+   *
+   * "crop" is how much wider than the card the image must be to fill it: the
+   * card shows 16:9, so a 3:1 photo is enlarged to the card's height and
+   * loses its sides (1.9.2).
+   */
+  protected static function cardImage(string $uuid, CacheableMetadata $cache): ?array {
+    $image = $uuid !== '' ? StaffDirectoryMedia::image($uuid, $cache, self::IMAGE_STYLE) : NULL;
+    if (!$image) {
+      return NULL;
+    }
+    $width = (int) ($image['width'] ?? 0);
+    $height = (int) ($image['height'] ?? 0);
+    // An image narrower than the style is at its original width already.
+    $max = $width > 0 && $width < 1090 ? $width : 0;
+    $image['srcset'] = ImageSizes::widen((string) $image['src'], self::WIDTHS, $max) ?: (string) $image['srcset'];
+    $image['crop'] = $width > 0 && $height > 0 ? round(min(3, max(1, $width / $height / (16 / 9))), 2) : 1;
+    return array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height', 'alt', 'position', 'crop']));
+  }
+
+  /**
    * Template variables for one card.
    *
    * $buttons is the block's style: 'link' (both actions are "Learn More >"
    * text links) or a tone (button 1 Solid, button 2 White in that tone).
    */
   protected function buildCard(array $card, string $buttons, CacheableMetadata $cache): array {
-    $image = $card['media_uuid'] !== '' ? StaffDirectoryMedia::image($card['media_uuid'], $cache, self::IMAGE_STYLE) : NULL;
     $out = [
       'tag' => $card['tag'],
-      'image' => $image ? array_intersect_key($image, array_flip(['src', 'srcset', 'width', 'height', 'alt', 'position'])) : NULL,
+      'image' => static::cardImage($card['media_uuid'], $cache),
       'title' => $card['title'],
       'text' => $card['text'],
       'link' => NULL,
