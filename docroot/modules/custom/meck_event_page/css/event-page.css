@@ -48,7 +48,7 @@
   }
 }
 .meck-event-banner__past {
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 400;
 }
 .meck-event-banner__actions {

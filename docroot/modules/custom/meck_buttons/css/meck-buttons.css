@@ -223,6 +223,6 @@
   min-height: 44px;
   padding: 6px 12px;
   border-radius: 8px;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1.2;
 }

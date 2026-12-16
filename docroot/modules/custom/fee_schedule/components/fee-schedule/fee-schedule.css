@@ -77,7 +77,7 @@
 .fee__none { border: 2px dashed #757575; border-radius: .5rem; padding: 1rem; margin: .5rem 0 1rem; background: #fff; }
 .fee .fee__none p { margin: 0; }
 .fee__table-wrap { overflow-x: auto; }
-.fee .fee__table { width: 100%; border-collapse: collapse; font-size: 1.125rem; background: #fff; margin: 0; }
+.fee .fee__table { width: 100%; border-collapse: collapse; font-size: var(--meck-type-body-size, 1.125rem); background: #fff; margin: 0; }
 .fee .fee__table th, .fee .fee__table td { text-align: left; padding: .625rem .75rem; border: 0; border-bottom: 1px solid #dfe1e2; vertical-align: top; }
 .fee .fee__table thead th { background: var(--fee-purple); color: #fff; font-weight: 700; }
 .fee .fee__table th.fee__group { background: #ece9f3; color: var(--fee-purple); font-size: 1.05rem; font-weight: 700; }

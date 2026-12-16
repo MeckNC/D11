@@ -34,7 +34,7 @@
   text-decoration: underline double var(--meck-county-2020-purple, #211746);
 }
 .aqr .aqr__dn {align-self:flex-start;font-size:.8rem;}
-.aqr .aqr__dv {font-weight:700;font-size:1.125rem;line-height:1.2;}
+.aqr .aqr__dv {font-weight:700;font-size:var(--meck-type-body-size, 1.125rem);line-height:1.2;}
 .aqr .aqr__dc {font-size:.72rem;line-height:1.1;text-align:center;}
 .aqr .aqr__dc-abbr {display:none;}
 .aqr .aqr__day--none, .aqr .aqr__day--future {background:#f5f7fa;color:var(--muted);}

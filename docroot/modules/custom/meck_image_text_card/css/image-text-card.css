@@ -37,7 +37,7 @@
 .mitc__intro {
   margin: 0 0 1.5rem;
   max-width: 48rem;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1.5;
 }
 
@@ -67,7 +67,7 @@
   padding: 0.75rem 1.5rem;
   background: var(--mitc-color);
   color: #fff;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 600;
   line-height: 1.33;
 }
@@ -96,7 +96,7 @@
 }
 .mitc__text {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1.5; /* 1.6.1 (A-7): was 1.33. */
 }
 
@@ -105,7 +105,7 @@
   align-self: flex-end;
   margin-top: auto;
   color: var(--mitc-ink);
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 600;
   line-height: 1.33;
   text-decoration-line: underline;
@@ -149,7 +149,7 @@
 
 .mitc__see-more {
   margin: 1.5rem 0 0;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   font-weight: 600;
 }
 .mitc__see-more a {
@@ -163,21 +163,21 @@
 @media (max-width: 39.99em) {
   .mitc { --mitc-gap: 1.25rem; }
   .mitc__grid { grid-template-columns: 1fr; }
-  .mitc__tag { padding: 0.625rem 1.5rem; font-size: 1.125rem; }
+  .mitc__tag { padding: 0.625rem 1.5rem; font-size: var(--meck-type-body-size, 1.125rem); }
 }
 
 /* 1.8.0: phones, two cards per row. The smallest phones (and 200% zoom) go
    back to one, so words are not cut. */
 @media (min-width: 21em) and (max-width: 39.99em) {
-  .mitc--phone-two { --mitc-gap: 0.75rem; }
+  .mitc--phone-two { --mitc-gap: var(--meck-card-gap-compact, 0.75rem); }
   .mitc--phone-two .mitc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mitc--phone-two .mitc__card { border-width: 2px; overflow-wrap: anywhere; hyphens: auto; }
-  .mitc--phone-two .mitc__tag { padding: 0.5rem 0.75rem; font-size: 1rem; }
-  .mitc--phone-two .mitc__body { gap: 0.5rem; padding: 0.75rem; }
-  .mitc--phone-two .mitc__title { font-size: 1.125rem; line-height: 1.3; }
+  .mitc--phone-two .mitc__card { border-width: var(--meck-card-border-width, 2px); overflow-wrap: anywhere; hyphens: auto; }
+  .mitc--phone-two .mitc__tag { padding: var(--meck-space-xs, 0.5rem) var(--meck-space-sm, 0.75rem); font-size: var(--meck-card-text-size-compact, 1rem); }
+  .mitc--phone-two .mitc__body { gap: var(--meck-space-xs, 0.5rem); padding: var(--meck-card-padding-compact, 0.75rem); }
+  .mitc--phone-two .mitc__title { font-size: var(--meck-type-card-title-size, 1.125rem); line-height: var(--meck-type-card-title-line-height, 1.3); }
   .mitc--phone-two .mitc__text,
-  .mitc--phone-two .mitc__more { font-size: 1rem; }
-  .mitc--phone-two .mitc__action .meck-button { padding-inline: 0.5rem; }
+  .mitc--phone-two .mitc__more { font-size: var(--meck-card-text-size-compact, 1rem); }
+  .mitc--phone-two .mitc__action .meck-button { padding-inline: var(--meck-space-xs, 0.5rem); }
 }
 
 /* Phones, carousel: the cards scroll sideways one at a time (Figma). */
@@ -237,7 +237,7 @@
 .mitc__count {
   margin: 0;
   min-width: 4.5rem;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   text-align: center;
 }
 

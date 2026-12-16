@@ -245,7 +245,7 @@
     @include reset-list;
     margin: 0 0 0.35rem var(--meck-mm-pad, 0);
     padding-left: 0.4rem;
-    border-left: 1px solid $teal-rule;
+    border-left: 1px solid color-mix(in srgb, var(--meck-park-and-rec-light-turquoise-200, #94cad2) 55%, transparent);
   }
 
   .meck-dept-mega .meck-dept-mega__deep a {
@@ -257,8 +257,8 @@
   .meck-dept-mega__label {
     display: block;
     padding-left: var(--meck-mm-pad, 0);
-    color: $white;
-    font-size: 14px;
+    color: var(--meck-county-2020-white, #fff);
+    font-size: var(--meck-type-small-size, 0.875rem);
     font-weight: 600;
     line-height: 38px;
   }
@@ -565,7 +565,7 @@
     // 1.0.164: third level and below, indented.
     .meck-dept-mega__deep {
       @include reset-list;
-      padding-left: 1rem;
+      padding-left: var(--meck-space-md, 1rem);
 
       a,
       li:last-child a {
@@ -575,7 +575,7 @@
 
     .meck-dept-mega__label {
       display: block;
-      margin: 0 1rem;
+      margin: 0 var(--meck-space-md, 1rem);
       padding: 0.95rem 0 0.35rem;
       color: $navy;
       font-weight: 700;

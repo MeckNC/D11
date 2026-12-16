@@ -115,6 +115,15 @@ function meck_component_base_library_info_alter(array &$libraries, string $exten
 }
 
 /**
+ * Implements hook_page_attachments().
+ *
+ * 1.7.0: the card and icon design tokens (CSS variables only) on every page.
+ */
+function meck_component_base_page_attachments(array &$attachments): void {
+  $attachments['#attached']['library'][] = 'meck_component_base/tokens';
+}
+
+/**
  * Implements hook_theme().
  */
 function meck_component_base_theme(): array {

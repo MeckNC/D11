@@ -91,7 +91,7 @@
 .docl .docl__type--sheet { background: #1c6b34; }
 .docl .docl__type--slides { background: #8a4b08; }
 .docl .docl__name, .docl .docl__desc, .docl .docl__option { hyphens: manual; }
-.docl .docl__name { font-size: 1.125rem; line-height: 1.4; margin: 0 0 .125rem; }
+.docl .docl__name { font-size: var(--meck-type-body-size, 1.125rem); line-height: 1.4; margin: 0 0 .125rem; }
 .docl .docl__name a { font-weight: 700; }
 .docl .docl__meta, .docl .docl__date { margin: 0; font-size: .93rem; color: var(--docl-muted); }
 .docl .docl__desc { margin: .25rem 0 .375rem; max-width: 68ch; color: var(--docl-ink); }
@@ -128,7 +128,7 @@
 .docl .docl__list--cards > .docl__card { display: flex; flex-direction: column; gap: .5rem; min-width: 0; margin: 0; padding: 1.125rem 1.125rem 1rem; background: #fff; border: 1px solid #c9c9d1; border-top: 4px solid var(--docl-bar, var(--docl-teal)); border-radius: 12px; box-sizing: border-box; }
 .docl .docl__list--compact > .docl__card { flex-direction: row; align-items: flex-start; gap: .875rem; padding: .875rem 1rem; border-top-width: 1px; border-left: 4px solid var(--docl-bar, var(--docl-teal)); }
 .docl .docl__list--cards > .docl__card[hidden] { display: none; }
-.docl .docl__card .docl__name { font-size: 1.125rem; margin: 0; }
+.docl .docl__card .docl__name { font-size: var(--meck-type-body-size, 1.125rem); margin: 0; }
 .docl .docl__card .docl__desc { margin: 0; font-size: .95rem; }
 .docl .docl__card .docl__meta { font-size: .9rem; }
 .docl .docl__card-top { display: flex; align-items: center; gap: .625rem; flex-wrap: wrap; }

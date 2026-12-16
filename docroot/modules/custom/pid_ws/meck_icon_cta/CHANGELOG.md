@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 – Dec. 16, 2026
+
+- Sizes, spacing, corners and white come from the Meck design tokens. Looks the same.
+
 ## 1.2.0 – Dec. 16, 2026
 
 - "No link" option (the Figma "No Link" designs): the cards are plain icon and text items, for a list or to

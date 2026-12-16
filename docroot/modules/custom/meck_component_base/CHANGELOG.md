@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 – Dec. 16, 2026
+
+- Design tokens for cards and icons in `css/tokens.css`, on every page: space, corners, card padding, gaps
+  and border, icon and icon circle sizes, icon card label, focus ring. See "Design tokens" in README.md.
+
 ## 1.6.14 – Dec. 16, 2026
 
 - `ImageSizes::heroQuality()`: the large hero photos from Acquia DAM use quality 80.

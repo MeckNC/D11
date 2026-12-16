@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.3 – Dec. 16, 2026
+
+- 18px text and the two-per-row phone cards use the Meck design tokens. Looks the same.
+
 ## 1.9.2 – Dec. 16, 2026
 
 - Sharp card photos: an Acquia DAM photo is offered up to 1400 pixels wide (it stopped at 480, and

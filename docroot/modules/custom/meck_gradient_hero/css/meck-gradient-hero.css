@@ -77,7 +77,7 @@
 .meck-gradient-hero__summary {
   margin: 0 0 1.5rem;
   color: var(--meck-county-2027-white);
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -116,7 +116,7 @@
   }
   .meck-gradient-hero__summary {
     margin-bottom: 1.6rem;
-    font-size: 1.125rem;
+    font-size: var(--meck-type-body-size, 1.125rem);
   }
   .meck-gradient-hero__title,
   .meck-gradient-hero__summary,

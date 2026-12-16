@@ -64,7 +64,7 @@
 .sdir__tools[hidden] { display: none; }
 .sdir__field { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .sdir .sdir__label { font-weight: 700; margin: 0 0 .25rem; color: var(--sdir-ink); }
-.sdir .sdir__hint { margin: 0 0 .375rem; font-size: 1.125rem; color: var(--sdir-muted); } /* 1.7.1 (A-8): 16px floor (was .92rem). */
+.sdir .sdir__hint { margin: 0 0 .375rem; font-size: var(--meck-type-body-size, 1.125rem); color: var(--sdir-muted); } /* 1.7.1 (A-8): 16px floor (was .92rem). */
 .sdir__combo { position: relative; display: flex; gap: .5rem; align-items: stretch; }
 .sdir .sdir__input, .sdir .sdir__select { min-height: 44px; width: 100%; max-width: none; margin: 0; padding: .5rem .75rem; font: inherit; color: var(--sdir-ink); background-color: #fff; border: 2px solid #565c65; border-radius: 4px; box-sizing: border-box; }
 .sdir .sdir__input { flex: 1 1 auto; min-width: 0; }
@@ -131,7 +131,7 @@ html.sdir-lb-lock { overflow: hidden; }
 .sdir .sdir__lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; animation: sdir-lb-fade .15s ease-out; }
 .sdir .sdir__lightbox::backdrop { background: rgba(0, 0, 0, .88); }
 @keyframes sdir-lb-fade { from { opacity: 0; } to { opacity: 1; } }
-.sdir .sdir__lightbox .usa-button.sdir__lb-close { align-self: flex-end; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; box-sizing: border-box; min-width: 44px; min-height: 44px; margin: 0; padding: .5rem 1rem; border: 2px solid #fff; border-radius: 12px; background: #fff; color: var(--meck-county-2020-purple, #211746); font-weight: 700; font-size: 1.125rem; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.sdir .sdir__lightbox .usa-button.sdir__lb-close { align-self: flex-end; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; box-sizing: border-box; min-width: 44px; min-height: 44px; margin: 0; padding: .5rem 1rem; border: 2px solid #fff; border-radius: 12px; background: #fff; color: var(--meck-county-2020-purple, #211746); font-weight: 700; font-size: var(--meck-type-body-size, 1.125rem); line-height: 1.2; text-decoration: none; cursor: pointer; }
 .sdir .sdir__lightbox .usa-button.sdir__lb-close:hover { background: #e8e6f0; border-color: #e8e6f0; color: var(--meck-county-2020-purple, #211746); }
 .sdir .sdir__lightbox .usa-button.sdir__lb-close:focus { outline: 3px solid #fff; outline-offset: 3px; }
 .sdir .sdir__lightbox .sdir__lb-x { display: block; width: 1.25rem; height: 1.25rem; font-size: 1.25rem; line-height: 1; }
@@ -176,7 +176,7 @@ html.sdir-lb-lock { overflow: hidden; }
 .sdir .sdir__copy.is-copied .sdir__copy-icon--done { display: inline-flex; }
 /* 1.1.2: Save contact. 1.7.0: a Meck button (solid blue) instead of the theme's red Secondary button; sized to fit the card and the list column. */
 .sdir .sdir__save-wrap { margin: .75rem 0 0; }
-.sdir .meck-button.sdir__save { position: relative; display: inline-flex; white-space: nowrap; min-width: 0; max-width: 100%; align-items: center; gap: .5rem; box-sizing: border-box; min-height: 44px; margin: 0; font-size: 1.125rem; }
+.sdir .meck-button.sdir__save { position: relative; display: inline-flex; white-space: nowrap; min-width: 0; max-width: 100%; align-items: center; gap: .5rem; box-sizing: border-box; min-height: 44px; margin: 0; font-size: var(--meck-type-body-size, 1.125rem); }
 .sdir .meck-button.sdir__save .fa-solid { font-size: 1rem; }
 /* 1.7.1 (A-2): white text and no underline on the solid blue button (the
    link rule gave it dark blue text, 1.52:1). */

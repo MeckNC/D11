@@ -3,10 +3,10 @@ type: module
 description: 'Icon call-to-action cards for Layout Builder, square cards, or large cards with the icon on top or beside the text, optional additional text and an optional Meck Button (Figma Icon Text).'
 package: 'Mecklenburg Components'
 core_version_requirement: ^10.3 || ^11
-version: '1.2.0'
+version: '1.2.1'
 dependencies:
   - drupal:block
-  - meck_component_base:meck_component_base (>=1.6.4)
+  - meck_component_base:meck_component_base (>=1.7.0)
   - meck_colors:meck_colors (>=1.1.4)
   - meck_fontawesome:meck_fontawesome (>=1.0.2)
   - meck_buttons:meck_buttons (>=1.2.0)

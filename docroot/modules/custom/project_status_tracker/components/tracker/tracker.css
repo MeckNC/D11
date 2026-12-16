@@ -61,7 +61,7 @@
 .is-done .pst-step__dot { background: var(--pst-purple); color: #fff; }
 .is-current .pst-step__dot { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--pst-purple); }
 .is-upcoming .pst-step__dot { border-style: dashed; border-color: var(--pst-muted); color: var(--pst-muted); }
-.pst-step__name { display: block; margin-top: .125rem; font-weight: 700; font-size: 1.125rem; }
+.pst-step__name { display: block; margin-top: .125rem; font-weight: 700; font-size: var(--meck-type-body-size, 1.125rem); }
 .pst-step__state { display: block; font-size: .95rem; color: var(--pst-muted); }
 .is-current .pst-step__name,
 .is-current .pst-step__state { color: var(--pst-purple); font-weight: 700; }
@@ -92,7 +92,7 @@
   .pst-steps--many .pst-step.is-done::after,
   .pst-steps--many .pst-step.is-current::after { background: var(--pst-purple); }
   .pst-steps--many .pst-step.is-upcoming::after { background: var(--pst-line); }
-  .pst-steps--many .pst-step__name { margin-top: .75rem; font-size: 1.125rem; }
+  .pst-steps--many .pst-step__name { margin-top: .75rem; font-size: var(--meck-type-body-size, 1.125rem); }
 }
 
 /* Two columns */

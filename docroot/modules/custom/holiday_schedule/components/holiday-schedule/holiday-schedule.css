@@ -52,7 +52,7 @@
 .hol-st--none { border-color: transparent; background: none; color: var(--hol-muted); font-weight: 400; }
 
 .hol-table table { width: 100%; border-collapse: collapse; margin: 0; }
-.hol-table caption { text-align: left; font-weight: 700; color: var(--hol-purple); font-size: 1.125rem; padding: 0 0 .5rem; caption-side: top; }
+.hol-table caption { text-align: left; font-weight: 700; color: var(--hol-purple); font-size: var(--meck-type-body-size, 1.125rem); padding: 0 0 .5rem; caption-side: top; }
 .hol-table thead th { background: var(--hol-purple); color: #fff; text-align: left; padding: .75rem .625rem; font-size: .95rem; vertical-align: bottom; }
 .hol-table tbody th, .hol-table td { padding: .75rem .625rem; border-bottom: 1px solid #dfe1e2; text-align: left; vertical-align: top; }
 .hol-table tbody th { font-weight: 700; min-width: 11rem; }

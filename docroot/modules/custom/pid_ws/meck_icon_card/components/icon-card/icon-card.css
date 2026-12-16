@@ -276,7 +276,7 @@
 }
 .meck-icon-card .mic__desc {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--meck-type-body-size, 1.125rem);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
