@@ -310,4 +310,40 @@ class AccordionKernelTest extends KernelTestBase {
     $this->assertSame(['fees'], PageAnchors::fromSections($sections, 'aaaaaaaa-0000-4000-8000-000000000001'));
   }
 
+  /**
+   * Default, saved and older settings pass strict validation; bad ones do not.
+   */
+  public function testStrictValidation(): void {
+    $manager = \Drupal::service('config.typed');
+    $this->assertArrayHasKey('FullyValidatable', $manager->getDefinition('block.settings.meck_accordion')['constraints']);
+    $blocks = \Drupal::service('plugin.manager.block');
+    $messages = static function (array $configuration) use ($manager): array {
+      $out = [];
+      foreach ($manager->createFromNameAndData('block.settings.meck_accordion', $configuration)->validate() as $violation) {
+        $out[] = $violation->getPropertyPath() . ': ' . $violation->getMessage();
+      }
+      return $out;
+    };
+    $configuration = $blocks->createInstance('meck_accordion')->getConfiguration();
+    $this->assertSame([], $messages($configuration), 'A new block is valid.');
+
+    $saved = $configuration;
+    $saved['data'] = AccordionData::normalize($this->data());
+    $this->assertSame([], $messages($saved), 'A saved block is valid.');
+
+    $old = $saved;
+    unset($old['data']['heading_display'], $old['data']['header_color'], $old['data']['panel_color']);
+    foreach ($old['data']['panels'] as &$panel) {
+      unset($panel['icon'], $panel['icon_style']);
+    }
+    unset($panel);
+    $this->assertSame([], $messages($old), 'A block saved before 1.1.0 is valid.');
+
+    $bad = $saved;
+    $bad['data']['style'] = 'made-up';
+    $bad['data']['panels'][0]['anchor'] = 'Not an ID';
+    $bad['data']['extra'] = 'x';
+    $this->assertCount(3, $messages($bad), implode("\n", $messages($bad)));
+  }
+
 }

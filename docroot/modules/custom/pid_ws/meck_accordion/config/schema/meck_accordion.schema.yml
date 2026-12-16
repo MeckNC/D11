@@ -1,29 +1,93 @@
+# Strictly validated (1.3.0), so Drupal Canvas can offer the block. The values
+# match AccordionData::normalize(). Keys added after 1.0.0 are not required:
+# older saved blocks do not have them.
 block.settings.meck_accordion:
   type: block_settings
   label: 'Meck Accordion block settings'
+  constraints:
+    FullyValidatable: ~
   mapping:
     data:
       type: mapping
       label: 'Meck Accordion'
       mapping:
-        style: { type: string, label: 'Style (divider, cards or steps)' }
-        heading_level: { type: string, label: 'Panel heading level (2-6)' }
-        heading_display: { type: string, label: 'Panel title style: empty (same as the level) or 1 to 6' }
-        expand_all: { type: boolean, label: 'Show Expand all / Collapse all' }
-        header_color: { type: string, label: 'Header background palette color' }
-        panel_color: { type: string, label: 'Panel background palette color' }
+        style:
+          type: string
+          label: 'Style (divider, cards or steps)'
+          constraints:
+            Choice: [divider, cards, steps]
+        heading_level:
+          type: string
+          label: 'Panel heading level (2-6)'
+          constraints:
+            Choice: ['2', '3', '4', '5', '6']
+        heading_display:
+          type: string
+          label: 'Panel title style: empty (same as the level) or 1 to 6'
+          requiredKey: false
+          constraints:
+            Choice: ['', '1', '2', '3', '4', '5', '6']
+        expand_all:
+          type: boolean
+          label: 'Show Expand all / Collapse all'
+        header_color:
+          type: string
+          label: 'Header background palette color'
+          requiredKey: false
+          constraints:
+            Regex: '/^[a-z0-9_-]+(\/[a-z0-9_-]+)?$/'
+        panel_color:
+          type: string
+          label: 'Panel background palette color'
+          requiredKey: false
+          constraints:
+            Regex: '/^[a-z0-9_-]+(\/[a-z0-9_-]+)?$/'
         panels:
           type: sequence
           label: 'Panels'
+          constraints:
+            Count:
+              max: 25
           sequence:
             type: mapping
             label: 'Panel'
             mapping:
-              title: { type: label, label: 'Title' }
+              title:
+                type: label
+                label: 'Title'
+                constraints:
+                  Length:
+                    max: 160
               body:
                 type: text_format
                 label: 'Text'
-              open: { type: boolean, label: 'Start open' }
-              anchor: { type: string, label: 'Link ID' }
-              icon: { type: string, label: 'Font Awesome icon' }
-              icon_style: { type: string, label: 'Font Awesome style' }
+                mapping:
+                  value:
+                    type: text
+                    label: 'Text'
+                    translatable: true
+                  format:
+                    type: string
+                    label: 'Text format'
+                    # Empty until a format is chosen.
+                    nullable: true
+              open:
+                type: boolean
+                label: 'Start open'
+              anchor:
+                type: string
+                label: 'Link ID'
+                constraints:
+                  Regex: '/^[a-z_-][a-z0-9_-]{0,63}$/'
+              icon:
+                type: string
+                label: 'Font Awesome icon'
+                requiredKey: false
+                constraints:
+                  Regex: '/^[a-z0-9]+(-[a-z0-9]+)*$/'
+              icon_style:
+                type: string
+                label: 'Font Awesome style'
+                requiredKey: false
+                constraints:
+                  Regex: '/^[a-z]+(-[a-z]+)*$/'

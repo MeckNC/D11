@@ -1,0 +1,49 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: News title band
+status: experimental
+group: MeckNC Components
+description: 'The top of a news story: its title as the main page heading, the published date in AP style, up to three buttons and Share. Use once, first on the page.'
+props:
+  type: object
+  required:
+    - title
+  properties:
+    title:
+      type: string
+      title: Story title
+      examples:
+        - County opens new library branch
+    date:
+      type: string
+      format: date
+      title: Published date
+      description: 'Shown in AP style. Leave empty to show no date.'
+      examples:
+        - '2026-12-16'
+    show_share:
+      type: boolean
+      title: Show the Share button
+      default: true
+      examples:
+        - true
+    button_1_label:
+      type: string
+      title: Button 1 text
+    button_1_url:
+      type: string
+      format: uri-reference
+      title: Button 1 link
+    button_2_label:
+      type: string
+      title: Button 2 text
+    button_2_url:
+      type: string
+      format: uri-reference
+      title: Button 2 link
+    button_3_label:
+      type: string
+      title: Button 3 text
+    button_3_url:
+      type: string
+      format: uri-reference
+      title: Button 3 link

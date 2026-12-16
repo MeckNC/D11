@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.3 – Dec. 16, 2026
+
+- The date and video handling can be used by other modules (the Drupal Canvas trial). No change to
+  what pages show.
 
 ## 1.6.2 – Dec. 12, 2026
 

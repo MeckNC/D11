@@ -408,6 +408,21 @@ final class MeckTextBlock extends BlockBase {
       $cache->applyTo($build);
       return $build;
     }
+    $text = FormattedText::build($d['text']['value'], $d['text']['format'], 'the Meck Text block');
+    return static::wrap($d, $text, $cache);
+  }
+
+  /**
+   * The styled text box around text that is ready to show.
+   *
+   * @param array $d
+   *   Normalized settings (TextData::normalize()).
+   * @param array $text
+   *   The text as a render array.
+   * @param \Drupal\Core\Cache\CacheableMetadata $cache
+   *   Cacheability of the result.
+   */
+  public static function wrap(array $d, array $text, CacheableMetadata $cache): array {
     $classes = ['meck-text'];
     // 1.2.0: a narrower block, placed left, in the middle or right.
     // 1.2.1: "reading" (75ch) is one of them.
@@ -443,7 +458,7 @@ final class MeckTextBlock extends BlockBase {
         '#type' => 'container',
         '#attributes' => ['class' => $classes] + ($style ? ['style' => implode('; ', $style)] : []),
         '#post_render' => [[TableRegions::class, 'postRender']],
-        'text' => FormattedText::build($d['text']['value'], $d['text']['format'], 'the Meck Text block'),
+        'text' => $text,
       ],
       '#attached' => ['library' => ['meck_text/text']],
     ];

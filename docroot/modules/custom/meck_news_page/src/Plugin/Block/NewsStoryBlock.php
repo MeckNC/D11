@@ -150,6 +150,25 @@ final class NewsStoryBlock extends BlockBase {
    */
   public static function bodyParts(string $html, string $format, string $langcode, string $story, string $seed): array {
     $text = fn(string $h) => ['#type' => 'processed_text', '#text' => static::titleFrames($h, $story), '#format' => $format, '#langcode' => $langcode];
+    return static::splitVideos($html, $text, $story, $seed);
+  }
+
+  /**
+   * Splits story HTML at its YouTube players (see bodyParts()).
+   *
+   * @param string $html
+   *   The story HTML.
+   * @param callable $text
+   *   Turns a piece of HTML into a render array.
+   * @param string $story
+   *   The story title, for player titles.
+   * @param string $seed
+   *   A value that is unique to the story, for player IDs.
+   *
+   * @return array<int|string, mixed>
+   *   A render array.
+   */
+  public static function splitVideos(string $html, callable $text, string $story, string $seed): array {
     if (!preg_match('~<iframe[^>]+youtu(?:\.be|be\.com|be-nocookie\.com)~i', $html) || !\Drupal::hasService('responsive_youtube.renderer')) {
       return $text($html);
     }

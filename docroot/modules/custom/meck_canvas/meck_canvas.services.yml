@@ -1,0 +1,6 @@
+services:
+  meck_canvas.twig:
+    class: Drupal\meck_canvas\CanvasTwigExtension
+    arguments: ['@module_handler', '@request_stack']
+    tags:
+      - { name: twig.extension }

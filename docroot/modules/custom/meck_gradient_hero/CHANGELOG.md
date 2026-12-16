@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.3 – Dec. 16, 2026
+
+- The component's Heading style has no empty choice any more ("default" instead), so Drupal Canvas
+  can offer it. Saved blocks and how they look do not change.
+
 ## 1.8.2 – Dec. 16, 2026
 
 - Acquia DAM photos are asked for at quality 80 (`ImageSizes::HERO_QUALITY`).

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (Dec. 16, 2026)
+
+- The block's settings are strictly validated, so Drupal Canvas can offer it.
+  Saved blocks and the settings form do not change.
+
 ## 1.2.0 (Dec. 15, 2026)
 
 - Up to 25 panels in one accordion (was 20).

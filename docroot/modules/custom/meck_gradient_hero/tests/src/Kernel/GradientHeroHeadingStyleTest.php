@@ -64,4 +64,14 @@ class GradientHeroHeadingStyleTest extends KernelTestBase {
     $this->assertSame('4', GradientHeroBlock::headingDisplay('4'));
   }
 
+  /**
+   * The component has no empty choice (Drupal Canvas rejects those).
+   */
+  public function testNoEmptyChoice(): void {
+    $definition = \Drupal::service('plugin.manager.sdc')->getDefinition('meck_gradient_hero:meck_gradient_hero');
+    foreach ($definition['props']['properties'] as $name => $prop) {
+      $this->assertNotContains('', $prop['enum'] ?? [], "$name has no empty choice.");
+    }
+  }
+
 }

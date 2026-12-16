@@ -1,0 +1,61 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Text
+status: experimental
+group: MeckNC Components
+description: 'Headings, paragraphs, lists, links, quotes and tables in the County typography. Start with a level 2 heading unless the text sits under one.'
+props:
+  type: object
+  required:
+    - text
+  properties:
+    text:
+      type: string
+      contentMediaType: text/html
+      x-formatting-context: block
+      title: Text
+      examples:
+        - <h2>Request a public record</h2><p>Tell us which record you need.</p>
+    width:
+      type: string
+      title: Width in the column
+      enum: ['100', '75', '67', '50', reading]
+      meta:enum:
+        '100': Fill the column
+        '75': 75%
+        '67': 67%
+        '50': 50%
+        reading: Reading width
+      default: '100'
+      examples:
+        - '100'
+    align:
+      type: string
+      title: Place the block
+      description: 'Where a narrower block sits. The text inside stays left aligned.'
+      enum: [left, center, right]
+      meta:enum:
+        left: Left
+        center: Middle
+        right: Right
+      default: left
+      examples:
+        - left
+    background:
+      type: string
+      title: Background color
+      description: 'The text turns white or black so it stays readable.'
+      enum:
+        - none
+        - county_2027/navy
+        - county_2027/county_blue
+        - county_2027/teal
+        - county_2027/periwinkle
+      meta:enum:
+        none: None
+        county_2027/navy: Navy
+        county_2027/county_blue: County Blue
+        county_2027/teal: Teal
+        county_2027/periwinkle: Periwinkle
+      default: none
+      examples:
+        - none

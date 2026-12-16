@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 – Dec. 16, 2026
+
+- The styled text box can be used by other modules (the Drupal Canvas trial). No change to what
+  pages show.
+
 ## 1.3.0 – Dec. 15, 2026
 
 - Text blocks fill their column (100%) everywhere except on news. New blocks start at 100%, and a

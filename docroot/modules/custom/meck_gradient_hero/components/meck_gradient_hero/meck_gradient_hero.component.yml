@@ -28,9 +28,19 @@ props:
     heading_display:
       type: string
       title: Heading style
-      description: How big the heading looks. Empty is the same as the heading level; 1-6 looks like that level; hidden is for screen readers only.
-      enum: ['', '1', '2', '3', '4', '5', '6', hidden]
-      default: ''
+      description: How big the heading looks. Default is the same as the heading level; 1-6 looks like that level; hidden is for screen readers only.
+      # No empty value: Drupal Canvas rejects an enum that has one.
+      enum: [default, '1', '2', '3', '4', '5', '6', hidden]
+      meta:enum:
+        default: Same as the heading level
+        '1': Looks like H1
+        '2': Looks like H2
+        '3': Looks like H3
+        '4': Looks like H4
+        '5': Looks like H5
+        '6': Looks like H6
+        hidden: Hidden (screen readers only)
+      default: default
     heading_id:
       type: string
       title: Heading ID

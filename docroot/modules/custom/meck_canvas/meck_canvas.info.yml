@@ -1,0 +1,10 @@
+name: 'Meck Canvas'
+type: module
+description: 'Mecklenburg components for Drupal Canvas: news title band, news story and text. They use the same templates and styles as the Layout Builder blocks. Trial only: turn on only where Drupal Canvas is on.'
+package: 'Mecklenburg Components'
+core_version_requirement: ^11.4
+version: '0.1.0'
+dependencies:
+  - canvas:canvas
+  - meck_news_page:meck_news_page
+  - meck_text:meck_text

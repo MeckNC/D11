@@ -76,6 +76,16 @@ final class NewsHeaderBlock extends BlockBase {
     // 1.4.4: no Published date, no date shown (an evergreen page such as
     // Inclement Weather should not show when it was first written).
     $value = $node->hasField('field_published_date') ? (string) ($node->get('field_published_date')->value ?? '') : '';
+    return static::formatDate($value);
+  }
+
+  /**
+   * A saved date (YYYY-MM-DD) as its ISO value and AP style text.
+   *
+   * @return array{iso: string, text: string}|null
+   *   The date, or NULL when it is empty or not a date.
+   */
+  public static function formatDate(string $value): ?array {
     if ($value === '') {
       return NULL;
     }
