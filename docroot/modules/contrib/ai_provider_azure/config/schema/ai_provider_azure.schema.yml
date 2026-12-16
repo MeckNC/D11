@@ -1,0 +1,6 @@
+ai_provider_azure.settings:
+  type: config_object
+  label: 'Azure (none) Settings'
+  mapping:
+    data:
+      type: string

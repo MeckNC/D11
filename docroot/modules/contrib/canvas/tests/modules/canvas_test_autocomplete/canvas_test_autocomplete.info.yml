@@ -1,0 +1,8 @@
+name: 'Canvas Autocomplete in ComponentInstanceForm'
+type: module
+package: Testing
+
+# Information added by Drupal.org packaging script on 2026-12-09
+version: '1.14.1'
+project: 'canvas'
+datestamp: 1796837173
