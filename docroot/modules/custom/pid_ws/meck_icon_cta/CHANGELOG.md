@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 – Dec. 16, 2026
+
+- "No link" option (the Figma "No Link" designs): the cards are plain icon and text items, for a list or to
+  highlight things. No border, card background or hover effect, and no link needed. Off by default, so
+  saved blocks do not change.
+- White circle icon background, for items on a section with a background color.
+
 ## 1.1.0 – Dec. 15, 2026
 
 - The Figma "Icon Text" design: a border in the card color, a light tint and thicker border on hover

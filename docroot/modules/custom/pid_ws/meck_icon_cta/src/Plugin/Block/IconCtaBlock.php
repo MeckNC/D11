@@ -23,6 +23,8 @@ use Drupal\meck_icon_cta\IconCtaData;
 
 /**
  * Icon CTA: square or large icon cards that send people to a page.
+ *
+ * With "No link" they are plain icon and text items, for a list or highlights.
  */
 #[Block(
   id: 'meck_icon_cta_card',
@@ -76,7 +78,13 @@ final class IconCtaBlock extends BlockBase {
     // Fields that only large cards use.
     $parents = [...($form['#parents'] ?? ['settings']), 'section', 'style'];
     $style_input = array_shift($parents) . '[' . implode('][', $parents) . ']';
-    $large = ['invisible' => [':input[name="' . $style_input . '"]' => ['value' => 'square']]];
+    $is_square = [':input[name="' . $style_input . '"]' => ['value' => 'square']];
+    $large = ['invisible' => $is_square];
+    // Fields that only cards with a link use.
+    $no_link = [':input[name="' . substr($style_input, 0, -strlen('[style]')) . '[no_link]"]' => ['checked' => TRUE]];
+    $linked = ['invisible' => $no_link];
+    // A list of conditions means "any of these".
+    $large_linked = ['invisible' => [$is_square, $no_link]];
 
     $form['section'] = [
       '#type' => 'details',
@@ -113,6 +121,12 @@ final class IconCtaBlock extends BlockBase {
       ],
       '#default_value' => $d['style'],
     ];
+    $s['no_link'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('No link: show the cards as plain items, not clickable'),
+      '#default_value' => $d['no_link'],
+      '#description' => $this->t('For a list or to highlight items. The cards have no border, background or hover effect, and need no link.'),
+    ];
     $s['icon_size'] = [
       '#type' => 'select',
       '#title' => $this->t('Icon size'),
@@ -130,9 +144,11 @@ final class IconCtaBlock extends BlockBase {
       '#options' => [
         'none' => $this->t('None'),
         'light' => $this->t('Light circle'),
+        'white' => $this->t('White circle'),
         'solid' => $this->t('Solid circle with a white icon'),
       ],
       '#default_value' => $d['icon_background'],
+      '#description' => $this->t('A white circle only shows on cards with no link, in a section with a background color.'),
     ];
     $s['columns'] = [
       '#type' => 'select',
@@ -161,7 +177,7 @@ final class IconCtaBlock extends BlockBase {
       '#title' => $this->t('Button color'),
       '#options' => ButtonStyles::TONES,
       '#default_value' => $d['tone'],
-      '#states' => $large,
+      '#states' => $large_linked,
     ];
     unset($s);
 
@@ -186,7 +202,7 @@ final class IconCtaBlock extends BlockBase {
     foreach (array_values($rows) as $position => $i) {
       $n = $position + 1;
       $new = !isset($d['cards'][$i]);
-      $form['cards'][$i] = $this->cardForm($n, $d['cards'][$i] ?? IconCtaData::emptyCard(), $new, $large);
+      $form['cards'][$i] = $this->cardForm($n, $d['cards'][$i] ?? IconCtaData::emptyCard(), $new, $large, $linked, $large_linked);
       $form['cards'][$i]['remove'] = [
         '#type' => 'submit',
         '#value' => $this->t('Remove card @n', ['@n' => $n]),
@@ -215,7 +231,7 @@ final class IconCtaBlock extends BlockBase {
   /**
    * The fields of one card.
    */
-  protected function cardForm(int $n, array $card, bool $new, array $large): array {
+  protected function cardForm(int $n, array $card, bool $new, array $large, array $linked, array $large_linked): array {
     $title = $card['text'] !== ''
       ? $this->t('Card @n: @text', ['@n' => $n, '@text' => $card['text']])
       : $this->t('Card @n', ['@n' => $n]);
@@ -245,14 +261,14 @@ final class IconCtaBlock extends BlockBase {
         '#description' => $this->t('Large cards only. Shown left aligned under the text. An empty line starts a new paragraph.'),
         '#states' => $large,
       ],
-      'link' => LinkField::element(['#title' => $this->t('Link')], $card['link']),
+      'link' => LinkField::element(['#title' => $this->t('Link'), '#states' => $linked], $card['link']),
       'button' => [
         '#type' => 'textfield',
         '#title' => $this->t('Button text (optional)'),
         '#description' => $this->t('Large cards only. Leave empty for no button; the whole card is the link either way.'),
         '#default_value' => $card['button'],
         '#maxlength' => 60,
-        '#states' => $large,
+        '#states' => $large_linked,
       ],
     ];
   }
@@ -323,12 +339,15 @@ final class IconCtaBlock extends BlockBase {
    */
   public function blockValidate($form, FormStateInterface $form_state) {
     $cards = $this->submittedCards($form_state);
+    $no_link = (bool) $form_state->getValue(['section', 'no_link']);
     if ($cards === []) {
-      $form_state->setErrorByName('cards', $this->t('Add at least one card: an icon, its text and a link.'));
+      $form_state->setErrorByName('cards', $no_link
+        ? $this->t('Add at least one card: an icon and its text.')
+        : $this->t('Add at least one card: an icon, its text and a link.'));
     }
     $positions = array_flip(array_values(array_filter(array_keys($form['cards'] ?? []), 'is_int')));
     foreach ($cards as $i => $card) {
-      foreach (IconCtaData::cardErrors($card, ($positions[$i] ?? $i) + 1) as $field => $message) {
+      foreach (IconCtaData::cardErrors($card, ($positions[$i] ?? $i) + 1, $no_link) as $field => $message) {
         $form_state->setErrorByName("cards][$i][$field", $message);
       }
     }
@@ -351,8 +370,8 @@ final class IconCtaBlock extends BlockBase {
     $d = $this->data();
     $cards = [];
     foreach ($d['cards'] as $card) {
-      $link = IconCardRenderer::link($card['link']);
-      if ($link === NULL || $card['text'] === '') {
+      $link = $d['no_link'] ? NULL : IconCardRenderer::link($card['link']);
+      if ((!$d['no_link'] && $link === NULL) || $card['text'] === '') {
         continue;
       }
       $out = [
@@ -362,7 +381,7 @@ final class IconCtaBlock extends BlockBase {
       if ($d['style'] !== 'square') {
         $out['body'] = IconCtaData::paragraphs($card['body']);
       }
-      if ($d['style'] !== 'square' && $card['button'] !== '') {
+      if ($link !== NULL && $d['style'] !== 'square' && $card['button'] !== '') {
         // The button names its card, so "Learn More" is never on its own.
         $out['button'] = [
           '#type' => 'meck_button',
@@ -375,7 +394,7 @@ final class IconCtaBlock extends BlockBase {
           ],
         ];
       }
-      else {
+      elseif ($link !== NULL) {
         $out['link'] = $link;
       }
       $cards[] = $out;
@@ -394,6 +413,7 @@ final class IconCtaBlock extends BlockBase {
         'heading_tag' => 'h' . $d['heading_level'],
         'heading_class' => $display === Heading::HIDDEN ? 'visually-hidden' : $heading_class,
         'card_style' => $d['style'],
+        'no_link' => $d['no_link'],
         'icon_size' => $d['icon_size'],
         'icon_background' => $d['icon_background'],
         'columns' => $d['columns'],

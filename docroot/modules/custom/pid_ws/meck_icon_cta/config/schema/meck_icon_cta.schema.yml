@@ -18,12 +18,15 @@ block.settings.meck_icon_cta_card:
         style:
           type: string
           label: 'Card style (square, large or wide)'
+        no_link:
+          type: boolean
+          label: 'No link: plain items, not clickable'
         icon_size:
           type: string
           label: 'Icon size of large cards (l, xl or xxl)'
         icon_background:
           type: string
-          label: 'Icon background (none, light or solid)'
+          label: 'Icon background (none, light, white or solid)'
         columns:
           type: string
           label: 'Cards per row'

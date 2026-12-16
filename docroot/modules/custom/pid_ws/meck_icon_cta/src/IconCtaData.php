@@ -18,7 +18,7 @@ final class IconCtaData {
 
   public const MAX_CARDS = 12;
   public const STYLES = ['square', 'large', 'wide'];
-  public const ICON_BACKGROUNDS = ['none', 'light', 'solid'];
+  public const ICON_BACKGROUNDS = ['none', 'light', 'white', 'solid'];
   public const ICON_SIZES = ['l', 'xl', 'xxl'];
   public const COLUMNS = ['1', '2', '3', '4', '5', '6'];
   public const PHONE_COLUMNS = ['1', '2'];
@@ -41,6 +41,7 @@ final class IconCtaData {
       'heading_level' => '2',
       'heading_display' => '',
       'style' => 'square',
+      'no_link' => FALSE,
       'icon_size' => 'l',
       'icon_background' => 'light',
       'columns' => '4',
@@ -124,6 +125,7 @@ final class IconCtaData {
       'heading_level' => Heading::levelValue($d['heading_level']) ?? '2',
       'heading_display' => static::choice($d['heading_display'], $displays, ''),
       'style' => static::choice($d['style'], self::STYLES, $defaults['style']),
+      'no_link' => !empty($d['no_link']),
       'icon_size' => static::choice($d['icon_size'], self::ICON_SIZES, $defaults['icon_size']),
       'icon_background' => static::choice($d['icon_background'], self::ICON_BACKGROUNDS, $defaults['icon_background']),
       'columns' => static::choice($d['columns'], self::COLUMNS, $defaults['columns']),
@@ -178,8 +180,10 @@ final class IconCtaData {
 
   /**
    * Problems with one cleaned card: field => message.
+   *
+   * Cards in a "No link" block need no link.
    */
-  public static function cardErrors(array $card, int $n): array {
+  public static function cardErrors(array $card, int $n, bool $no_link = FALSE): array {
     $errors = [];
     if ($card['icon'] === '') {
       $errors['icon'] = new TranslatableMarkup('Card @n: pick an icon.', ['@n' => $n]);
@@ -187,7 +191,7 @@ final class IconCtaData {
     if ($card['text'] === '') {
       $errors['text'] = new TranslatableMarkup('Card @n: add the text under the icon.', ['@n' => $n]);
     }
-    if (LinkField::safe($card['link']) === NULL) {
+    if (!$no_link && LinkField::safe($card['link']) === NULL) {
       $errors['link'] = new TranslatableMarkup('Card @n: pick the page the card goes to, or paste a full web address starting with https://.', ['@n' => $n]);
     }
     return $errors;

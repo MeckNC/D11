@@ -107,12 +107,16 @@
   line-height: 1;
 }
 .mict--bg-light .mict__icon,
+.mict--bg-white .mict__icon,
 .mict--bg-solid .mict__icon {
   width: var(--mict-circle);
   height: var(--mict-circle);
   border-radius: 50%;
   background: var(--mict-tint);
   font-size: var(--mict-circle-icon);
+}
+.mict--bg-white .mict__icon {
+  background: #fff;
 }
 .mict--bg-solid .mict__icon {
   background: var(--mict-color);
@@ -198,6 +202,45 @@
   outline-offset: 3px;
 }
 
+/* No link (Figma "No Link"): plain items on the section's background, with no
+   border, card or hover effect. Items line up at the top, so icons stay in
+   a row when some text is longer. */
+.mict--no-link {
+  --mict-gap: 1.125rem;
+}
+.mict--no-link.mict--wide {
+  --mict-gap: 0.75rem;
+}
+.mict--no-link .mict__card,
+.mict--no-link .mict__card:hover,
+.mict--no-link .mict__card:focus-within {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.mict--no-link .mict__card {
+  justify-content: flex-start;
+  padding: 1rem;
+}
+.mict--no-link.mict--square .mict__card {
+  aspect-ratio: auto;
+}
+.mict--no-link.mict--wide .mict__card {
+  min-height: 0;
+}
+.mict--no-link.mict--bg-light .mict__card:hover .mict__icon {
+  background: var(--mict-tint);
+}
+/* On a colored section, the section's own readable text color. */
+.meck-section--has-bg:not(.meck-section--bg-light-neutral) .mict--no-link {
+  --mict-text: var(--meck-section-text, #172c58);
+}
+.meck-section--has-bg:not(.meck-section--bg-light-neutral) .mict--no-link .mict__body,
+.meck-section--has-bg:not(.meck-section--bg-light-neutral) .mict--no-link.mict--bg-none .mict__icon {
+  color: var(--mict-text);
+}
+
 /* Phones and narrow columns. */
 @container (width < 40rem) {
   .mict__grid {
@@ -255,6 +298,31 @@
   /* An icon beside the text needs the full width. */
   .mict--phone-2.mict--wide .mict__grid {
     --mict-cols: 1;
+  }
+}
+/* No link on phones: the design keeps the full-size icons. */
+@container (width < 40rem) {
+  .mict--no-link .mict__card {
+    padding: 1rem;
+    border-radius: 0;
+  }
+  .mict--no-link.mict--phone-2 .mict__card {
+    padding: 1rem 0.5rem;
+  }
+  .mict--no-link.mict--wide .mict__card {
+    gap: 1.5rem;
+    padding: 1rem;
+  }
+  .mict--no-link.mict--square .mict__icon,
+  .mict--no-link.mict--large.mict--icon-l .mict__icon {
+    --mict-icon: 4rem;
+    --mict-circle-icon: 3.1875rem;
+    --mict-circle: 6.25rem;
+  }
+  .mict--no-link.mict--wide .mict__icon {
+    --mict-icon: 3.75rem;
+    --mict-circle-icon: 2.625rem;
+    --mict-circle: 5.25rem;
   }
 }
 /* Small phones: more room for the words. */
