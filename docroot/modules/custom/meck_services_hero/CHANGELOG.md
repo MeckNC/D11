@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5 – Dec. 16, 2026
+
+- Acquia DAM photos are asked for at quality 80 (`ImageSizes::HERO_QUALITY`).
+
 ## 1.1.4 – Dec. 16, 2026
 
 - The image is asked for in the size the screen needs; before, the full-size image was loaded.

@@ -61,8 +61,8 @@ class HeroImageSizesTest extends AcquiaDamKernelTestBase {
     ]);
     $media->save();
     $html = $this->html($media);
-    $this->assertMatchesRegularExpression('~ src="https://[^"]+w=1024"~', $html);
-    $this->assertMatchesRegularExpression('~ srcset="https://[^"]+w=480 480w, [^"]+ 1920w"~', $html);
+    $this->assertMatchesRegularExpression('~ src="https://[^"]+w=1024&amp;quality=80"~', $html);
+    $this->assertMatchesRegularExpression('~ srcset="https://[^"]+w=480&amp;quality=80 480w, [^"]+w=1920&amp;quality=80 1920w"~', $html);
     $this->assertStringContainsString('sizes="(min-width: 48rem) 55vw, 100vw"', $html);
     $this->assertStringContainsString('fetchpriority="high"', $html);
   }

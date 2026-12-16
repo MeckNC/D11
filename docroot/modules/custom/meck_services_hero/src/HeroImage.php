@@ -119,7 +119,7 @@ final class HeroImage {
     if ($srcset !== '') {
       $url .= (str_contains($url, '?') ? '&' : '?') . 'w=1024';
     }
-    return ['#theme' => 'image', '#uri' => $url, '#alt' => $alt, '#attributes' => $attributes + self::srcset($srcset)];
+    return ['#theme' => 'image', '#uri' => ImageSizes::heroQuality($url), '#alt' => $alt, '#attributes' => $attributes + self::srcset(ImageSizes::heroQuality($srcset))];
   }
 
   /**
