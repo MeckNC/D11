@@ -323,6 +323,9 @@ class ConversionTest extends CanvasKernelTestBase {
       '1 headings missing: h2 A',
       '1 embeds missing: iframe /v',
     ], $lost);
+    $skip = static fn(string $id, string $end): array => PageComparer::read("<a href=\"#$id\">Skip</a><p id=\"$end\"></p>");
+    $this->assertSame([], PageComparer::difference($skip('a', 'a'), $skip('b', 'b')));
+    $this->assertSame(['1 links missing: a link within the page'], PageComparer::difference($skip('a', 'a'), $skip('b', 'c')));
     $template->setStatus(TRUE)->save();
 
     $html = $this->page($node);

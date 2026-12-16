@@ -104,6 +104,13 @@ final class PageComparer {
       $classes = preg_split('/\s+/', trim($link->getAttribute('class')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
       sort($classes);
       $facts['link styles'][] = implode(' ', $classes);
+      if (str_starts_with($href, '#') && $href !== '#') {
+        // Skip links: the ID is made up for each page, so only whether it leads
+        // somewhere counts.
+        $target = $dom->getElementById(substr($href, 1));
+        $facts['links'][] = $target ? 'a link within the page' : "$href (leads nowhere)";
+        continue;
+      }
       // The same number, however it is punctuated (tel:311, tel:3-1-1).
       $facts['links'][] = str_starts_with($href, 'tel:') ? 'tel:' . preg_replace('/[\s().-]+/', '', substr($href, 4)) : $href;
     }
