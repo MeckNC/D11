@@ -5,10 +5,10 @@
  *
  * Each card: icon (markup), text, body (paragraphs, large cards), then link
  * (href, attributes, suffix) on the text, or button (a meck_button render
- * array) when the card has one.
+ * array) when the card has one. With no_link, cards have neither.
  */
 #}
-<div class="mict mict--{{ card_style }} mict--icon-{{ icon_size }} mict--bg-{{ icon_background|default('light') }} mict--cols-{{ columns }} mict--phone-{{ phone_columns }}"{% if color %} style="--mict-color: {{ color }}"{% endif %}>
+<div class="mict mict--{{ card_style }} mict--icon-{{ icon_size }} mict--bg-{{ icon_background|default('light') }} mict--cols-{{ columns }} mict--phone-{{ phone_columns }}{{ no_link ? ' mict--no-link' }}"{% if color %} style="--mict-color: {{ color }}"{% endif %}>
   {% if heading %}
     <{{ heading_tag }} class="mict__heading{{ heading_class ? ' ' ~ heading_class }}">{{ heading }}</{{ heading_tag }}>
   {% endif %}

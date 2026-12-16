@@ -117,6 +117,46 @@ class IconCtaKernelTest extends KernelTestBase {
   }
 
   /**
+   * No link: plain items with no link or button, even with saved links.
+   */
+  public function testNoLink(): void {
+    $data = $this->data(['style' => 'wide', 'no_link' => TRUE, 'icon_background' => 'white']);
+    $data['cards'][1]['link'] = '';
+    $html = $this->renderCards($data);
+    $this->assertStringContainsString('mict--bg-white', $html);
+    $this->assertStringContainsString('mict--no-link', $html);
+    $this->assertStringNotContainsString('<a ', $html);
+    $this->assertStringNotContainsString('meck-button', $html);
+    $this->assertStringContainsString('<p class="mict__text">Call us</p>', $html);
+    $this->assertStringContainsString('<p class="mict__text">Pay Taxes</p>', $html);
+    $this->assertStringContainsString('<p>Closed on holidays.</p>', $html);
+    $this->assertSame(['icon', 'text'], array_keys(IconCtaData::cardErrors(IconCtaData::emptyCard(), 1, TRUE)));
+    // Blocks saved before the option keep their links.
+    $this->assertFalse(IconCtaData::normalize($this->data())['no_link']);
+    $this->assertStringNotContainsString('mict--no-link', $this->renderCards($this->data()));
+  }
+
+  /**
+   * The form saves a card without a link only when "No link" is on.
+   */
+  public function testNoLinkForm(): void {
+    foreach ([1 => 0, 0 => 1] as $no_link => $errors) {
+      $block = \Drupal::service('plugin.manager.block')->createInstance('meck_icon_cta_card', []);
+      $state = new FormState();
+      $form = $block->blockForm([], $state);
+      $this->assertSame(':input[name="settings[section][no_link]"]', key($form['cards'][0]['link']['#states']['invisible']));
+      $state->setValues([
+        'section' => ['style' => 'square', 'no_link' => $no_link],
+        'cards' => [['icon' => ['icon' => 'phone', 'style' => 'solid'], 'text' => 'Call us', 'link' => '']],
+      ]);
+      $block->blockValidate($form, $state);
+      $this->assertCount($errors, $state->getErrors());
+      $block->blockSubmit($form, $state);
+      $this->assertSame((bool) $no_link, $block->getConfiguration()['data']['no_link']);
+    }
+  }
+
+  /**
    * The heading's level and its style are separate choices.
    */
   public function testHeading(): void {
