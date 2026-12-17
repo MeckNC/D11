@@ -11,6 +11,7 @@ use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\Core\Routing\RouteProviderInterface;
 use Drupal\node\NodeInterface;
+use Drupal\path_alias\AliasManagerInterface;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -27,6 +28,7 @@ final class PageComparer {
     private readonly RendererInterface $renderer,
     private readonly RequestStack $requestStack,
     private readonly RouteProviderInterface $routeProvider,
+    private readonly AliasManagerInterface $aliasManager,
   ) {}
 
   /**
@@ -85,7 +87,10 @@ final class PageComparer {
    * The words, links, photos, headings and embeds of a page.
    */
   private function facts(array $build): array {
-    return static::read((string) $this->renderer->renderInIsolation($build));
+    $facts = static::read((string) $this->renderer->renderInIsolation($build));
+    // /node/12 and that page's friendly address are the same link.
+    $facts['links'] = array_map(fn(string $link): string => preg_match('~^/(node|media|taxonomy/term)/\d+$~', $link) ? $this->aliasManager->getAliasByPath($link) : $link, $facts['links']);
+    return $facts;
   }
 
   /**

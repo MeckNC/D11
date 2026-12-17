@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 – Dec. 16, 2026
+
+- New component: County form (a go.mecknc.gov form, by number). Embed code blocks that hold one
+  convert to it; other embed code is reported.
+- Fixed: the news title band failed on stories whose Published date has a time. It now reads the
+  story's own date.
+- The page comparison treats /node/12 and that page's friendly address as the same link.
+
 ## 0.5.0 – Dec. 16, 2026
 
 - New components: Icon cards, Icon card, Extra link, CTA cards and CTA card.

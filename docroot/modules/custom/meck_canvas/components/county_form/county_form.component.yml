@@ -1,0 +1,17 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: County form
+status: experimental
+group: MeckNC Components
+description: A form from go.mecknc.gov, such as an email sign-up. Enter the form's number.
+props:
+  type: object
+  required:
+    - form_id
+  properties:
+    form_id:
+      type: integer
+      title: Form number
+      description: The number after "id=" in the form's embed code.
+      minimum: 1
+      examples:
+        - 3

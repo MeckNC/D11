@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.5 – Dec. 16, 2026
+
+- Photos from Acquia DAM use their DAM description as alt text, as in every Meck component. The
+  Hero used the photo's file name when the DAM alt text field was empty.
+
 ## 1.4.4 – Dec. 16, 2026
 
 - Acquia DAM photos are asked for at quality 80 (`ImageSizes::HERO_QUALITY`).

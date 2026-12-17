@@ -165,9 +165,6 @@ final class TemplateBuilder {
     ];
     $title = ['title' => $link('title␞␟value')];
     $header = $title + ['show_share' => TRUE];
-    if ($has('field_published_date')) {
-      $header['date'] = $link('field_published_date␞␟value');
-    }
     $story = $title;
     if ($has('field_details')) {
       $story['body'] = $link('field_details␞␟processed');

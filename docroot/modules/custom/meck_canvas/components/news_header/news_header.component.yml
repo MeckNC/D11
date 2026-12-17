@@ -17,7 +17,7 @@ props:
       type: string
       format: date
       title: Published date
-      description: 'Shown in AP style. Leave empty to show no date.'
+      description: "Shown in AP style. Leave empty to show the story's own Published date."
       examples:
         - '2026-12-16'
     show_share:

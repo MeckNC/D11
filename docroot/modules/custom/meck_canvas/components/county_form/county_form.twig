@@ -1,0 +1,13 @@
+{#
+/**
+ * @file
+ * A go.mecknc.gov form.
+ *
+ * Only the form's number can be set, so no other script can be added here.
+ * Any other embed code needs the Embed code block and its permission.
+ */
+#}
+{% set number = form_id|default(0)|number_format(0, '', '') %}
+{% if number > 0 %}
+<div class="meck-embed-code"><div class="meck-embed"><script src="https://go.mecknc.gov/form/generate.js?id={{ number }}"></script></div></div>
+{% endif %}

@@ -10,6 +10,7 @@ use Drupal\Core\StreamWrapper\StreamWrapperManager;
 use Drupal\file\FileInterface;
 use Drupal\file\Plugin\Field\FieldType\FileItem;
 use Drupal\image\Entity\ImageStyle;
+use Drupal\meck_component_base\AltText;
 use Drupal\meck_component_base\ImageSizes;
 use Drupal\media\MediaInterface;
 use Drupal\media\MediaTypeInterface;
@@ -442,6 +443,10 @@ final class MeckHeroMedia {
    * thumbnail alt.
    */
   public static function mediaAlt(MediaInterface $media): string {
+    // A DAM photo's alt text is its DAM description, as in every component.
+    if (AltText::isDam($media) && ($alt = AltText::mediaAlt($media)) !== '') {
+      return $alt;
+    }
     if ($media->hasField(static::DAM_ALT_FIELD)) {
       $alt = trim((string) $media->get(static::DAM_ALT_FIELD)->value);
       if ($alt !== '') {

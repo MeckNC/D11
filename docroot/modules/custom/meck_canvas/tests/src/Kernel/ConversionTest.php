@@ -70,7 +70,7 @@ class ConversionTest extends CanvasKernelTestBase {
       NodeType::create(['type' => $type, 'name' => $type])->save();
     }
     $this->addField('meck_news', 'field_details', 'text_with_summary');
-    $this->addField('meck_news', 'field_published_date', 'datetime', ['datetime_type' => 'date']);
+    $this->addField('meck_news', 'field_published_date', 'datetime', ['datetime_type' => 'datetime']);
     $this->addField('meck_news', 'field_image', 'entity_reference', ['target_type' => 'media'], [
       'handler' => 'default:media',
       'handler_settings' => ['target_bundles' => ['image' => 'image']],
@@ -159,7 +159,7 @@ class ConversionTest extends CanvasKernelTestBase {
     $node = Node::create([
       'type' => 'meck_news',
       'title' => 'Library & more',
-      'field_published_date' => '2025-04-02',
+      'field_published_date' => '2025-04-02T14:44:35',
       'field_details' => ['value' => '<h2>Hours</h2><table><tr><td>9</td></tr></table><iframe src="https://example.org/v"></iframe>', 'format' => 'full_html'],
       'field_image' => $this->photo()->id(),
       'field_news_buttons' => [['uri' => 'https://example.org/one', 'title' => 'One'], ['uri' => 'https://example.org/two', 'title' => 'Two']],
@@ -217,6 +217,9 @@ class ConversionTest extends CanvasKernelTestBase {
           'gradient_side' => 'right',
           'button_label' => 'Find help',
           'button_uri' => 'https://example.org/help',
+        ], 2),
+        $this->placed('meck_embed_code', [
+          'code' => '<div class="meck-embed"><script type="text/javascript" src="https://go.mecknc.gov/form/generate.js?id=3"></script></div>',
         ], 2),
         $this->placed('meck_icon_card', [
           'data' => [
@@ -341,6 +344,7 @@ class ConversionTest extends CanvasKernelTestBase {
     $this->assertStringContainsString('href="https://example.org/help"', $html);
     $this->assertStringContainsString('meck-button-block--center', $html);
     $this->assertSame(2, substr_count($html, 'class="mic__card"'));
+    $this->assertStringContainsString('src="https://go.mecknc.gov/form/generate.js?id=3"', $html);
     $this->assertStringContainsString('--mic-c: var(--meck-county-2027-navy', $html);
     $this->assertStringContainsString('mic__also-link', $html);
     $this->assertStringContainsString('All of them', $html);
@@ -367,6 +371,13 @@ class ConversionTest extends CanvasKernelTestBase {
     \Drupal::service('module_installer')->install($blocks);
     foreach ($blocks as $block) {
       $this->assertNotNull(\Drupal::entityTypeManager()->getStorage('component')->load("block.$block"), $block);
+    }
+    // Other scripts are never carried over.
+    foreach (['https://evil.example/form/generate.js?id=3', 'https://go.mecknc.gov/form/generate.js?id=3"></script><script src="https://evil.example/x.js'] as $src) {
+      $result = \Drupal::service('meck_canvas.layout_converter')->convertSections([
+        new Section('meck_one_column', [], [$this->placed('meck_embed_code', ['code' => "<script src=\"$src\"></script>"])]),
+      ]);
+      $this->assertSame(['its embed code is not a go.mecknc.gov form'], $result['problems']);
     }
     // Older saved settings are completed, with what was saved kept.
     $result = \Drupal::service('meck_canvas.layout_converter')->convertSections([

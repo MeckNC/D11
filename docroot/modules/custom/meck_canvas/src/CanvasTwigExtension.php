@@ -73,16 +73,20 @@ final class CanvasTwigExtension extends AbstractExtension {
         $buttons[] = ['label' => $label, 'url' => $url];
       }
     }
-    // No buttons of its own: the ones saved with the story.
-    $story = $buttons === [] ? $this->story() : NULL;
-    if ($story) {
+    // No buttons or date of its own: the ones saved with the story.
+    $story = $this->story();
+    if ($story && $buttons === []) {
       $buttons = NewsHeaderBlock::buttons($story);
+    }
+    $date = NewsHeaderBlock::formatDate(trim((string) ($props['date'] ?? '')));
+    if ($story && $date === NULL) {
+      $date = NewsHeaderBlock::date($story);
     }
     $build = [
       '#cache' => ['contexts' => ShownPage::CONTEXTS, 'tags' => $story?->getCacheTags() ?? []],
       '#theme' => 'meck_news_header',
       '#title' => $title,
-      '#date' => NewsHeaderBlock::formatDate(trim((string) ($props['date'] ?? ''))),
+      '#date' => $date,
       '#buttons' => $buttons,
       '#attached' => ['library' => ['meck_news_page/news_page']],
     ];

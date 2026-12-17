@@ -182,6 +182,7 @@ final class LayoutConverter {
       'meck_hero' => $this->hero($c, $parent, $slot),
       'meck_gradient_hero' => $this->gradientHero($c, $parent, $slot),
       'meck_button_block' => $this->buttons($c, $parent, $slot),
+      'meck_embed_code' => $this->embedCode($c, $parent, $slot),
       'meck_icon_card' => $this->iconCards($c, $parent, $slot),
       'meck_cta' => $this->ctaCards($c, $parent, $slot),
       'meck_quick_links' => $this->quickLinks($c, $parent, $slot),
@@ -386,6 +387,23 @@ final class LayoutConverter {
     }
     $this->choice($inputs, 'buttons', 'align', $d['align']);
     $this->add('sdc.meck_canvas.buttons', $inputs, $parent, $slot);
+  }
+
+  /**
+   * Embed code: only a go.mecknc.gov form has a match.
+   */
+  private function embedCode(array $c, string $parent, string $slot): void {
+    $code = trim((string) ($c['code'] ?? ''));
+    if ($code === '') {
+      $this->notes[] = 'an empty embed code block was left out';
+      return;
+    }
+    $form = '~^(?:<div class="meck-embed">\s*)?<script(?: type="text/javascript")? src="(?:https:)?//go\.mecknc\.gov/form/generate\.js\?id=(\d+)"(?: type="text/javascript")?>\s*</script>(?:\s*</div>)?$~';
+    if (!preg_match($form, $code, $match)) {
+      $this->problems[] = 'its embed code is not a go.mecknc.gov form';
+      return;
+    }
+    $this->add('sdc.meck_canvas.county_form', ['form_id' => (int) $match[1]], $parent, $slot);
   }
 
   /**
