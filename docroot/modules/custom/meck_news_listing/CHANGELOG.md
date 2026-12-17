@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.4 – Dec. 17, 2026
+
+- Turning off "Show the View all link" is saved. Before, the box came back checked.
+
 ## 1.5.3 – Dec. 16, 2026
 
 - `CardImage` also returns the image's smaller sizes (`srcset`). An uploaded image comes from an
