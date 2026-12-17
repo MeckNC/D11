@@ -92,8 +92,10 @@ final class CanvasTwigExtension extends AbstractExtension {
     ];
     $request = $this->requestStack->getCurrentRequest();
     if (($props['show_share'] ?? TRUE) && $request && $this->moduleHandler->moduleExists('meck_event_page')) {
-      // The page's address without its query string.
-      $url = $request->getSchemeAndHttpHost() . $request->getBaseUrl() . $request->getPathInfo();
+      // The story's own address, else the page's without its query string.
+      $url = $story
+        ? $story->toUrl('canonical', ['absolute' => TRUE])->toString(TRUE)->getGeneratedUrl()
+        : $request->getSchemeAndHttpHost() . $request->getBaseUrl() . $request->getPathInfo();
       $id = 'meck-news-share-' . substr(Crypt::hashBase64($url), 0, 8);
       $build['#share_id'] = $id;
       $build['#share_dialog'] = [

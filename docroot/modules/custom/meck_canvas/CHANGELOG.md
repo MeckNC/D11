@@ -6,6 +6,7 @@
   convert to it; other embed code is reported.
 - Fixed: the news title band failed on stories whose Published date has a time. It now reads the
   story's own date.
+- Share on a news story uses the story's own address.
 - The page comparison treats /node/12 and that page's friendly address as the same link.
 
 ## 0.5.0 – Dec. 16, 2026
