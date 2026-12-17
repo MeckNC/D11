@@ -8,7 +8,10 @@ use Drupal\acquia_dam\Plugin\Field\FieldType\ImageFieldType;
 use Drupal\canvas\PropShape\CandidateStorablePropShape;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\meck_canvas\DamImageItem;
+use Drupal\meck_canvas\TemplateBuilder;
+use Drupal\node\NodeInterface;
 
 /**
  * Adapts Drupal Canvas to the County sites.
@@ -22,7 +25,10 @@ final class CanvasHooks {
    */
   public const FORMATS = ['full_html', 'filtered_html', 'simple', 'meck_safe_embed'];
 
-  public function __construct(private readonly EntityTypeManagerInterface $entityTypeManager) {}
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly RouteMatchInterface $routeMatch,
+  ) {}
 
   /**
    * Implements hook_canvas_storable_prop_shape_alter().
@@ -54,6 +60,23 @@ final class CanvasHooks {
   public function damAltText(array &$info): void {
     if (($info['acquia_dam:image']['class'] ?? '') === ImageFieldType::class) {
       $info['acquia_dam:image']['class'] = DamImageItem::class;
+    }
+  }
+
+  /**
+   * Implements hook_ENTITY_TYPE_build_defaults_alter() for nodes.
+   *
+   * Canvas shows a page without the theme's page template, which prints the
+   * title band: breadcrumb, title, summary and title buttons, in the page's
+   * title color or hidden. Canvas pages use that template too. The Canvas
+   * editor shows the sections only.
+   */
+  #[Hook('node_build_defaults_alter')]
+  public function pageTemplate(array &$build, NodeInterface $node, string $view_mode): void {
+    if ($view_mode === 'full' && !isset($build['#theme'])
+      && in_array($node->bundle(), [...TemplateBuilder::PAGES, ...TemplateBuilder::FIELDS], TRUE)
+      && $this->routeMatch->getRouteObject()?->getOption('_canvas_use_template_draft') !== TRUE) {
+      $build['#theme'] = 'node';
     }
   }
 

@@ -357,10 +357,44 @@ class ConversionTest extends CanvasKernelTestBase {
     // The old layout is untouched.
     $this->assertCount(2, Node::load($node->id())->get('layout_builder__layout')->getSections());
 
-    // A page without sections of its own shows the template's title section.
-    $new = Node::create(['type' => 'meck_page', 'title' => 'New page']);
-    $new->save();
-    $this->assertStringContainsString('New page</h1>', $this->page($new));
+  }
+
+  /**
+   * Canvas pages keep the theme's title band, with one main heading.
+   */
+  public function testTitleBand(): void {
+    $this->addField('meck_page', 'field_summary', 'string_long');
+    \Drupal::service('module_installer')->install(['components', 'config_split', 'meck_typography']);
+    \Drupal::service('theme_installer')->install(['meck_uswds']);
+    \Drupal::theme()->setActiveTheme(\Drupal::service('theme.initialization')->initTheme('meck_uswds'));
+    $node = Node::create(['type' => 'meck_page', 'title' => 'Records & more', 'field_summary' => 'Ask for a record.']);
+    $title = $this->placed('meck_layouts_page_title', ['context_mapping' => ['entity' => 'layout_builder.entity']]);
+    $text = $this->placed('meck_text', ['data' => ['text' => ['value' => '<p>Fees</p>', 'format' => 'full_html']]], 1);
+    $node->set('layout_builder__layout', [new Section('meck_one_column', [], [$title, $text])]);
+    $node->save();
+    $bare = Node::create(['type' => 'meck_page', 'title' => 'New page']);
+    $bare->save();
+    $band = static function (string $html): string {
+      preg_match('~<header class="meck-node-title.*?</header>~s', $html, $match);
+      return preg_replace('/\s+/', ' ', $match[0] ?? '');
+    };
+    $before = $this->page($node);
+    $this->assertStringContainsString('Ask for a record.', $band($before));
+
+    $template = \Drupal::service('meck_canvas.template_builder')->build('meck_page');
+    \Drupal::entityTypeManager()->getStorage('node')->resetCache();
+    $node = Node::load($node->id());
+    $node->set(TemplateBuilder::FIELD, \Drupal::service('meck_canvas.layout_converter')->convert($node)['tree'])->save();
+    $template->setStatus(TRUE)->save();
+    $after = $this->page($node);
+    $this->assertStringNotContainsString('data-layout-builder', $after);
+    $this->assertStringContainsString('Fees', $after);
+    $this->assertSame($band($before), $band($after));
+    $this->assertSame(1, substr_count($after, '<h1'));
+    // A page without sections of its own still has its title.
+    $html = $this->page($bare);
+    $this->assertStringContainsString('New page</h1>', $band($html));
+    $this->assertSame(1, substr_count($html, '<h1'));
   }
 
   /**

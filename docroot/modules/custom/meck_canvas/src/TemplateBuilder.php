@@ -126,24 +126,17 @@ final class TemplateBuilder {
   }
 
   /**
-   * Section pages: the title section until a page has its own sections.
+   * Section pages: one area for the page's own sections.
+   *
+   * The title band above it comes from the theme.
    *
    * @return array{0: array, 1: array}
    *   The components and the exposed area.
    */
   private function pageTree(): array {
     $area = 'b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d001';
-    $section = 'b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d002';
     return [
-      [
-        $this->item('sdc.meck_canvas.page_content', [], $area),
-        $this->item('sdc.meck_layouts.meck_full_width', [
-          'bg_color' => 'county_2020/purple',
-          'spacing_outer' => 'remove',
-          'spacing_inner' => 'md',
-        ], $section, $area, 'content'),
-        $this->item('sdc.meck_canvas.page_title', [], 'b0a3a8ce-7f3c-4a53-9d0b-6f6a52c0d003', $section, 'column_one'),
-      ],
+      [$this->item('sdc.meck_canvas.page_content', [], $area)],
       [
         self::FIELD => ['component_uuid' => $area, 'slot_name' => 'content', 'label' => 'Page content'],
       ],

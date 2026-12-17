@@ -149,11 +149,18 @@ final class ContentTwigExtension extends AbstractExtension {
 
   /**
    * The title of the page being shown (or previewed in Canvas).
+   *
+   * Nothing when the theme's title band already shows it, so a page has one
+   * main heading.
    */
   public function pageTitle(): array {
     $node = ShownPage::get($this->routeMatch);
     $title = $node ? (string) $node->label() : (string) $this->t('Page title');
     $build = ['#cache' => ['contexts' => ShownPage::CONTEXTS, 'tags' => $node?->getCacheTags() ?? []]];
+    if ($this->routeMatch->getRouteName() === 'entity.node.canonical'
+      && function_exists('_meck_uswds_has_node_title') && _meck_uswds_has_node_title($node)) {
+      return $build;
+    }
     return $build + [
       '#type' => 'component',
       '#component' => 'meck_layouts:meck_page_title',

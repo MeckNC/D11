@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 – Dec. 16, 2026
+
+- Fixed: section pages lost their title band (breadcrumb, summary, title buttons and title color) in
+  Drupal Canvas and showed a plain title. Canvas pages now use the theme's page template, as Layout
+  Builder pages do.
+- A new page starts with the title band and an empty content area. The purple title section is gone.
+
 ## 0.5.1 – Dec. 16, 2026
 
 - New component: County form (a go.mecknc.gov form, by number). Embed code blocks that hold one
