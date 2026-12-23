@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 – Dec. 23, 2026
+
+- A 4:3 preview image no longer runs over the title below the video.
+- Space between a heading or text block and the video under it.
+
 ## 1.3.1 – Dec. 10, 2026
 
 - Editoria11y: the facade poster image is decorative (`role="presentation"`); the play button names the video.
