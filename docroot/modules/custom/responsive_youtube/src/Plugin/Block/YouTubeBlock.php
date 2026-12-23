@@ -66,7 +66,8 @@ final class YouTubeBlock extends BlockBase implements ContainerFactoryPluginInte
       ...Heading::defaults(),
       'video' => VideoData::defaults(),
       'display' => VideoData::displayDefaults(),
-      // Full width unless the editor picks 75%, 67% or 50% ("Width" menu).
+      // A block saved without a width fills its column. New blocks start at
+      // 75% in the form (blockForm()), so saved videos never change.
       'width' => 'full',
     ] + parent::defaultConfiguration();
   }
@@ -107,7 +108,9 @@ final class YouTubeBlock extends BlockBase implements ContainerFactoryPluginInte
     ] + DisplayForm::elements($this->configuration['display']);
     // 1.3.0 (Mike, Dec. 9, 2026): the shared width and placement, as on the
     // Meck Text block.
-    $form += BlockWidth::elements($this->configuration['width'] ?? 'full', $this->configuration['place'] ?? NULL, $this->t('video'));
+    // 1.4.0: a new video (no URL yet) starts at 75%, on the left.
+    $new = trim((string) ($this->configuration['video']['url'] ?? '')) === '';
+    $form += BlockWidth::elements($new ? '75' : ($this->configuration['width'] ?? 'full'), $new ? 'left' : ($this->configuration['place'] ?? NULL), $this->t('video'));
     return $form;
   }
 

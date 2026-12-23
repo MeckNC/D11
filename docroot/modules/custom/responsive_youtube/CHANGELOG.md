@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 – Dec. 23, 2026
+
+- A new video starts at 75% of its column, on the left. Saved videos keep their width. In a section with
+  two or more columns, pick 100% so the video fills its column.
+- `scripts/meck-video-width.php` sets the videos already on a site: 75% on their own, 100% in columns.
+
 ## 1.3.2 – Dec. 23, 2026
 
 - A 4:3 preview image no longer runs over the title below the video.
