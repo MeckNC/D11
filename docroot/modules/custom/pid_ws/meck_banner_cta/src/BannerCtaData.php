@@ -62,7 +62,7 @@ final class BannerCtaData {
     return [
       'heading' => '',
       'heading_level' => '2',
-      'heading_display' => '1',
+      'heading_display' => '3',
       'subheading' => '',
       'button_text' => '',
       'link' => '',

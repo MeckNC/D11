@@ -7,11 +7,14 @@
  * token the theme's heading styles (.meckco-heading-N) read.
  */
 #}
-<div class="mbcta"{% if background %} style="--mbcta-bg: {{ background }}"{% endif %}>
+{# The subheading is one size below the heading; from size 3 down the button is the normal size too (1.1.0). #}
+{% set size = heading_class|default('meckco-heading-3')|replace({'meckco-heading-': ''})|trim %}
+{% set size = size matches '/^[1-6]$/' ? size : 3 %}
+<div class="mbcta{{ size >= 3 ? ' mbcta--compact' }}"{% if background %} style="--mbcta-bg: {{ background }}"{% endif %}>
   <div class="mbcta__inner">
     <{{ heading_tag|default('h2') }} class="mbcta__heading {{ heading_class }}"{% if heading_color %} style="--meck-heading-color: {{ heading_color }}"{% endif %}>{{ heading }}</{{ heading_tag|default('h2') }}>
     {% if subheading %}
-      <p class="mbcta__subheading meckco-heading-2"{% if subheading_color %} style="--meck-heading-color: {{ subheading_color }}"{% endif %}>{{ subheading }}</p>
+      <p class="mbcta__subheading meckco-heading-{{ min(size + 1, 6) }}"{% if subheading_color %} style="--meck-heading-color: {{ subheading_color }}"{% endif %}>{{ subheading }}</p>
     {% endif %}
     {% block button %}{% endblock %}
   </div>

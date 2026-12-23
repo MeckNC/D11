@@ -17,6 +17,10 @@
 .meck-block-width--50 {
   max-width: 50%;
 }
+/* A fixed limit (1.7.1): never wider than 650px, whatever the column. */
+.meck-block-width--650 {
+  max-width: 650px;
+}
 .meck-block-width--place-left {
   margin-inline: 0 auto;
 }

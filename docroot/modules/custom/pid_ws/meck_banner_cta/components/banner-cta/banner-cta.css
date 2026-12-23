@@ -3,8 +3,8 @@
  *
  * The banner fills the section or column it is placed in: edge to edge in a
  * Meck full width section with inner spacing None. Text sizes come from
- * MeckNC Typography (.meckco-heading-N); the subheading looks like level 2,
- * which is Figma's 32px on 40px.
+ * MeckNC Typography (.meckco-heading-N); the subheading is one size below the
+ * heading (size 2 under a size 1 heading is Figma's 32px on 40px).
  */
 .mbcta {
   box-sizing: border-box;
@@ -49,7 +49,8 @@
   .mbcta .mbcta__subheading {
     margin-block-start: 1.25rem;
   }
-  .mbcta .mbcta__button.meck-button {
+  /* Beside a size 3 or smaller heading the button keeps its normal size. */
+  .mbcta:not(.mbcta--compact) .mbcta__button.meck-button {
     min-width: 230px;
     min-height: 65px;
     margin-block-start: 2rem;
