@@ -23,6 +23,7 @@ class BlockWidthTest extends UnitTestCase {
    */
   public function testNormalize(): void {
     $this->assertSame('75', BlockWidth::width(75));
+    $this->assertSame('650', BlockWidth::width('650'));
     $this->assertSame('full', BlockWidth::width('text'));
     $this->assertSame('full', BlockWidth::width(NULL));
     $this->assertSame('right', BlockWidth::place('right', '50'));
@@ -45,6 +46,7 @@ class BlockWidthTest extends UnitTestCase {
     $this->assertSame(['meck-block-width', 'meck-block-width--67', 'meck-block-width--place-right'], $wrapped['#attributes']['class']);
     $this->assertSame(['meck_component_base/block_width'], $wrapped['#attached']['library']);
     $this->assertSame($build, $wrapped['content']);
+    $this->assertContains('meck-block-width--650', BlockWidth::wrap($build, '650', 'left')['#attributes']['class']);
     $this->assertContains('meck-block-width--place-center', BlockWidth::wrap($build, '75')['#attributes']['class']);
   }
 

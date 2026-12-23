@@ -10,11 +10,11 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
  * Width in the column and placement for a block (1.6.9, Mike, Dec. 9, 2026).
  *
  * The same two settings as the Meck Text block: "Width in the column"
- * (100%, 75%, 67% or 50%) and "Place the block" (Left, Middle or Right).
+ * (100%, 75%, 67%, 50% or up to 650 pixels) and "Place the block" (Left, Middle or Right).
  * Used by the Google Map, Photo Gallery and YouTube video blocks. On phones
  * (up to 640px) a block always fills its column.
  *
- * Stored values: width "full", "75", "67" or "50"; place "left", "center"
+ * Stored values: width "full", "75", "67", "50" or "650"; place "left", "center"
  * or "right". A narrower block saved before placement existed stays
  * centered, as it was. The Google Map's "Same width as the text" (text) is
  * read as full width.
@@ -39,6 +39,7 @@ final class BlockWidth {
       '75' => new TranslatableMarkup('75%'),
       '67' => new TranslatableMarkup('67%'),
       '50' => new TranslatableMarkup('50%'),
+      '650' => new TranslatableMarkup('Up to 650 pixels'),
     ];
   }
 

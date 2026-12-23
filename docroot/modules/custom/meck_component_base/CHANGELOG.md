@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1 – Dec. 23, 2026
+
+- "Width in the column" (`BlockWidth`): "Up to 650 pixels", for a video, map or gallery that should not grow
+  past 650px in a wide column.
+
 ## 1.7.0 – Dec. 16, 2026
 
 - Design tokens for cards and icons in `css/tokens.css`, on every page: space, corners, card padding, gaps

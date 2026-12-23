@@ -60,8 +60,8 @@ class BannerCtaKernelTest extends KernelTestBase {
    */
   public function testRender(): void {
     $html = $this->renderBanner($this->data());
-    $this->assertMatchesRegularExpression('~<h2 class="mbcta__heading meckco-heading-1"[^>]*>Look Up</h2>~', $html);
-    $this->assertMatchesRegularExpression('~<p class="mbcta__subheading meckco-heading-2"[^>]*>Your NC Voter~', $html);
+    $this->assertMatchesRegularExpression('~<h2 class="mbcta__heading meckco-heading-3"[^>]*>Look Up</h2>~', $html);
+    $this->assertMatchesRegularExpression('~<p class="mbcta__subheading meckco-heading-4"[^>]*>Your NC Voter~', $html);
     $this->assertSame(1, substr_count($html, '<a '));
     $this->assertMatchesRegularExpression('~<a [^>]*href="[^"]*/vote"[^>]*>Call to Action</a>~', $html);
     $this->assertStringContainsString('meck-button--solid meck-button--navy', $html);
