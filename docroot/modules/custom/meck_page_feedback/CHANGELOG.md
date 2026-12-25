@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 1.4.3 – Dec. 25, 2026
+
+- Phones: the widget is centered again, with the same space on both sides. It sat against the left
+  edge with a gap on the right.
+- When the theme draws an H2 accent bar on the question and the thank-you (as in D11_Canvas), it
+  starts under the heading's first letter. A heading that wraps is left-aligned.
+- Same version as in D11_Canvas. 1.4.2 there is a Drupal Canvas change that these sites don't need.
+
 ## 1.4.1 – Dec. 12, 2026
 
 - #986: the question and thank-you headings are H2s at the MeckNC Typography H2 size (they were
