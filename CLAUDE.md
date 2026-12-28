@@ -31,6 +31,9 @@ settings forms), new or changed.
 
 ## Other house rules
 
+- No Acquia CMS starter kit (Mike's rule, Dec. 28, 2026): never add a
+  `drupal/acquia_cms_*` package or module back. Acquia DAM, Connector, Purge
+  and Optimize are separate and stay.
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.
