@@ -28,6 +28,7 @@ final class StarterKitRemovalTest extends KernelTestBase {
     $set('workbench_email.workbench_email_template.x', ['id' => 'x', 'third_party_settings' => ['acquia_cms_common' => ['workflow_id' => 'editorial'], 'other' => ['a' => 1]], 'dependencies' => ['config' => ['user.role.a'], 'module' => ['acquia_cms_common']]]);
     $set('views.view.search', ['id' => 'search', 'display' => ['default' => ['display_options' => ['empty' => ['main_listing_pages_view' => ['field' => 'main_listing_pages_view', 'plugin_id' => 'main_listing_pages_view', 'content' => ['value' => 'None.', 'format' => 'x']]]]]]]);
     $set('password_policy.password_policy.acquia_cms', ['id' => 'acquia_cms', 'label' => 'Acquia CMS', 'policy_constraints' => [['id' => 'password_length']]]);
+    $set('system.theme.global', ['logo' => ['path' => 'public://media-icons/acquia_cms_logo.png', 'use_default' => FALSE], 'favicon' => ['path' => 'public://ours.ico', 'use_default' => FALSE]]);
     $set('acquia_cms_common.settings', ['acquia_cms_https' => 1]);
     $untouched = ['id' => 'y', 'dependencies' => ['module' => ['media']], 'third_party_settings' => []];
     $set('media.type.y', $untouched);
@@ -48,6 +49,7 @@ final class StarterKitRemovalTest extends KernelTestBase {
     $this->assertSame(['id' => 'x', 'third_party_settings' => ['other' => ['a' => 1]], 'dependencies' => ['config' => ['user.role.a']]], $get('workbench_email.workbench_email_template.x'));
     $area = $get('views.view.search')['display']['default']['display_options']['empty']['main_listing_pages_view'];
     $this->assertSame(['area', 'text', 'None.'], [$area['field'], $area['plugin_id'], $area['content']['value']]);
+    $this->assertSame(['logo' => ['path' => '', 'use_default' => TRUE], 'favicon' => ['path' => 'public://ours.ico', 'use_default' => FALSE]], $get('system.theme.global'));
     $this->assertSame($untouched, $get('media.type.y'));
     $this->assertSame([], $get('password_policy.password_policy.acquia_cms'));
     $this->assertSame('password_length', $get('password_policy.password_policy.mecknc')['policy_constraints'][0]['id']);

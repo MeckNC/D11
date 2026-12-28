@@ -41,8 +41,8 @@ final class StarterKitRemoval {
     }
     if ($name === 'system.theme.global' || str_ends_with($name, '.settings')) {
       foreach (['logo', 'favicon'] as $picture) {
-        if (str_contains((string) ($data[$picture]['path'] ?? ''), 'contrib/' . rtrim(self::PREFIX, '_') . '/')) {
-          // The file is in a folder that no longer exists.
+        if (str_contains((string) ($data[$picture]['path'] ?? ''), rtrim(self::PREFIX, '_'))) {
+          // The starter kit's own logo.
           $data[$picture]['path'] = '';
           $data[$picture]['use_default'] = TRUE;
         }
