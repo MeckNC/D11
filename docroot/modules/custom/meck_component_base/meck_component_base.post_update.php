@@ -34,3 +34,13 @@ function meck_component_base_post_update_dam_image_asset_description_hide_widget
 function meck_component_base_post_update_sitemap_content_types(): string {
   return \Drupal\meck_component_base\Sitemap::apply();
 }
+
+/**
+ * Takes the Acquia CMS starter kit off the site, keeps its media types (1.8.0).
+ */
+function meck_component_base_post_update_starter_kit_removal(): string {
+  $done = \Drupal\meck_component_base\StarterKitRemoval::run();
+  return $done['modules']
+    ? 'Removed: ' . implode(', ', $done['modules']) . '. Kept and released: ' . count($done['released']) . ' settings.'
+    : 'The starter kit was not on this site.';
+}

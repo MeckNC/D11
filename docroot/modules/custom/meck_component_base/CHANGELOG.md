@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0 – Dec. 28, 2026
+
+- Takes the Acquia CMS starter kit (Common, Document, Image) off a site with `drush updb`. The Image and Document
+  media types, their fields, image styles, DAM image layouts, emails and password rules stay.
+
 ## 1.7.1 – Dec. 23, 2026
 
 - "Width in the column" (`BlockWidth`): "Up to 650 pixels", for a video, map or gallery that should not grow
