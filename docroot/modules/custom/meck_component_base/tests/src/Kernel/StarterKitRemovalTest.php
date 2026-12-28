@@ -49,7 +49,7 @@ final class StarterKitRemovalTest extends KernelTestBase {
     $this->assertSame(['id' => 'x', 'third_party_settings' => ['other' => ['a' => 1]], 'dependencies' => ['config' => ['user.role.a']]], $get('workbench_email.workbench_email_template.x'));
     $area = $get('views.view.search')['display']['default']['display_options']['empty']['main_listing_pages_view'];
     $this->assertSame(['area', 'text', 'None.'], [$area['field'], $area['plugin_id'], $area['content']['value']]);
-    $this->assertSame(['logo' => ['path' => '', 'use_default' => TRUE], 'favicon' => ['path' => 'public://ours.ico', 'use_default' => FALSE]], $get('system.theme.global'));
+    $this->assertSame(['favicon' => ['path' => 'public://ours.ico', 'use_default' => FALSE], 'logo' => ['path' => '', 'use_default' => TRUE]], $get('system.theme.global'));
     $this->assertSame($untouched, $get('media.type.y'));
     $this->assertSame([], $get('password_policy.password_policy.acquia_cms'));
     $this->assertSame('password_length', $get('password_policy.password_policy.mecknc')['policy_constraints'][0]['id']);
