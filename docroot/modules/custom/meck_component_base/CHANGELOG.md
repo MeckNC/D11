@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.1 – Dec. 30, 2026
+
+- The hero photo starts loading at the top of the page, in the size the screen uses.
+- Google Fonts no longer hold up the first paint.
+- VWO is turned off on each site (`drush updb`).
+- `ImageSizes` leaves Canvas's own list of sizes out of photo addresses.
+
 ## 1.8.0 – Dec. 28, 2026
 
 - Takes the Acquia CMS starter kit (Common, Document, Image) off a site with `drush updb`. The Image and Document

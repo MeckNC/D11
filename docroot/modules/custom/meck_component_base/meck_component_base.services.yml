@@ -7,3 +7,10 @@ services:
     arguments: []
     tags:
       - { name: media_library.opener }
+
+  # 1.8.1: early hero photo; Google Fonts that do not block a page.
+  meck_component_base.speed:
+    class: Drupal\meck_component_base\EventSubscriber\SpeedSubscriber
+    arguments: ['@router.admin_context']
+    tags:
+      - { name: event_subscriber }

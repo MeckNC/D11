@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 – Dec. 30, 2026
+
+- Regular is no longer an icon style; cards saved with it show Solid.
+
 ## 1.5.0 – Dec. 7, 2026
 
 Reading order: number first (Mike, Dec. 7).

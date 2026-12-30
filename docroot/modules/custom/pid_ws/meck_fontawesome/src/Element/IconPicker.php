@@ -61,10 +61,21 @@ class IconPicker extends FormElementBase {
   public static function valueCallback(&$element, $input, FormStateInterface $form_state) {
     $default = (array) ($element['#default_value'] ?? []);
     $source = is_array($input) ? $input : $default;
-    return [
-      'icon' => Icon::cleanName((string) ($source['icon'] ?? '')),
-      'style' => (string) ($source['style'] ?? ''),
-    ];
+    $icon = Icon::cleanName((string) ($source['icon'] ?? ''));
+    return ['icon' => $icon, 'style' => static::shownStyle($icon, (string) ($source['style'] ?? ''))];
+  }
+
+  /**
+   * The style an icon is shown in: a style that is no longer shipped becomes
+   * the one it is drawn in (Regular: Solid), so the form shows what visitors
+   * see and saves that.
+   */
+  protected static function shownStyle(string $icon, string $style): string {
+    $catalog = \Drupal::service('meck_fontawesome.catalog');
+    if ($style === '' || isset($catalog->styles()[$style])) {
+      return $style;
+    }
+    return $catalog->drawStyle($icon, $style) ?? $style;
   }
 
   /**
@@ -72,11 +83,27 @@ class IconPicker extends FormElementBase {
    */
   protected static function saved(array $element): array {
     $d = (array) ($element['#default_value'] ?? []);
-    return ['icon' => Icon::cleanName((string) ($d['icon'] ?? '')), 'style' => (string) ($d['style'] ?? '')];
+    $icon = Icon::cleanName((string) ($d['icon'] ?? ''));
+    return ['icon' => $icon, 'style' => static::shownStyle($icon, (string) ($d['style'] ?? ''))];
+  }
+
+  /**
+   * The permission to pick the social media icons.
+   */
+  public const SOCIAL = 'pick meck social media icons';
+
+  /**
+   * TRUE when this person may pick brand icons (Department Webmasters).
+   */
+  protected static function mayPickBrands(): bool {
+    return \Drupal::currentUser()->hasPermission(self::SOCIAL);
   }
 
   /**
    * Offered styles: key => label.
+   *
+   * Brands (the social media icons) is offered to people with the permission,
+   * and to nobody else, whatever the allowed list says.
    */
   public static function styleOptions(array $element): array {
     /** @var \Drupal\meck_fontawesome\Catalog $catalog */
@@ -86,6 +113,10 @@ class IconPicker extends FormElementBase {
     foreach (\Drupal::service('meck_fontawesome.allowed')->styles() as $key) {
       // Font Awesome style names (Solid, Sharp Light...) are product names.
       $options[$key] = $shipped[$key]['label'];
+    }
+    unset($options['brands']);
+    if (static::mayPickBrands() && isset($shipped['brands'])) {
+      $options['brands'] = $shipped['brands']['label'];
     }
     $saved = static::saved($element);
     if ($saved['icon'] !== '' && $saved['style'] !== '' && !isset($options[$saved['style']]) && Icon::isValidStyle($saved['style'])) {
@@ -110,12 +141,23 @@ class IconPicker extends FormElementBase {
     $catalog = \Drupal::service('meck_fontawesome.catalog');
     $list = \Drupal::service('meck_fontawesome.allowed')->current();
     $out = [];
-    foreach ($list['icons'] as $name) {
+    $names = $list['icons'];
+    if (static::mayPickBrands()) {
+      $names = array_unique([...$names, ...(in_array('brands', $styles, TRUE) ? $catalog->setBrands() : [])]);
+    }
+    else {
+      $styles = array_values(array_diff($styles, ['brands']));
+    }
+    foreach ($names as $name) {
       $icon = $catalog->icon($name);
       if ($icon === NULL) {
         continue;
       }
       $has = array_values(array_intersect($icon[2], $styles));
+      // Other brands than the social media ones: where the list has Brands.
+      if ($has === ['brands'] && !in_array('brands', $list['styles'], TRUE) && !in_array($name, $catalog->setBrands(), TRUE)) {
+        continue;
+      }
       if ($has !== []) {
         $out[$name] = [$icon[0], $has];
       }

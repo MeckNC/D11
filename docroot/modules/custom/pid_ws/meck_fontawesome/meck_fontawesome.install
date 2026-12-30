@@ -7,6 +7,36 @@
 
 declare(strict_types=1);
 
+use Drupal\user\Entity\Role;
+
+/**
+ * Gives Department Webmasters and Developers the social media icons.
+ */
+function _meck_fontawesome_grant_social(): void {
+  foreach (['webmaster', 'developer'] as $id) {
+    $role = Role::load($id);
+    if ($role && !$role->hasPermission('pick meck social media icons')) {
+      $role->grantPermission('pick meck social media icons')->save();
+    }
+  }
+}
+
+/**
+ * Implements hook_install().
+ */
+function meck_fontawesome_install(bool $is_syncing): void {
+  if (!$is_syncing) {
+    _meck_fontawesome_grant_social();
+  }
+}
+
+/**
+ * Department Webmasters may pick the social media icons (1.4.0).
+ */
+function meck_fontawesome_update_10401(): void {
+  _meck_fontawesome_grant_social();
+}
+
 /**
  * Implements hook_requirements().
  */
@@ -37,6 +67,13 @@ function meck_fontawesome_requirements($phase): array {
     ]);
     if ($status['ok'] === FALSE || $list['origin'] === 'starter') {
       $severity = REQUIREMENT_WARNING;
+    }
+    // Dec. 19, 2026: www answers 404 until it runs these modules (the D11
+    // rollout). With a list already kept here, that is expected, not a
+    // problem: information, not a warning.
+    if ($status['ok'] === FALSE && $list['origin'] !== 'starter' && str_contains((string) $status['message'], '404')) {
+      $severity = REQUIREMENT_INFO;
+      $description .= '. ' . t('www does not publish this list yet (it is not on these modules); this site keeps using its last list.');
     }
   }
   return [

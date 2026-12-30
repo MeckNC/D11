@@ -247,13 +247,16 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     $built = IconPicker::processPicker($element, $state, $form);
     $names = array_keys($built['icon']['#options']);
     $this->assertSame($this->sorted($this->withCounty(['', 'credit-card', 'house', 'phone', 'tree'])), array_map('strval', $names) === $names ? $this->sorted($names) : $this->sorted(array_map('strval', $names)));
-    $this->assertSame(['solid', 'regular'], array_keys($built['style']['#options']));
+    // Regular is no longer shipped: the list still names it, Solid is offered.
+    $this->assertSame(['solid'], array_keys($built['style']['#options']));
+    $this->assertStringContainsString('meck-fa--solid', Icon::markup('house', 'regular'));
+    $old = ['#default_value' => ['icon' => 'house', 'style' => 'regular']] + $element;
+    $this->assertSame(['icon' => 'house', 'style' => 'solid'], IconPicker::valueCallback($old, FALSE, new FormState()));
+    $this->assertSame(['solid'], array_keys(IconPicker::styleOptions($old)));
     $this->assertStringContainsString('(saved)', (string) $built['icon']['#options']['tree']);
-    // House has no Regular glyph in Free: refused; credit-card has one.
-    $pro = isset(\Drupal::service('meck_fontawesome.catalog')->styles()['light']);
     $cases = [
-      ['house', 'regular', !$pro],
-      ['credit-card', 'regular', FALSE],
+      ['house', 'solid', FALSE],
+      ['credit-card', 'regular', TRUE],
       ['phone', 'thin', TRUE],
     ];
     foreach ($cases as [$icon, $style, $error]) {
@@ -280,7 +283,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     // At least the version that added this (exact pins broke on every bump).
     $this->assertTrue(version_compare($info['version'], '1.1.0', '>='), 'Version ' . $info['version'] . ' is at least 1.1.0.');
     $lib = \Drupal::service('library.discovery')->getLibraryByName('meck_fontawesome', 'admin');
-    $this->assertSame('1.0.4', $lib['version']);
+    $this->assertSame('1.4.0', $lib['version']);
     $js = file_get_contents(\Drupal::service('extension.list.module')->getPath('meck_fontawesome') . '/js/meck-fa-admin.js');
     $this->assertStringContainsString('const PAGE_SIZE = 240;', $js);
     $this->assertStringNotContainsString('MAX_SHOWN', $js, 'No hard cap on the icons shown.');
@@ -321,7 +324,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
   public function testBrandsIcon(): void {
     $this->setSetting('meck_fontawesome_role', 'source');
     $this->installEntitySchema('user');
-    $this->setUpCurrentUser([], ['administer meck fontawesome']);
+    $this->setUpCurrentUser([], ['administer meck fontawesome', IconPicker::SOCIAL]);
     $this->assertTrue(\Drupal::service('meck_fontawesome.catalog')->has('android', 'brands'));
     $this->assertFalse(\Drupal::service('meck_fontawesome.catalog')->has('android', 'solid'));
     $submit = function (array $styles, string $icons): FormState {
@@ -335,7 +338,7 @@ final class FontAwesomeKernelTest extends KernelTestBase {
       return $state;
     };
     foreach (['fa-brands fa-android', 'fab fa-android', '<i class="fa-brands fa-android"></i>'] as $pasted) {
-      $state = $submit(['solid', 'regular'], "house\n" . $pasted);
+      $state = $submit(['solid'], "house\n" . $pasted);
       $this->assertSame([], array_map('strval', $state->getErrors()), $pasted);
       $this->assertEqualsCanonicalizing($this->withCounty(['house', 'android']), $this->allowed()->current()['icons'], $pasted);
     }
@@ -355,9 +358,9 @@ final class FontAwesomeKernelTest extends KernelTestBase {
     $built = IconPicker::processPicker($element, new FormState(), $form);
     $this->assertArrayNotHasKey('android', $built['icon']['#options']);
     // Brands ticked: no warning, offered in Brands, refused in Solid.
-    $submit(['solid', 'regular', 'brands'], "house\nandroid");
+    $submit(['solid', 'brands'], "house\nandroid");
     $this->assertSame([], \Drupal::messenger()->messagesByType('warning'));
-    $this->assertSame(['solid', 'regular', 'brands'], $this->allowed()->current()['styles']);
+    $this->assertSame(['solid', 'brands'], $this->allowed()->current()['styles']);
     $feed = json_decode((string) FeedController::create($this->container)->feed()->getContent(), TRUE);
     $this->assertContains('android', $feed['icons']);
     $this->assertContains('brands', $feed['styles']);
@@ -381,6 +384,76 @@ final class FontAwesomeKernelTest extends KernelTestBase {
   protected function sorted(array $a): array {
     sort($a);
     return $a;
+  }
+
+  /**
+   * The County icon set: the starter list, its small fonts, its button.
+   */
+  public function testCountySet(): void {
+    $catalog = \Drupal::service('meck_fontawesome.catalog');
+    $set = $catalog->set();
+    $this->assertCount(201, $set);
+    foreach ($set as $name) {
+      $this->assertTrue($catalog->has($name, 'solid'), $name);
+    }
+    $this->assertEqualsCanonicalizing($this->withCounty($set), $this->allowed()->current()['icons']);
+    // Both small fonts are declared after the full ones, so they are tried
+    // first, and hold what the code itself draws.
+    $css = file_get_contents(\Drupal::service('extension.list.module')->getPath('meck_fontawesome') . '/css/meck-fa-fonts.css');
+    $this->assertGreaterThan(strpos($css, 'fa-solid-900.woff2'), strpos($css, 'fa-set-solid.woff2'));
+    $this->assertGreaterThan(strpos($css, 'fa-brands-400.woff2'), strpos($css, 'fa-set-brands.woff2'));
+    $this->assertGreaterThan(strpos($css, 'fa-solid-900.woff2'), strpos($css, 'fa-custom-solid.woff'));
+    foreach (['magnifying-glass', 'universal-access', 'calendar', 'facebook-f', 'x-twitter'] as $name) {
+      $this->assertStringContainsString('U+' . strtoupper($catalog->icon($name)[1]), $css, $name);
+    }
+    // One button turns it on where the list is another one.
+    $this->setSetting('meck_fontawesome_role', 'source');
+    $this->installEntitySchema('user');
+    $this->setUpCurrentUser([], ['administer meck fontawesome']);
+    $this->allowed()->save(['solid', 'brands'], ['phone', 'rocket']);
+    $form = \Drupal::formBuilder()->getForm(AllowedIconsForm::class);
+    $this->assertArrayHasKey('use', $form['set']);
+    $state = new FormState();
+    $built = [];
+    AllowedIconsForm::create($this->container)->useSet($built, $state);
+    $this->assertSame(['solid', 'brands'], $this->allowed()->current()['styles']);
+    $this->assertEqualsCanonicalizing($this->withCounty($set), $this->allowed()->current()['icons']);
+    $form = \Drupal::formBuilder()->getForm(AllowedIconsForm::class);
+    $this->assertArrayNotHasKey('use', $form['set']);
+  }
+
+  /**
+   * Brand icons: for Department Webmasters, not for other editors.
+   */
+  public function testSocialIcons(): void {
+    $this->installEntitySchema('user');
+    \Drupal\user\Entity\Role::create(['id' => 'webmaster', 'label' => 'Department Webmaster'])->save();
+    \Drupal::moduleHandler()->loadInclude('meck_fontawesome', 'install');
+    meck_fontawesome_update_10401();
+    $this->assertTrue(\Drupal\user\Entity\Role::load('webmaster')->hasPermission(IconPicker::SOCIAL));
+    $this->setSetting('meck_fontawesome_role', 'source');
+    $element = ['#default_value' => ['icon' => '', 'style' => 'solid']];
+    $saved = ['#default_value' => ['icon' => 'instagram', 'style' => 'brands']];
+
+    // An editor: none, even where www's list allows Brands...
+    $this->setUpCurrentUser([], ['access content']);
+    $this->allowed()->save(['solid', 'brands'], ['phone', 'facebook-f']);
+    $this->assertSame(['solid'], array_keys(IconPicker::styleOptions($element)));
+    $this->assertArrayNotHasKey('facebook-f', IconPicker::iconOptions($element, ['solid', 'brands']));
+    // ...but one that is already on the page stays.
+    $this->assertSame(['solid', 'brands'], array_keys(IconPicker::styleOptions($saved)));
+    $icons = IconPicker::iconOptions($saved, ['solid', 'brands']);
+    $this->assertArrayHasKey('instagram', $icons);
+    $this->assertArrayNotHasKey('facebook-f', $icons);
+
+    // A webmaster: the social media ones, even where Brands is not ticked.
+    $this->setUpCurrentUser([], [IconPicker::SOCIAL]);
+    $this->allowed()->save(['solid'], ['phone']);
+    $this->assertSame(['solid', 'brands'], array_keys(IconPicker::styleOptions($element)));
+    $icons = IconPicker::iconOptions($element, ['solid', 'brands']);
+    $this->assertArrayHasKey('facebook-f', $icons);
+    $this->assertArrayNotHasKey('android', $icons);
+    $this->assertArrayNotHasKey('facebook-f', IconPicker::iconOptions($element, ['solid']));
   }
 
 }

@@ -44,3 +44,14 @@ function meck_component_base_post_update_starter_kit_removal(): string {
     ? 'Removed: ' . implode(', ', $done['modules']) . '. Kept and released: ' . count($done['released']) . ' settings.'
     : 'The starter kit was not on this site.';
 }
+
+/**
+ * Turns VWO off (1.8.1; Mike's decision, Dec. 30, 2026).
+ */
+function meck_component_base_post_update_vwo_off(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('vwo')) {
+    return 'VWO was not on this site.';
+  }
+  \Drupal::service('module_installer')->uninstall(['vwo']);
+  return 'VWO is off.';
+}

@@ -47,22 +47,12 @@ class AllowedList {
   public const MAX_BYTES = 1048576;
 
   /**
-   * The starter list, used until a site has its first list.
+   * The styles of the starter list, used until a site has its first list.
    *
    * That is www before its first save, other sites before their first good
-   * read of www's feed. Common county icons, every one in the Free solid set.
+   * read of www's feed. Its icons are the County icon set (Catalog::set()).
    */
-  public const STARTER_STYLES = ['solid', 'regular'];
-  public const STARTER_ICONS = [
-    'address-card', 'baby', 'bell', 'book', 'briefcase', 'bullhorn', 'bus', 'calendar', 'calendar-days',
-    'car', 'chart-column', 'child', 'circle-info', 'circle-question', 'city', 'clipboard-list', 'clock',
-    'comments', 'credit-card', 'dog', 'download', 'envelope', 'file-lines', 'file-pen', 'fire-flame-curved',
-    'flag', 'gavel', 'graduation-cap', 'hand-holding-heart', 'handshake', 'heart', 'hospital', 'house',
-    'house-chimney', 'id-card', 'landmark', 'leaf', 'link', 'list', 'location-dot', 'magnifying-glass',
-    'map', 'money-bill', 'newspaper', 'people-group', 'person', 'phone', 'recycle', 'road', 'scale-balanced',
-    'school', 'shield-halved', 'square-parking', 'star', 'syringe', 'tree', 'trash-can',
-    'triangle-exclamation', 'truck', 'user', 'users', 'utensils', 'wheelchair', 'wifi',
-  ];
+  public const STARTER_STYLES = ['solid'];
 
   public function __construct(
     protected ConfigFactoryInterface $configFactory,
@@ -184,7 +174,7 @@ class AllowedList {
    * The starter list.
    */
   public function starter(): array {
-    return ['styles' => self::STARTER_STYLES, 'icons' => self::STARTER_ICONS, 'origin' => 'starter', 'updated' => 0];
+    return ['styles' => self::STARTER_STYLES, 'icons' => $this->catalog->set(), 'origin' => 'starter', 'updated' => 0];
   }
 
   /**
@@ -192,7 +182,10 @@ class AllowedList {
    */
   public function styles(?array $list = NULL): array {
     $list ??= $this->current(TRUE);
-    return array_values(array_intersect($list['styles'], array_keys($this->catalog->styles())));
+    $shipped = array_keys($this->catalog->styles());
+    // 1.2.0: a list that still names Regular, no longer shipped, means Solid.
+    $styles = array_map(static fn(string $s): string => $s === 'regular' && !in_array($s, $shipped, TRUE) ? 'solid' : $s, $list['styles']);
+    return array_values(array_unique(array_intersect($styles, $shipped)));
   }
 
   /**
