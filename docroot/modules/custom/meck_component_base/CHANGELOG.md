@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0 – Dec. 30, 2026
+
+- Visitors' pages carry the styles they use, so a page shows without waiting for the style sheets; those load behind it. A page looks the same. Signed-in people get pages as before. To turn it off: `$settings['meck_page_styles'] = FALSE;`.
+
 ## 1.8.2 – Dec. 30, 2026
 
 What ScanGov, an outside grader of government sites, checks:
