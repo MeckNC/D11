@@ -11,9 +11,17 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * Faster first view: early hero photo, fonts that do not hold up a page (1.8.1).
+ * A content security policy, and fonts that do not hold up a page (1.8.0).
+ *
+ * The policy is a short one that is enforced: only this site may show its
+ * pages in a frame, plug-in content comes only from the County, a page
+ * cannot change its base address, and everything loads over HTTPS. It does
+ * not limit scripts, so analytics and embeds keep working. A policy set in
+ * Security Kit is used instead.
  */
-final class SpeedSubscriber implements EventSubscriberInterface {
+final class StandardsSubscriber implements EventSubscriberInterface {
+
+  public const POLICY = "frame-ancestors 'self'; base-uri 'self'; object-src 'self' https://*.mecknc.gov https://*.widen.net";
 
   public function __construct(protected AdminContext $adminContext) {}
 
@@ -21,17 +29,21 @@ final class SpeedSubscriber implements EventSubscriberInterface {
    * {@inheritdoc}
    */
   public static function getSubscribedEvents(): array {
-    // After Drupal has put the page together (HtmlResponseSubscriber, 0).
+    // After Drupal has put the page together (HtmlResponseSubscriber, 0) and
+    // Security Kit has set its headers.
     return [KernelEvents::RESPONSE => ['onResponse', -60]];
   }
 
   /**
-   * Points out the hero photo and frees the page from waiting for fonts.
+   * Adds the policy and frees the page from waiting for Google Fonts.
    */
   public function onResponse(ResponseEvent $event): void {
     $response = $event->getResponse();
     if (!$event->isMainRequest() || !$response instanceof HtmlResponse) {
       return;
+    }
+    if (!$response->headers->has('Content-Security-Policy')) {
+      $response->headers->set('Content-Security-Policy', self::POLICY . ($event->getRequest()->isSecure() ? '; upgrade-insecure-requests' : ''));
     }
     if (!$this->adminContext->isAdminRoute()) {
       $html = (string) $response->getContent();
