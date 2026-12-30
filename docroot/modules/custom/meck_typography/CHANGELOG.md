@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 – Dec. 30, 2026
+
+- The site serves Roboto, Lato, Merriweather and Roboto Mono itself, so visitors' browsers no longer contact Google for them. They are the same files, made by `scripts/meck-fonts.php`. Another Google font, or a weight that is not here, still comes from Google.
+
 ## 1.1.6 – Dec. 15, 2026
 
 - Body text is 18px (1.125rem), desktop and phones: Paragraph, Paragraph SemiBold, Bold, Italic,
