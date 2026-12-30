@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.4.0 – Dec. 30, 2026
+
+- Only Department Webmasters and Developers can pick brand icons, and the pickers offer them the social media ones. Other editors do not see Brands, even where the allowed list has it. A brand icon already on a page stays when they edit it.
+- New permission "Pick social media icons"; update 10401 gives it to both roles.
+
+## 1.3.1 – Dec. 30, 2026
+
+- The gif icon is in the County icon set (201 icons).
+
+## 1.3.0 – Dec. 30, 2026
+
+- **The County icon set.** Pages get 200 icons, and the social media icons, from two small fonts (about 23 KB in all) instead of the full Solid and Brands fonts (388 KB). A page that shows any other icon also loads the full font, so nothing breaks.
+- The set is what editors pick from until www saves a list of its own. On Appearance > Font Awesome icons, www can turn it on with one button.
+- To change the set, edit `scripts/data/fa-county-set.txt` and run `scripts/meck-fa-from-theme.py`.
+
+## 1.2.0 – Dec. 30, 2026
+
+- **Regular is gone.** The Regular font (358 KB) is no longer shipped or offered. Every icon saved in Regular is drawn in Solid; nothing has to be saved again. An icon picker that opens on one shows Solid, and an allowed list that still names Regular means Solid.
+
 ## 1.1.0
 
 - **County icons.** The county's own icons from its Font Awesome Kit (Gazebo, Indoor Pavilion, Playground, Skatepark, Swings) are now real font characters in the Solid, Regular and Duotone styles, picked like any other icon. They are built by `scripts/meck-fa-from-theme.py` (with `scripts/meck_fa_custom.py`) from the shapes in `scripts/data/fa-custom-icons.txt` into small WOFF fonts, added to each style's font name with `unicode-range` U+E9C0 to U+E9C4. Every site may use them whatever the allowed list says (`Catalog::county()`); the Allowed icons page lists them.

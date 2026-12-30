@@ -4,6 +4,11 @@
 
 
 
+## 1.0.167 – Dec. 30, 2026
+
+- The accessibility icon in the header is Solid; Regular icons are no longer shipped.
+- The USWDS stylesheet no longer has the helper classes that nothing uses, and it is minified. The full stylesheet is kept in `sass/uswds.full.css`.
+
 ## 1.0.166 – Dec. 16, 2026
 
 - Department menu: each level opens in its own column on desktop, up to four, and one list is never

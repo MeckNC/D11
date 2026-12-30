@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.5 – Dec. 30, 2026
+
+- The calendar icon is Solid; Regular icons are no longer shipped.
+
 ## 1.5.4 – Dec. 17, 2026
 
 - Turning off "Show the View all link" is saved. Before, the box came back checked.

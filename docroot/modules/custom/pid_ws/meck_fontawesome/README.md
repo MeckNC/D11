@@ -38,7 +38,7 @@ Requires: Drupal 10.3+ or 11, **meck_component_base 1.4.2+**, **meck_colors 1.0.
   "icons":[...]}`), names only. Every other site reads it **live**: on cron and whenever a
   picker or the admin page is built, when its copy is older than `cache_ttl` (600 s = 10 min).
   If www cannot be read, the last good list is kept (and a status warning shows). Until a site
-  has a list, a 64-icon starter list (Solid + Regular) is used. Other sites answer the feed
+  has a list, the County icon set (201 icons, Solid; `scripts/data/fa-county-set.txt`) is used. Other sites answer the feed
   URL with 404, so nobody passes on a copy.
 - **No key:** the feed is public data (style and icon names). Nothing is created, stored or
   sent: no API key, token, shared secret or cross-site account.
@@ -101,7 +101,7 @@ an icon added or changed in the Kit is brought in by hand:
 
 1. Copy each icon's SVG shapes into `scripts/data/fa-custom-icons.txt` (one line per icon and
    style: `name-style#viewBox#paths`; see `scripts/meck_fa_custom.py`).
-2. Run `python3 scripts/meck-fa-from-theme.py`. It builds `fa-custom-{solid,regular,duotone}.woff`
+2. Run `python3 scripts/meck-fa-from-theme.py`. It builds `fa-custom-{solid,duotone}.woff`
    and adds the icons to the catalog (code points from U+E9C0, in name order).
 3. Commit and deploy; clear caches.
 
