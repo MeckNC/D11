@@ -16,7 +16,7 @@ on:
       report:
         description: 'Report'
         type: choice
-        options: ['service-facilities', 'content-inventory']
+        options: ['service-facilities', 'content-inventory', 'dated-content']
         default: 'service-facilities'
 
 concurrency:
