@@ -29,6 +29,26 @@ foreach ($types ?? [] as $type => $c) {
   $say("TYPE\t$host\t$type\t" . ($c['pub'] ?? 0) . "\t" . ($c['unpub'] ?? 0) . "\t" . gmdate('Y-m-d', $c['changed']));
 }
 
+// Things in text that need a person's look, in fields and in components.
+$marks = [
+  'iframe' => '%<iframe%', 'script' => '%<script%', 'form' => '%<form%', 'webform' => '%webform%',
+  'table' => '%<table%', 'inline-style' => '%style="%', 'video' => '%<video%', 'media' => '%<drupal-media%',
+  'pdf-link' => '%.pdf%',
+];
+$found = $hosts = [];
+$scan = static function (int $nid, string $text) use ($marks, &$found, &$hosts): void {
+  foreach ($marks as $mark => $like) {
+    if (stripos($text, trim($like, '%')) !== FALSE) {
+      $found[$mark][$nid] = 1;
+    }
+  }
+  if (preg_match_all('/<(iframe|script)\b[^>]*?\ssrc=["\']?(?:https?:)?\/\/([^\/"\'\s>?]+)/i', $text, $m, PREG_SET_ORDER)) {
+    foreach ($m as $x) {
+      $hosts[strtolower($x[1] . "\t" . $x[2])][$nid] = 1;
+    }
+  }
+};
+
 // Layout Builder components on published pages: uses and pages.
 $inline = [];
 if ($schema->tableExists('node__layout_builder__layout')) {
@@ -39,6 +59,7 @@ if ($schema->tableExists('node__layout_builder__layout')) {
       continue;
     }
     $lb[$nid] = 1;
+    $scan($nid, $r->s);
     // Read without loading any classes, so nothing on the site runs.
     $section = (array) @unserialize($r->s, ['allowed_classes' => FALSE]);
     foreach ((array) ($section["\0*\0components"] ?? []) as $component) {
@@ -95,13 +116,6 @@ foreach ($ptypes as $type => $c) {
   $say("PARA\t$host\t$type\t{$c['n']}\t" . count($c['p']));
 }
 
-// Things in formatted text that need a person's look.
-$marks = [
-  'iframe' => '%<iframe%', 'script' => '%<script%', 'form' => '%<form%', 'webform' => '%webform%',
-  'table' => '%<table%', 'inline-style' => '%style="%', 'video' => '%<video%', 'media' => '%<drupal-media%',
-  'pdf-link' => '%.pdf%',
-];
-$found = [];
 foreach (['node', 'paragraph', 'block_content'] as $entity) {
   foreach ($schema->findTables($entity . '__%') as $table) {
     if (!str_starts_with($table, $entity . '__')) {
@@ -111,15 +125,16 @@ foreach (['node', 'paragraph', 'block_content'] as $entity) {
     if (!$schema->fieldExists($table, $field . '_format') || !$schema->fieldExists($table, $field . '_value')) {
       continue;
     }
-    foreach ($marks as $mark => $like) {
-      foreach ($db->query("SELECT entity_id FROM {" . $table . "} WHERE deleted = 0 AND " . $field . "_value LIKE :l", [':l' => $like])->fetchCol() as $id) {
-        $nid = $page($entity, (int) $id);
-        if (isset($published[$nid])) {
-          $found[$mark][$nid] = 1;
-        }
+    foreach ($db->query("SELECT entity_id, " . $field . "_value v FROM {" . $table . "} WHERE deleted = 0") as $r) {
+      $nid = $page($entity, (int) $r->entity_id);
+      if (isset($published[$nid])) {
+        $scan($nid, (string) $r->v);
       }
     }
   }
+}
+foreach ($hosts as $h => $nids) {
+  $say("EMBED\t$host\t$h\t" . count($nids));
 }
 foreach ($found as $mark => $nids) {
   $say("TEXT\t$host\t$mark\t" . count($nids));
