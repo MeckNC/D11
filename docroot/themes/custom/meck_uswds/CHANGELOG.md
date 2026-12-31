@@ -4,6 +4,11 @@
 
 
 
+## 1.0.168 – Dec. 30, 2026
+
+- The white header seal is a file of its own instead of being drawn in every page, so a page is about half the size and a browser gets the seal once. A seal in another color, or a logo that a site uploads, works as before.
+- The seal's drawing is lighter: 72 KB instead of 114 KB, with no difference to see.
+
 ## 1.0.167 – Dec. 30, 2026
 
 - The accessibility icon in the header is Solid; Regular icons are no longer shipped.
