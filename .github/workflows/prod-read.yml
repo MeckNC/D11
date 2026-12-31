@@ -10,13 +10,13 @@ on:
   workflow_dispatch:
     inputs:
       site:
-        description: 'Prod site name, as in <name>-mecklenburgmeoprod.prod.acquia-sites.com, for example health'
+        description: 'Prod site name, as in <name>-mecklenburgmeoprod.prod.acquia-sites.com, for example health, or all'
         required: true
         default: 'health'
       report:
         description: 'Report'
         type: choice
-        options: ['service-facilities']
+        options: ['service-facilities', 'content-inventory']
         default: 'service-facilities'
 
 concurrency:
@@ -29,7 +29,7 @@ permissions:
 jobs:
   report:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     env:
       MEO_TARGET: prod
       MEO_SSH: mecklenburgmeo.prod@mecklenburgmeoprod.ssh.prod.acquia-sites.com
@@ -59,9 +59,23 @@ jobs:
       - name: ${{ inputs.report }} on ${{ inputs.site }} (Prod, read-only)
         run: |
           set -euo pipefail
-          URI="https://$SITE-mecklenburgmeoprod.prod.acquia-sites.com"
           CODE=$(sed '1{/^<?php/d}' "scripts/prod-read/$REPORT.php" | base64 -w0)
-          ssh -n -o BatchMode=yes -o ServerAliveInterval=30 "$MEO_SSH" "cd /var/www/html && drush --uri=$URI php:eval \"eval(base64_decode('$CODE'));\"" | tee "$RUNNER_TEMP/out.txt"
+          if [ "$SITE" = all ]; then
+            SITES=$( { jq -r '.sites[].key' scripts/data/meo-sites.json; ls drush/sites | sed 's/\.site\.yml$//'; echo afm; echo county; echo hlc; echo parks; } | sort -u)
+          else
+            SITES=$SITE
+          fi
+          : > "$RUNNER_TEMP/out.txt"
+          # One site at a time, to go easy on Prod. With "all", a name that is not a Prod site is noted and skipped.
+          for S in $SITES; do
+            URI="https://$S-mecklenburgmeoprod.prod.acquia-sites.com"
+            if ! ssh -n -o BatchMode=yes -o ServerAliveInterval=30 "$MEO_SSH" "cd /var/www/html && drush --uri=$URI php:eval \"eval(base64_decode('$CODE'));\"" > "$RUNNER_TEMP/one.txt" 2> "$RUNNER_TEMP/err.txt"; then
+              tail -n 5 "$RUNNER_TEMP/err.txt"
+              [ "$SITE" = all ] || exit 1
+              echo "PR FAILED	$S" >> "$RUNNER_TEMP/one.txt"
+            fi
+            tee -a "$RUNNER_TEMP/out.txt" < "$RUNNER_TEMP/one.txt"
+          done
           { echo "## $REPORT on $SITE (Prod, read-only)"; echo '```'; grep '^PR ' "$RUNNER_TEMP/out.txt" | head -400; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the key
