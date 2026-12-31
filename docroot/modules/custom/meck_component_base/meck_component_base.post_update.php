@@ -55,3 +55,15 @@ function meck_component_base_post_update_vwo_off(): string {
   \Drupal::service('module_installer')->uninstall(['vwo']);
   return 'VWO is off.';
 }
+
+/**
+ * Browsers keep to HTTPS for a year, as on the live sites (1.10.1).
+ */
+function meck_component_base_post_update_https_one_year(): string {
+  $config = \Drupal::configFactory()->getEditable('seckit.settings');
+  if (!$config->get('seckit_ssl.hsts') || (int) $config->get('seckit_ssl.hsts_max_age') >= 31536000) {
+    return 'Nothing to change.';
+  }
+  $config->set('seckit_ssl.hsts_max_age', 31536000)->save();
+  return 'Browsers now keep to HTTPS for a year.';
+}
