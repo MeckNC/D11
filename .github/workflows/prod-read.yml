@@ -16,7 +16,7 @@ on:
       report:
         description: 'Report'
         type: choice
-        options: ['service-facilities', 'content-inventory', 'dated-content', 'global-pages']
+        options: ['service-facilities', 'content-inventory', 'dated-content', 'global-pages', 'css-and-settings']
         default: 'service-facilities'
 
 concurrency:
