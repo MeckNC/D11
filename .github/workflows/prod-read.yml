@@ -16,7 +16,7 @@ on:
       report:
         description: 'Report'
         type: choice
-        options: ['service-facilities', 'content-inventory', 'dated-content', 'global-pages', 'css-and-settings']
+        options: ['service-facilities', 'content-inventory', 'dated-content', 'global-pages', 'css-and-settings', 'style-tags']
         default: 'service-facilities'
 
 concurrency:
@@ -76,7 +76,7 @@ jobs:
             fi
             tee -a "$RUNNER_TEMP/out.txt" < "$RUNNER_TEMP/one.txt"
           done
-          { echo "## $REPORT on $SITE (Prod, read-only)"; echo '```'; grep '^PR ' "$RUNNER_TEMP/out.txt" | head -400; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## $REPORT on $SITE (Prod, read-only)"; echo '```'; grep '^PR ' "$RUNNER_TEMP/out.txt" | sed -n '1,400p'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the key
         if: always()
