@@ -16,7 +16,7 @@ on:
       report:
         description: 'Report'
         type: choice
-        options: ['service-facilities', 'content-inventory', 'dated-content', 'global-pages', 'css-and-settings', 'style-tags', 'pages-to-review', 'color-boxes', 'export-pages']
+        options: ['service-facilities', 'content-inventory', 'dated-content', 'global-pages', 'css-and-settings', 'style-tags', 'pages-to-review', 'color-boxes']
         default: 'service-facilities'
 
 concurrency:
@@ -74,35 +74,10 @@ jobs:
               [ "$SITE" = all ] || exit 1
               echo "PR FAILED	$S" >> "$RUNNER_TEMP/one.txt"
             fi
-            # Exported pages go to the artifact below, not to the log.
-            if [ "$REPORT" = export-pages ]; then
-              cat "$RUNNER_TEMP/one.txt" >> "$RUNNER_TEMP/out.txt"; grep -c '^EX ' "$RUNNER_TEMP/one.txt"
-            else
-              tee -a "$RUNNER_TEMP/out.txt" < "$RUNNER_TEMP/one.txt"
-            fi
+            tee -a "$RUNNER_TEMP/out.txt" < "$RUNNER_TEMP/one.txt"
           done
           { echo "## $REPORT on $SITE (Prod, read-only)"; echo '```'; { grep '^PR ' "$RUNNER_TEMP/out.txt" || true; } | sed -n '1,400p'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the key
         if: always()
         run: rm -f ~/.ssh/id_rsa
-
-      # One site's pages and pictures of them as visitors see them, for the
-      # move to Canvas (Jan. 1, 2027). Kept for a week.
-      - name: Pictures of the pages
-        if: inputs.report == 'export-pages' && inputs.site != 'all'
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots"
-          cp "$GITHUB_WORKSPACE/scripts/prod-read/shots.mjs" .
-          npm init -y >/dev/null && npm i playwright@1.49 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-          node shots.mjs "$SITE" "$RUNNER_TEMP/out.txt" "$RUNNER_TEMP/export/pages"
-      - name: Keep the export
-        if: inputs.report == 'export-pages' && inputs.site != 'all'
-        run: cp "$RUNNER_TEMP/out.txt" "$RUNNER_TEMP/export/export.txt"
-      - uses: actions/upload-artifact@v4
-        if: inputs.report == 'export-pages' && inputs.site != 'all'
-        with:
-          name: export-${{ inputs.site }}
-          path: ${{ runner.temp }}/export
-          retention-days: 7
