@@ -16,7 +16,7 @@ on:
       report:
         description: 'Report'
         type: choice
-        options: ['service-facilities', 'content-inventory', 'dated-content', 'global-pages', 'css-and-settings', 'style-tags', 'pages-to-review']
+        options: ['service-facilities', 'content-inventory', 'dated-content', 'global-pages', 'css-and-settings', 'style-tags', 'pages-to-review', 'color-boxes']
         default: 'service-facilities'
 
 concurrency:
