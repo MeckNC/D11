@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 – Jan. 1, 2027
+
+- Text sizes, line heights and fonts come from MeckNC Typography.
+
 ## 1.2.3 – Nov. 15, 2026
 
 Muted gray (Mike approved; brief drewb-muted-gray-29-modules, Jarvis 9:17 PM ET).
