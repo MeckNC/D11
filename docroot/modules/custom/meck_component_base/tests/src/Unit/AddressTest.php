@@ -22,6 +22,8 @@ final class AddressTest extends UnitTestCase {
       '600 East 4th Street' => '600 E. Fourth St.',
       '600 E. Fourth St., 4th floor' => '600 E. Fourth St., fourth floor',
       '2145 Suttle Avenue, Charlotte, NC 28208, 4th floor Pine and Fraser Fir Rooms, Charlotte, NC 28208' => '2145 Suttle Ave., fourth floor Pine and Fraser Fir Rooms, Charlotte, NC 28208',
+      "Rozzelle Building\n2145 Suttle Avenue\nCharlotte, NC 28208" => "Rozzelle Building\n2145 Suttle Ave.\nCharlotte, NC 28208",
+      '2145 Suttle Ave., Hal Marshall Conference Room, Fourth Floor, Charlotte, NC 28208' => '2145 Suttle Ave., Hal Marshall Conference Room, fourth floor, Charlotte, NC 28208',
       '2900 W Trade St., Charlotte' => '2900 W. Trade St., Charlotte',
       '4850 Equipment Dr, Charlotte, NC 28269' => '4850 Equipment Drive, Charlotte, NC 28269',
       '1801 Yorkmont Rd., Charlotte, North Carolina 28217' => '1801 Yorkmont Road, Charlotte, NC 28217',
@@ -45,6 +47,15 @@ final class AddressTest extends UnitTestCase {
       $this->assertSame($new, Address::format($old));
       $this->assertSame($new, Address::format($new));
     }
+  }
+
+  /**
+   * The street and the city are on their own lines.
+   */
+  public function testLines(): void {
+    $this->assertSame("4850 Equipment Drive\nCharlotte, NC 28269", Address::lines('4850 Equipment Dr, Charlotte, NC 28269'));
+    $this->assertSame("Rozzelle Building\n2145 Suttle Ave.\nCharlotte, NC 28208", Address::lines("Rozzelle Building\n2145 Suttle Ave.\nCharlotte, NC 28208"));
+    $this->assertSame('Bryant Park', Address::lines('Bryant Park'));
   }
 
 }

@@ -6,6 +6,7 @@ namespace Drupal\responsive_google_map;
 
 use Drupal\Component\Utility\Html;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\meck_component_base\Address;
 
 /**
  * Turns map values into a render array for the google-map SDC component.
@@ -55,7 +56,8 @@ final class MapRenderer {
         'id' => $id,
         'title' => $title,
         'src' => self::embedUrl($map, $parsed, (!empty($data['use_key']) && empty($data['keyless'])) ? self::apiKey() : '', $langcode),
-        'location' => $location,
+        // The street and the city are on their own lines.
+        'location' => Address::lines($location),
         'open_url' => self::searchUrl($link_query),
         'directions_url' => $map['directions'] && $link_query !== '' ? self::directionsUrl($link_query) : '',
         'aspect' => $map['aspect'],
