@@ -46,6 +46,10 @@ settings forms), new or changed.
 - County staff emails are always `First.Last@MeckNC.gov`, with those capitals, on every site (Mike's rule, Jan. 1,
   2027); never `@mecklenburgcountync.gov`. `StaffEmail` in `meck_component_base` formats every page for visitors.
   Shared addresses keep their name (`AQ@MeckNC.gov`). Ordinances and policies stay letter for letter.
+- Street addresses are always in AP style, on every site (Mike's rule, Jan. 2, 2027): "2145 Suttle Ave., Charlotte, NC 28208"; Ave., Blvd.,
+  St., N., S., E. and W. only with a number; Road, Drive and the others spelled out; never "United States". An address that stands
+  alone has the street and the city on lines of their own (line breaks, not paragraphs). `Address` in `meck_component_base`
+  formats every page for visitors. Ordinances and policies stay letter for letter.
 - Only an H2 has the accent line under it (Mike's rule, Jan. 2, 2027): no H3 to H6, and no title
   of an alert, card or banner.
 - Links with icons alternate teal and orange. One icon card alone takes one of three columns. A video or picture that

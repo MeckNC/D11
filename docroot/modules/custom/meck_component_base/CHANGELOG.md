@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.1 – Jan. 2, 2027
+
+- Street addresses show in AP style on every page (Mike, Jan. 2): "2145 Suttle Ave., Charlotte, NC 28208", "600 E. Fourth St.", with Road, Drive and the others spelled out, and no "United States". Ordinances and policies stay letter for letter. See `Address`.
+
 ## 1.11.0 – Dec. 30, 2026
 
 - On pages with a hero photo, the scripts (Tag Manager too) also wait until it shows: four seconds at most, or until someone taps or types. A slow phone now shows the photo in under 2.5 seconds every time. A visitor who leaves before the photo shows is not counted in Google Analytics.
