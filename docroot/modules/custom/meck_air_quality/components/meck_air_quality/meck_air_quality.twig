@@ -25,7 +25,7 @@
     {% for day in forecast.data %}
       <div class="maq__card">
         <{{ card_tag }} class="maq__card-title">{{ day.heading }}</{{ card_tag }}>
-        <p class="maq__meta">{{ 'Forecast valid for'|t }} {{ day.date }}. {{ 'Not an observed reading.'|t }}</p>
+        <p class="maq__meta">{{ 'This is a forecast, not a reading.'|t }}</p>
         <ul class="maq__list">
           {% for item in day.items %}
             <li class="maq__row">
