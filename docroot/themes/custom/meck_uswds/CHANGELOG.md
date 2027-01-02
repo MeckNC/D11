@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.171 – Jan. 2, 2027
+
+- Event cards keep their thin line under the title. The titles of events and news listings take the font, size and color of an H2 from MeckNC Typography.
+
 ## 1.0.170 – Jan. 2, 2027
 
 - The titles of cards and banners have no accent bar, whatever their heading level, so cards look the same on every page.
