@@ -80,7 +80,7 @@ final class Address implements TrustedCallbackInterface {
         // The name of a tag that was caught with it.
         continue;
       }
-      $out .= str_starts_with($part, '<') ? $part : self::text($part);
+      $out .= str_starts_with($part, '<') ? $part : self::text($part, count($parts) === 1);
       $at = $offset + strlen($part);
     }
     // The country, also on a line of its own.
@@ -89,13 +89,27 @@ final class Address implements TrustedCallbackInterface {
   }
 
   /**
-   * The addresses in words with no tags.
+   * An address that stands alone: the street and the city on their own lines.
+   *
+   * @param string $text
+   *   Plain text, such as the place under a map.
    */
-  private static function text(string $text): string {
+  public static function lines(string $text): string {
+    $s = self::S;
+    return preg_replace("/,$s*(?=(?:" . self::CITIES . "), NC$s\\d{5}(?:-\\d{4})?$s*$)/u", "\n", self::format($text)) ?? $text;
+  }
+
+  /**
+   * The addresses in words with no tags.
+   *
+   * In plain text a new line is a line of the address, and it stays.
+   */
+  private static function text(string $text, bool $plain = FALSE): string {
     if (!preg_match('/\d/', $text)) {
       return $text;
     }
     $s = self::S;
+    $gap = $plain ? '(?:(?!\\n)' . $s . ')' : $s;
     $ends = implode('|', array_keys(self::ENDS));
     $text = preg_replace_callback(
       "/(?<![\\w.\\/#\$-])(\\d{1,5}(?:-\\d{1,5})?[A-Z]?)$s+"
@@ -108,8 +122,9 @@ final class Address implements TrustedCallbackInterface {
       $text,
     ) ?? $text;
     $text = preg_replace_callback("/((?:Ave\\.|Blvd\\.|St\\.|Road|Drive|Lane|Court|Place|Circle|Parkway|Terrace|Trail|NC$s\\d{5}),$s*)([1-9])(?:st|nd|rd|th)$s+floor\\b/ui", static fn(array $m): string => $m[1] . strtolower(self::ORDINALS[(int) $m[2]]) . ' floor', $text) ?? $text;
+    $text = preg_replace_callback("/((?:Ave\\.|Blvd\\.|St\\.|Road|Drive|Lane|Court|Place|Circle|Parkway|Terrace|Trail),{$s}[^|<>\\n]{0,60}?)\\b(" . implode('|', self::ORDINALS) . ")$s+Floor\\b/u", static fn(array $m): string => $m[1] . strtolower($m[2]) . ' floor', $text) ?? $text;
     // "Ave. Charlotte" and "Suite 300 Charlotte": a comma before the city.
-    $text = preg_replace("/((?<=\\s|;|^)(?:\\p{Lu}[\\p{L}'’.-]*$s+)(?:Ave\\.|Blvd\\.|St\\.|Road|Drive|Lane|Court|Place|Circle|Parkway|Terrace|Trail)|\\bSuite$s+[\\w-]+)$s+(?=(?:" . self::CITIES . ")$s*,?$s*(?:NC|N\\.C\\.|North Carolina)\\b)/u", '$1, ', $text) ?? $text;
+    $text = preg_replace("/((?<=\\s|;|^)(?:\\p{Lu}[\\p{L}'’.-]*$s+)(?:Ave\\.|Blvd\\.|St\\.|Road|Drive|Lane|Court|Place|Circle|Parkway|Terrace|Trail)|\\bSuite$s+[\\w-]+)$gap+(?=(?:" . self::CITIES . ")$s*,?$s*(?:NC|N\\.C\\.|North Carolina)\\b)/u", '$1, ', $text) ?? $text;
     // The state before a ZIP code.
     $text = preg_replace("/\\b(" . self::CITIES . ")(?:$s*,$s*|$s+)(?:NC|N\\.C\\.|North Carolina),?$s+(\\d{5}(?:-\\d{4})?)\\b/u", '$1, NC $2', $text) ?? $text;
     // The city twice: "Suttle Ave., Charlotte, NC 28208, Room 2, Charlotte, NC 28208".

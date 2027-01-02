@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 – Jan. 2, 2027
+
+- The address under a map has the street and the city on their own lines.
+
 
 ## 1.5.0 – Dec. 11, 2026
 
