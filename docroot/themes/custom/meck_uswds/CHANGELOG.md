@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.170 – Jan. 2, 2027
+
+- The titles of cards and banners have no accent bar, whatever their heading level, so cards look the same on every page.
+
 ## 1.0.169 – Jan. 2, 2027
 
 - Only H2 headings have the short accent bar. H3 to H6 and the headings of alerts in a page have none.
