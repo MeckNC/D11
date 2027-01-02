@@ -37,7 +37,7 @@ final class TitleBand implements TrustedCallbackInterface {
       $color = \Drupal::service('meck_page_title_color.colors')->resolve('county_2020/poppy_red_adjusted');
       if ($color) {
         $page['#meck_title_band'] = [
-          'title' => (string) t('Page not found'),
+          'title' => '404',
           'summary' => (string) t('The page you requested could not be found.'),
           'default_404_message' => (string) t('The requested page could not be found.'),
           'color' => $color,

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.6 – Jan. 2, 2027
+
+- The title bar of the 404 page says “404” (Mike, Jan. 2).
+
 ## 1.7.5 – Dec. 11, 2026
 
 - Meck Facility pages get the Page title color field and the page default band color, like Meck
