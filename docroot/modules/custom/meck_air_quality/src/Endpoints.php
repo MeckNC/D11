@@ -9,7 +9,14 @@ namespace Drupal\meck_air_quality;
  */
 final class Endpoints {
 
-  public const ALLOWED_HOSTS = ['maps.mecklenburgcountync.gov', 'www.airnowapi.org'];
+  public const ALLOWED_HOSTS = ['maps.mecklenburgcountync.gov', 'www.airnowapi.org', 'files.airnowtech.org'];
+
+  /**
+   * AirNow's public file with the forecast of every area. It needs no key.
+   */
+  public const PUBLIC_FORECASTS = 'https://files.airnowtech.org/airnow/today/reportingarea.dat';
+
+  public const AREA = 'Mecklenburg County|NC';
 
   public const DATA_PAGE = 'https://airquality.mecknc.gov/data';
 

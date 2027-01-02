@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 – Jan. 2, 2027
+
+- When two visitors open a page at once and there is no earlier reading, the second waits for the reading instead of showing "unavailable."
+
 ## 1.1.2 – Dec. 14, 2026
 
 - Images load lazily. The current camera image starts loading when the widget comes within

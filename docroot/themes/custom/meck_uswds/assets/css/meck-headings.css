@@ -252,3 +252,11 @@ body .meck-cta__heading:not(.meck-never) {
   font-weight: 700;
 }
 
+
+/* (Mike, Jan. 2, 2027): only H2s have the accent bar. H3 to H6 have none,
+   and neither does the heading of an alert in a page. */
+body main :is(h3, h4, h5, h6):is(.meck-heading--bar, .meckco-heading-2, .meckco-highlight, .mic__heading, .meck-quick-links__heading, .meck-tabs__heading, .rls__heading--bar, .responsive-youtube-gallery-title, .meck-cc__heading, .mpp-map__heading):not(.meck-keep-bar)::after,
+body main .meck-heading--bar:has(> :is(h3, h4, h5, h6))::after,
+body main .usa-alert :is(h2, h3, h4, h5, h6).usa-alert__heading.usa-alert__heading::after {
+  content: none;
+}

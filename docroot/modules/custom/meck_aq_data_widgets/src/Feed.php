@@ -30,7 +30,10 @@ final class Feed {
   if($age<900)return $result('ok','cache');
   $fallback=fn(string $why)=>$result(is_array($e)&&$this->time->getCurrentTime()-(int)$e['fetched']<21600?'stale':'unavailable',$why);
   if($this->cache->get($id.':backoff'))return $fallback('backoff');
-  if($this->lock && !$this->lock->acquire($id.':fetch',30))return $fallback('busy');
+  if($this->lock && !$this->lock->acquire($id.':fetch',30)){
+   // Another visitor's request is getting it. With nothing earlier to show, wait for it.
+   if(is_array($e)||$this->lock->wait($id.':fetch',8)||!$this->lock->acquire($id.':fetch',30))return $fallback('busy');
+  }
   try {
    // A competing request may have completed while this request acquired the lock.
    $e=$this->cache->get($id)->data??NULL;
