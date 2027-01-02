@@ -46,6 +46,11 @@ settings forms), new or changed.
 - County staff emails are always `First.Last@MeckNC.gov`, with those capitals, on every site (Mike's rule, Jan. 1,
   2027); never `@mecklenburgcountync.gov`. `StaffEmail` in `meck_component_base` formats every page for visitors.
   Shared addresses keep their name (`AQ@MeckNC.gov`). Ordinances and policies stay letter for letter.
+- Only an H2 has the accent line under it (Mike's rule, Jan. 2, 2027): no H3 to H6 and no heading inside an alert.
+- Links with icons alternate teal and orange. One icon card alone takes one of three columns. A video or picture that
+  stands alone has a heading and a sentence of context. Every page opens with a first paragraph, and the hero subtitle
+  is shorter and different. In lists of forms the title is the link (PDF, else Excel, else Word), with no column of file
+  types (Mike's rules, Jan. 2, 2027).
 - Body text is never centered.
 - Buttons use the Meck Buttons classes (`meck-button meck-button--solid
   meck-button--{tone}`), not underlined links.

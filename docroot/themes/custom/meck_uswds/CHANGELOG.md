@@ -1,8 +1,8 @@
 # Changelog
 
+## 1.0.169 – Jan. 2, 2027
 
-
-
+- Only H2 headings have the short accent bar. H3 to H6 and the headings of alerts in a page have none.
 
 ## 1.0.168 – Dec. 30, 2026
 

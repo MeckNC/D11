@@ -23,6 +23,7 @@ final class AirQualityFetcher {
   public const MAX_STALE_SECONDS = 21600;
   public const BACKOFF_SECONDS = 300;
   public const MAX_BYTES = 262144;
+  public const MAX_FILE_BYTES = 8388608;
 
   /**
    * Returns the API key or NULL.
@@ -68,7 +69,8 @@ final class AirQualityFetcher {
 
     $key = ($this->key)();
     if (!is_string($key) || $key === '' || !preg_match('/^\d{5}$/', $this->zip)) {
-      $forecast = ['state' => 'not_configured', 'raw' => NULL];
+      // Without a key: AirNow's public file, which has the same forecast.
+      $forecast = $this->load('forecast:area', fn() => Endpoints::PUBLIC_FORECASTS);
     }
     else {
       $forecast = $this->load('forecast:' . $this->zip, fn() => Endpoints::forecastUrl($this->zip, $key), $key);
@@ -101,7 +103,10 @@ final class AirQualityFetcher {
     if($age<self::FRESH_SECONDS)return $result('ok','cache');
     $fallback=fn(string $why)=>$result(is_array($entry)&&$this->time->getCurrentTime()-(int)$entry['fetched']<self::MAX_STALE_SECONDS?'stale':'unavailable',$why);
     if($this->cache->get($cid.':backoff'))return $fallback('backoff');
-    if($this->lock&&!$this->lock->acquire($cid.':fetch',30))return $fallback('busy');
+    if($this->lock&&!$this->lock->acquire($cid.':fetch',30)){
+      // Another visitor's request is getting it. With nothing earlier to show, wait for it.
+      if(is_array($entry)||$this->lock->wait($cid.':fetch',8)||!$this->lock->acquire($cid.':fetch',30))return $fallback('busy');
+    }
     try {
       $entry=$this->cache->get($cid)->data??NULL;
       if(is_array($entry)&&$this->time->getCurrentTime()-(int)$entry['fetched']<self::FRESH_SECONDS)return $result('ok','cache');
@@ -127,7 +132,7 @@ final class AirQualityFetcher {
       throw new \RuntimeException('Endpoint not allowed.');
     }
     $response = $this->client->request('GET', $url, [
-      'timeout' => 5,
+      'timeout' => $url === Endpoints::PUBLIC_FORECASTS ? 10 : 5,
       'connect_timeout' => 3,
       'allow_redirects' => FALSE,
       'verify' => TRUE,
@@ -137,11 +142,45 @@ final class AirQualityFetcher {
     if ($response->getStatusCode() !== 200) {
       throw new \RuntimeException('Unexpected HTTP status ' . $response->getStatusCode());
     }
+    if ($url === Endpoints::PUBLIC_FORECASTS) {
+      return self::area($response->getBody());
+    }
     $body = $response->getBody()->read(self::MAX_BYTES + 1);
     if (strlen($body) > self::MAX_BYTES) {
       throw new \RuntimeException('Response too large.');
     }
     return json_decode($body, TRUE, 16, JSON_THROW_ON_ERROR);
+  }
+
+  /**
+   * The County's forecasts in AirNow's public file, as its API gives them.
+   *
+   * Each line: issued, valid, time, zone, day, kind (F: forecast), primary,
+   * area, state, latitude, longitude, pollutant, AQI, category, ...
+   */
+  private static function area(\Psr\Http\Message\StreamInterface $body): array {
+    $text = '';
+    while (!$body->eof() && strlen($text) <= self::MAX_FILE_BYTES) {
+      $text .= $body->read(65536);
+    }
+    if (strlen($text) > self::MAX_FILE_BYTES) {
+      throw new \RuntimeException('Response too large.');
+    }
+    $rows = [];
+    foreach (preg_split('/\R/', $text) ?: [] as $line) {
+      if (!str_contains($line, '|F|') || !str_contains($line, '|' . Endpoints::AREA . '|')) {
+        continue;
+      }
+      $c = explode('|', $line);
+      if (count($c) < 14 || $c[5] !== 'F' || !preg_match('~^(\d{2})/(\d{2})/(\d{2})$~', $c[1], $m)) {
+        continue;
+      }
+      $rows[] = ['DateForecast' => "20$m[3]-$m[1]-$m[2]", 'ParameterName' => $c[11], 'AQI' => $c[12]];
+    }
+    if ($rows === []) {
+      throw new \RuntimeException('The file has no forecast for the County.');
+    }
+    return $rows;
   }
 
 }

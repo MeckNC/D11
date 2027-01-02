@@ -58,7 +58,11 @@ final class RecentFeed {
       return $fallback('backoff');
     }
     if ($this->lock && !$this->lock->acquire($id . ':fetch', 30)) {
-      return $fallback('busy');
+      // Another visitor's request is getting it. With nothing earlier to show,
+      // wait for it.
+      if (is_array($entry) || $this->lock->wait($id . ':fetch', 8) || !$this->lock->acquire($id . ':fetch', 30)) {
+        return $fallback('busy');
+      }
     }
     try {
       $entry = $this->cache->get($id)->data ?? NULL;

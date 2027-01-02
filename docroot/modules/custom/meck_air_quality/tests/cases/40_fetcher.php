@@ -46,9 +46,13 @@ check('fetcher: fresh cache means no second request (rate-limit friendly)', func
   $f->get(); $f->get(); $f->get();
   eq(count($hist), 2);
 });
-check('fetcher: missing key -> not_configured, no forecast request', function () {
-  [$f, $hist] = rig([ok('county-live-2026-11-06.json')], NULL);
-  $d = $f->get(); eq($d['forecast']['state'], 'not_configured'); eq($d['current']['state'], 'ok'); eq(count($hist), 1);
+check('fetcher: no key -> the County in the public file', function () {
+  $file = "11/05/26|11/06/26||EST|1|F|Y|Mecklenburg County|NC|35.2|-80.8|PM2.5|60|Moderate|No||x\n11/06/26|11/06/26|10:00|EST|0|O|Y|Mecklenburg County|NC|35.2|-80.8|PM2.5|99|Moderate|No||x\n11/05/26|11/06/26||EST|1|F|Y|Stanly County|NC|35.3|-80.2|PM2.5|41|Good|No||x\n11/05/26|11/07/26||EST|2|F|Y|Mecklenburg County|NC|35.2|-80.8|PM2.5|48|Good|No||x\n";
+  [$f, $hist] = rig([ok('county-live-2026-11-06.json'), new Response(200, [], $file)], NULL);
+  $d = $f->get(); eq($d['forecast']['state'], 'ok'); eq(count($hist), 2);
+  eq(array_column(array_column($d['forecast']['data'], 'items'), 1), [['pollutant' => 'PM2.5', 'aqi' => 60, 'category' => 2, 'category_label' => 'Moderate', 'missing' => FALSE], ['pollutant' => 'PM2.5', 'aqi' => 48, 'category' => 1, 'category_label' => 'Good', 'missing' => FALSE]]);
+  [$f] = rig([ok('county-live-2026-11-06.json'), new Response(200, [], "x|y\n")], NULL);
+  eq($f->get()['forecast']['state'], 'unavailable');
 });
 check('fetcher: network failure -> unavailable, key redacted in logs, backoff', function () {
   $req = new Request('GET', 'https://www.airnowapi.org/aq/forecast/zipCode/?API_KEY=' . FAKE_KEY);
@@ -85,8 +89,9 @@ check('fetcher: forecast normalized at read time (rollover from cache)', functio
   $clock->t += 20 * 60;
   eq($f->get()['forecast']['data'][0]['heading'], 'Today · Nov. 7');
 });
-check('fetcher: bad zip config -> not_configured without request', function () {
-  $mock = new MockHandler([ok('county-live-2026-11-06.json')]); $clock = new TestClock(time());
+check('fetcher: bad zip config -> the public file, never the API', function () {
+  $mock = new MockHandler([ok('county-live-2026-11-06.json'), new Response(404)]); $clock = new TestClock(time());
   $f = new AirQualityFetcher(new Client(['handler' => HandlerStack::create($mock)]), new \Drupal\Core\Cache\MemoryBackend($clock), $clock, new TestLogger(), fn() => FAKE_KEY, 'x&y=1');
-  eq($f->get()['forecast']['state'], 'not_configured');
+  eq($f->get()['forecast']['state'], 'unavailable');
+  eq($mock->getLastRequest()->getUri()->getHost(), 'files.airnowtech.org');
 });

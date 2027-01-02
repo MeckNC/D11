@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 – Jan. 2, 2027
+
+- The forecast shows without an AirNow key: it comes from AirNow's public file, which has the same forecast for Mecklenburg County. A key, when there is one, is still used.
+- Two visitors at once no longer see "unavailable" while the first reading is on its way.
+- Space above "Refresh readings".
 
 ## 1.2.1 – Dec. 7, 2026
 
