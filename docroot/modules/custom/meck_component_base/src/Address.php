@@ -107,11 +107,13 @@ final class Address implements TrustedCallbackInterface {
       self::street(...),
       $text,
     ) ?? $text;
-    $text = preg_replace_callback("/((?:Ave\\.|Blvd\\.|St\\.|Road|Drive|Lane|Court|Place|Circle|Parkway|Terrace|Trail),$s*)([1-9])(?:st|nd|rd|th)$s+floor\\b/ui", static fn(array $m): string => $m[1] . strtolower(self::ORDINALS[(int) $m[2]]) . ' floor', $text) ?? $text;
+    $text = preg_replace_callback("/((?:Ave\\.|Blvd\\.|St\\.|Road|Drive|Lane|Court|Place|Circle|Parkway|Terrace|Trail|NC$s\\d{5}),$s*)([1-9])(?:st|nd|rd|th)$s+floor\\b/ui", static fn(array $m): string => $m[1] . strtolower(self::ORDINALS[(int) $m[2]]) . ' floor', $text) ?? $text;
     // "Ave. Charlotte" and "Suite 300 Charlotte": a comma before the city.
     $text = preg_replace("/((?<=\\s|;|^)(?:\\p{Lu}[\\p{L}'’.-]*$s+)(?:Ave\\.|Blvd\\.|St\\.|Road|Drive|Lane|Court|Place|Circle|Parkway|Terrace|Trail)|\\bSuite$s+[\\w-]+)$s+(?=(?:" . self::CITIES . ")$s*,?$s*(?:NC|N\\.C\\.|North Carolina)\\b)/u", '$1, ', $text) ?? $text;
     // The state before a ZIP code.
-    return preg_replace("/\\b(" . self::CITIES . ")(?:$s*,$s*|$s+)(?:NC|N\\.C\\.|North Carolina),?$s+(\\d{5}(?:-\\d{4})?)\\b/u", '$1, NC $2', $text) ?? $text;
+    $text = preg_replace("/\\b(" . self::CITIES . ")(?:$s*,$s*|$s+)(?:NC|N\\.C\\.|North Carolina),?$s+(\\d{5}(?:-\\d{4})?)\\b/u", '$1, NC $2', $text) ?? $text;
+    // The city twice: "Suttle Ave., Charlotte, NC 28208, Room 2, Charlotte, NC 28208".
+    return preg_replace("/\\b((?:" . self::CITIES . "), NC$s\\d{5}),$s*([^,;]{2,60}),$s*\\1/u", '$2, $1', $text) ?? $text;
   }
 
   /**
