@@ -21,6 +21,7 @@ final class AddressTest extends UnitTestCase {
       '2145 Suttle Avenue, Charlotte, NC 28208, which is open' => '2145 Suttle Ave., Charlotte, NC 28208, which is open',
       '600 East 4th Street' => '600 E. Fourth St.',
       '600 E. Fourth St., 4th floor' => '600 E. Fourth St., fourth floor',
+      '2145 Suttle Avenue, Charlotte, NC 28208, 4th floor Pine and Fraser Fir Rooms, Charlotte, NC 28208' => '2145 Suttle Ave., fourth floor Pine and Fraser Fir Rooms, Charlotte, NC 28208',
       '2900 W Trade St., Charlotte' => '2900 W. Trade St., Charlotte',
       '4850 Equipment Dr, Charlotte, NC 28269' => '4850 Equipment Drive, Charlotte, NC 28269',
       '1801 Yorkmont Rd., Charlotte, North Carolina 28217' => '1801 Yorkmont Road, Charlotte, NC 28217',
