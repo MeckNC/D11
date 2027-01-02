@@ -260,3 +260,7 @@ body main .meck-heading--bar:has(> :is(h3, h4, h5, h6))::after,
 body main .usa-alert :is(h2, h3, h4, h5, h6).usa-alert__heading.usa-alert__heading::after {
   content: none;
 }
+/* The title of a card and of a banner has none either, at any level. */
+body main :is(h2, h3, h4, h5, h6):is(.mitc__title, .mit__title, .mic__title, .news-card__title, .event-card__title, .meck-event-card__title, .mlf-card__title, .msc-card__title, .meck-services-cards__title, .property-map__name, .meck-cc__name, .meck-cta__heading, .mbcta__heading):not(.meck-keep-bar)::after {
+  content: none;
+}
